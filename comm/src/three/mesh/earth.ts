@@ -1,4 +1,5 @@
 import { Mesh, MeshBasicMaterial, SphereGeometry, SRGBColorSpace, TextureLoader } from "three/webgpu"
+import { InnerNavigationEvent, Page } from "../navigation/mod";
 
 const WATER_COLOR = 0x123FA2
 
@@ -35,11 +36,30 @@ export function createEarthSpin(earth: Mesh, {
 		velocity = Math.max(-maxVelocity * 1.5, Math.min(maxVelocity * 1.5, velocity));
 	}
 
-	window.addEventListener('wheel', handleWheel, { passive: false })
-	window.addEventListener('touchstart', handleTouchStart, { passive: true })
-	window.addEventListener('touchmove', handleTouchMove, { passive: false })
+	window.addEventListener('inner-navigation', ev => {
+		const event = ev as InnerNavigationEvent
 
-	return { update };
+		if (event.detail.page === "accueil") {
+			window.addEventListener('wheel', handleWheel, { passive: false })
+			window.addEventListener('touchstart', handleTouchStart, { passive: true })
+			window.addEventListener('touchmove', handleTouchMove, { passive: false })
+		} else {
+			window.removeEventListener('wheel', handleWheel)
+			window.removeEventListener('touchstart', handleTouchStart)
+			window.removeEventListener('touchmove', handleTouchMove)
+		}
+	})
+
+	return {
+		update,
+		setup(page: Page) {
+			if (page === "accueil") {
+				window.addEventListener('wheel', handleWheel, { passive: false })
+				window.addEventListener('touchstart', handleTouchStart, { passive: true })
+				window.addEventListener('touchmove', handleTouchMove, { passive: false })
+			}
+		}
+	};
 }
 
 export default async (): Promise<Mesh> => {

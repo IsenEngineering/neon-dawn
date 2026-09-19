@@ -2,6 +2,7 @@ import { Scene, Vector3 } from "three/webgpu"
 import createEarth, { createEarthSpin } from "./earth";
 import createStars from "./stars";
 import createSatellite, { createFleets } from "./satellite"
+import { Page } from "../navigation/mod";
 
 export const EARTH_POSITION = window.innerWidth > 800
 	? new Vector3(0, -3, 0)
@@ -10,9 +11,8 @@ export const EARTH_ROTATION = window.innerWidth > 800
 	? new Vector3(1, -1.5, 1.7)
 	: new Vector3(0.7, -1.5, 1.7)
 export default async (scene: Scene) => {
-
 	const earth = await createEarth()
-	const { update: update_earth } = createEarthSpin(earth, {
+	const { update: update_earth, setup: setup_earth } = createEarthSpin(earth, {
 		damping: 0.7,
 		maxVelocity: 2,
 		sensitivity: 0.001
@@ -51,6 +51,9 @@ export default async (scene: Scene) => {
 				update_earth(dt)
 				update_fleet(0.25 * dt)
 			}
+		},
+		setup(page: Page) {
+			setup_earth(page)
 		}
 	}
 }

@@ -31,6 +31,7 @@ export default (earth: Mesh, camera: Camera) => {
 		transition_update = transition(earth, camera, event.detail.page, event.detail.duration)
 		page = event.detail.page
 
+
 		setTimeout(event.detail.callback, duration * 1000 * 0.9)
 		setTimeout(() => transition_update = null, duration * 1000)
 	})

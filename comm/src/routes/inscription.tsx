@@ -1,13 +1,197 @@
 import { useNavigate } from "@solidjs/router"
 import { innerNavigationDispatch } from "~/three/navigation/mod"
+import Arrow from "~/components/icon/Arrow"
+import Location from "~/components/icon/Location"
+import Calendar from "~/components/icon/Calendar"
+import { createMemo, createStore } from "solid-js"
 
 export default () => {
 	const nav = useNavigate()
+	const [data, setData] = createStore({
+		email: "",
+		nom: "",
+		prenom: "",
+		promotion: "",
+		campus: 'toulon' as 'toulon' | 'marseille',
+		affinite_prog: 0 as 0 | 1 | 2 | 3 | 4
+	})
+	const erreurs = createMemo(() => {
+		const email = data.email.includes('@') && data.email.includes('.') && data.email.length > 4
+		const nom = data.nom.length >= 3
+		const prenom = data.prenom.length >= 3
+		const campus = data.campus === "toulon" || data.campus === "marseille"
+		const affinite = data.affinite_prog > 0 && data.affinite_prog < 5
+
+		return {
+			email,
+			nom,
+			prenom,
+			campus,
+			affinite,
+			all: email && nom && prenom && campus && affinite
+		}
+	})
+
 	return <main data-animation={location.hash.includes("animation")}
-		class="h-dvh w-dvw flex flex-col items-center justify-center py-8 z-20 relative bg-white text-black">
-		Hello, World
-		<div onClick={() => {
-			innerNavigationDispatch({ callback: () => nav("/"), page: "accueil" })
-		}} class="cursor-pointer">back</div>
+		class="min-h-dvh h-auto w-dvw py-8 z-20 overflow-y-auto relative bg-white text-black
+		px-4 flex justify-center items-center">
+		<div class="absolute top-4 left-4 flex flex-row items-center gap-2 px-4 py-2 bg-black lg:bg-black/10 hover:bg-black text-white group
+			cursor-pointer select-none hover:font-black font-bold transition-[font-weight,background_color] uppercase"
+			onClick={() => innerNavigationDispatch({ callback: () => nav("/"), page: "accueil" })}>
+			<Arrow/>
+			Accueil
+		</div>
+		<div class="absolute top-4 right-4 px-4 py-4 select-none pointer-events-none -z-10 text-ie
+			text-xl xl:text-4xl 2xl:text-5xl leading-5 font-black">
+			ISENENGINEERING
+		</div>
+
+		<section class="mt-12 mb-24 max-w-xl h-auto mx-auto space-y-4 backdrop-blur-xs">
+			<h1 class="text-4xl font-bold">
+				Billeterie
+			</h1>
+			<div class="flex flex-row flex-wrap gap-4 font-light select-none">
+				<div class="flex flex-row gap-1 items-center group">
+					<Location />
+					SUD
+				</div>
+				<div class="flex flex-row gap-1 items-center group">
+					<Calendar />
+					4 Novembre 2026 à 14h
+				</div>
+			</div>
+			<p class="font-light">
+				Vous recevrez un ticket à la suite de votre inscription.<br/>
+				Vous devrez présenter votre ticket pour participer.
+			</p>
+
+
+			<div class="flex flex-row flex-wrap gap-4">
+				<label class="space-y-2">
+					<p class="uppercase font-medium text-sm  text-black/25">
+						Email<sup class="text-ocean">*</sup>
+					</p>
+					<input type="email" class="border-b-2 border-black/25 outline-none px-2 py-1
+					focus:border-ocean transition-colors focus:data-erreur:border-rose-500" data-erreur={!erreurs().email}
+					onInput={e => setData(data => ({ ...data, email: e.target.value }))}
+					placeholder="justin.trounoir@isen.yncrea.fr" autocomplete="email"/>
+				</label>
+				<label class="space-y-2" data-erreur={erreurs().nom}>
+					<p class="uppercase font-medium text-sm  text-black/25">
+						Nom<sup class="text-ocean">*</sup>
+					</p>
+					<input type="text" class="border-b-2 border-black/25 outline-none px-2 py-1
+					focus:border-ocean transition-colors focus:data-erreur:border-rose-500" data-erreur={!erreurs().nom}
+					onInput={e => setData(data => ({ ...data, nom: e.target.value }))}
+					placeholder="Trounoir" autocomplete="family-name" />
+				</label>
+				<label class="space-y-2" data-erreur={erreurs().prenom}>
+					<p class="uppercase font-medium text-sm  text-black/25">
+						Prénom<sup class="text-ocean">*</sup>
+					</p>
+					<input type="text" class="border-b-2 border-black/25 outline-none px-2 py-1
+					focus:border-ocean transition-colors focus:data-erreur:border-rose-500" data-erreur={!erreurs().prenom}
+					onInput={e => setData(data => ({ ...data, prenom: e.target.value }))}
+					placeholder="Justin" autocomplete="given-name" />
+				</label>
+				<label class="space-y-2">
+					<p class="uppercase font-medium text-sm  text-black/25">
+						Promotion
+					</p>
+					<input type="text" class="border-b-2 border-black/25 outline-none px-2 py-1
+					focus:border-ocean transition-colors"
+					onInput={e => setData(data => ({ ...data, promotion: e.target.value }))}
+					placeholder="CIN1"/>
+				</label>
+				<label class="space-y-2">
+					<p class="uppercase font-medium text-sm  text-black/25">
+						Campus<sup class="text-ocean">*</sup>
+					</p>
+					<div class="flex flex-row gap-1 select-none">
+						<div class={["px-3 py-1.5 border transition-colors",
+							data.campus === "toulon"
+								? 'bg-black text-white border-black'
+								: 'bg-transparent text-black border-black/15 hover:bg-black/15 cursor-pointer ']}
+							onClick={() => setData(data => ({ ...data, campus: 'toulon' }))}>
+							Toulon
+						</div>
+						<div class={["px-3 py-1.5 border transition-colors",
+							data.campus === "marseille"
+								? 'bg-black text-white border-black'
+								: 'bg-transparent text-black border-black/15 hover:bg-black/15 cursor-pointer ']}
+							onClick={() => setData(data => ({ ...data, campus: 'marseille' }))}>
+							Marseille
+						</div>
+					</div>
+				</label>
+				<label class="space-y-2">
+					<p class="uppercase font-medium text-sm  text-black/25">
+						Affinité avec la programmation <sub class="text-ocean">1 &lt 4</sub>
+					</p>
+					<div class="flex flex-row gap-1 select-none">
+						<div class={["px-3 py-1.5 border transition-colors cursor-pointer",
+							data.affinite_prog === 1
+								? 'bg-black text-white border-black'
+								: 'bg-transparent text-black border-black/15 hover:bg-black/15 cursor-pointer ']}
+							onClick={() => setData(data => ({ ...data, affinite_prog: data.affinite_prog === 1 ? 0 : 1 }))}>
+							1
+						</div>
+						<div class={["px-3 py-1.5 border transition-colors cursor-pointer",
+							data.affinite_prog === 2
+								? 'bg-black text-white border-black'
+								: 'bg-transparent text-black border-black/15 hover:bg-black/15']}
+							onClick={() => setData(data => ({ ...data, affinite_prog: data.affinite_prog === 2 ? 0 : 2 }))}>
+							2
+						</div>
+						<div class={["px-3 py-1.5 border transition-colors cursor-pointer",
+							data.affinite_prog === 3
+								? 'bg-black text-white border-black'
+								: 'bg-transparent text-black border-black/15 hover:bg-black/15']}
+							onClick={() => setData(data => ({ ...data, affinite_prog: data.affinite_prog === 3 ? 0 : 3 }))}>
+							3
+						</div>
+						<div class={["px-3 py-1.5 border transition-colors cursor-pointer",
+							data.affinite_prog === 4
+								? 'bg-black text-white border-black'
+								: 'bg-transparent text-black border-black/15 hover:bg-black/15']}
+							onClick={() => setData(data => ({ ...data, affinite_prog: data.affinite_prog === 4 ? 0 : 4 }))}>
+							4
+						</div>
+					</div>
+				</label>
+			</div>
+			<label class="flex flex-row items-start gap-2">
+				<input type="checkbox" class="accent-ocean" />
+				<p class="italic font-light text-xs inline">
+					En vous inscrivant, vous certifiez avoir lu et accepté <a href="#" class="text-ocean">le règlement du Neon-Dawn</a>.
+					Vous vous engagez à respecter ses règles et assumez l'entière responsabilité de vos actes pendant l'événement,
+					y compris en cas de non-respect des consignes de sécurité.
+				</p>
+			</label>
+			<label class="flex flex-row items-start gap-2">
+				<input type="checkbox" class="accent-ocean" checked={true} />
+				<p class="italic font-light text-xs inline">
+					Vous autorisez l'organisateur à utiliser les photos/vidéos prises lors de l'événement à des fins de communication
+				</p>
+			</label>
+			<button class="px-4 py-2 font-black text-2xl transition-colors text-white
+				disabled:bg-rose-500 hover:bg-ocean bg-black disabled:cursor-not-allowed
+				cursor-pointer uppercase"
+				disabled={!erreurs().all}>
+				S'inscrire
+			</button>
+		</section>
+
+
+		<svg class="w-full h-fit absolute bottom-0 left-0 select-none pointer-events-none -z-10" viewBox="0 0 310 50">
+			<text x="50%"
+				y="50%" dominant-baseline="mathematical"
+				font-size="50"
+				font-weight="900"
+				fill="#0001"
+			    text-anchor="middle">
+			    NEON-DAWN
+			  </text>
+		</svg>
 	</main>
 }

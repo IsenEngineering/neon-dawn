@@ -5,12 +5,13 @@ import setup_navigation from "./navigation/mod"
 
 export default async (parent: HTMLElement) => {
 	const { scene, camera, renderer, pipeline } = setup(parent)
-	const { earth, update: update_props } = await setup_mesh(scene)
+	const { earth, update: update_props, setup: setup_props } = await setup_mesh(scene)
 
 	// runtime //
 	let lastTime = 0
 	const tick = 1000 / 60; // 60fps
 	const navigation = setup_navigation(earth, camera)
+	setup_props(navigation().page)
 	function animate(t: number) {
 		if (t - lastTime >= tick) {
 			const delta = (t - lastTime) / 1000 // seconds since last frame

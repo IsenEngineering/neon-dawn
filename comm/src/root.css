@@ -1,13 +1,31 @@
 @import "tailwindcss";
 
+@font-face {
+	font-family: "Inter";
+	src: url(/fonts/Inter.ttf);
+}
+
 @theme {
 	--color-ocean: #123FA2;
+	--color-ie: #25396B;
+	--font-inter: "Inter";
+	--default-font-family: "Inter";
+}
+
+html::selection {
+	background-color: var(--color-ocean);
+	color: #FFF;
 }
 
 main[data-animation] {
-	animation: fade-down .5s ease-in reverse;
+	animation: fade-down .75s ease-in reverse;
 }
 @keyframes fade-down {
 	from { opacity: 1 }
 	to { opacity: 0 }
+}
+.hover-from-bottom-left {
+	@apply after:transition-[width,height] hover:text-white transition-colors
+	hover:after:w-full hover:after:h-full after:absolute after:bottom-0
+	after:left-0 after:w-0 after:h-0 after:bg-ocean after:z-10;
 }

@@ -15,7 +15,11 @@ const Router = createRouter({
 				{
 					path: "/inscription",
 					component: lazy(() => import("./routes/inscription"))
-				}
+				},
+				{
+					path: "/ticket",
+					component: lazy(() => import("./routes/ticket"))
+				},
 			]
 		}
 	],
@@ -24,7 +28,7 @@ const Router = createRouter({
 
 export default function Root() {
 	return <Loading>
-		<div class="bg-black text-white min-h-dvh min-w-screen relative">
+		<div class="bg-black text-white min-h-dvh min-w-screen relative overflow-auto">
 			<Router/>
 			<Three/>
 		</div>

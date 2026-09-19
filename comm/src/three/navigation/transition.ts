@@ -2,7 +2,7 @@ import { Camera, Euler, Mesh, Quaternion, Vector3 } from "three/webgpu";
 import { EARTH_POSITION, EARTH_ROTATION } from "../mesh/mod";
 import { Page } from "./mod";
 
-export const TRANSITION_DURATION = 3 // s
+export const TRANSITION_DURATION = 1.5 // s
 
 const easeInOutCubic = (x: number) =>
 	x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2
@@ -22,7 +22,7 @@ const from_page = (page: Page) => {
 	return {
 		blank: {
 			camera: {
-				position: new Vector3(-0.3, -0.9, 2.3),
+				position: new Vector3(-0.3, -0.9, 2.27),
 				rotation: new Vector3(-0.7, 0, 0)
 			},
 			earth: {
@@ -45,7 +45,8 @@ const from_page = (page: Page) => {
 
 export const setup_page = (earth: Mesh, camera: Camera): Page => {
 	let page: Page = "accueil"
-	if (location.pathname.startsWith("/inscription")) page = "blank"
+	if(location.pathname === "/") page = "accueil"
+	else page = "blank"
 
 	const target = from_page(page)
 
