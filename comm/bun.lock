@@ -5,6 +5,7 @@
     "": {
       "name": "example-bare",
       "dependencies": {
+        "@solidjs/router": "2.0.0-next.17",
         "@solidjs/web": "^2.0.0-rc.6",
         "@tailwindcss/vite": "^4.3.3",
         "@types/three": "^0.186.0",
@@ -195,6 +196,8 @@
     "@solidjs/compiler-win32-x64-msvc": ["@solidjs/compiler-win32-x64-msvc@2.0.0-rc.6", "", { "os": "win32", "cpu": "x64" }, "sha512-8luAnqBxHJxEfw8SKqKGV1W2x+j1yk0G2rb242/z45pbVkQz+J5HNKMYSnvfKN3B2VpIvhZ447yph449wDKpEA=="],
 
     "@solidjs/diagnostics": ["@solidjs/diagnostics@2.0.0-rc.6", "", { "dependencies": { "@solidjs/signals": "2.0.0-rc.6" }, "peerDependencies": { "vitest": ">=2.0.0" }, "optionalPeers": ["vitest"] }, "sha512-Q+4x6iwJCW+mV2jVMboaKubdjEUruirbgp+I4sa0XfNZFrbL1EQluiNqVpYL4Q0HszTzboRh2a2Rzob7OG7DTw=="],
+
+    "@solidjs/router": ["@solidjs/router@2.0.0-next.17", "", { "peerDependencies": { "@solidjs/web": "^2.0.0-rc.1", "solid-js": "^2.0.0-rc.1" } }, "sha512-LchYm3IZ3Y7vGPh/Jx6X8UjpBirQrz9ZoRQkgRpdz8A9C7eTiRXY326pJDcoYDXn7FzYtFpRCwsfBMxRDsFo6A=="],
 
     "@solidjs/signals": ["@solidjs/signals@2.0.0-rc.6", "", {}, "sha512-lPqwZNLPq1Z9CBvgXkMvi1ZFr5OHUiFNz1X40+yehszDWEbJkneZx7BGKIe9eMT/AN1NSL+PMjOiMyZaqVB2xw=="],
 

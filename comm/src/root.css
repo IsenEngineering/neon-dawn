@@ -3,3 +3,11 @@
 @theme {
 	--color-ocean: #123FA2;
 }
+
+main[data-animation] {
+	animation: fade-down .5s ease-in reverse;
+}
+@keyframes fade-down {
+	from { opacity: 1 }
+	to { opacity: 0 }
+}

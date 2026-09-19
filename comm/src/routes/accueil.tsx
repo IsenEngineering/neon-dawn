@@ -1,5 +1,9 @@
+import { useNavigate } from "@solidjs/router"
+import { innerNavigationDispatch } from "~/three/navigation/mod"
+
 export default () => {
-	return <main class="h-dvh w-dvw flex flex-col items-center py-8 z-20 relative">
+	const nav = useNavigate()
+	return <main data-animation={location.hash.includes("animation")} class="h-dvh w-dvw flex flex-col items-center py-8 z-20 relative">
 		<div>
 			<h1 class="text-6xl lg:text-7xl xl:text-8xl 2xl:text-9xl font-black uppercase text-center font-mono">
 				NEON-DAWN
@@ -14,7 +18,13 @@ export default () => {
 				<div class=" bg-white px-2 py-1 text-black cursor-pointer relative
 					after:transition-[width,height] hover:text-white transition-colors
 					hover:after:w-full hover:after:h-full after:absolute after:bottom-0
-					after:left-0 after:w-0 after:h-0 after:bg-ocean after:z-10">
+					after:left-0 after:w-0 after:h-0 after:bg-ocean after:z-10"
+					onClick={() => {
+						innerNavigationDispatch({
+							callback: () => nav("/inscription#animation"),
+							page: "blank"
+						})
+					}}>
 					<span class="z-20 relative">S'inscrire</span>
 				</div>
 				<div class=" bg-white px-2 py-1 text-black cursor-pointer relative

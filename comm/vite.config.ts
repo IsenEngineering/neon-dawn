@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import solid from '@solidjs/vite-plugin';
 import tailwindcss from '@tailwindcss/vite'
+import { optimizeDeps } from 'vite';
 
 export default defineConfig({
 	// Turnkey client mode: no index.html and no mount file — the plugin
@@ -11,15 +12,22 @@ export default defineConfig({
 		solid({
 			start: {
 			app: "src/root.tsx"
-		}, ssr: false, diagnostics: false }), // add `ssr: true` for streaming SSR
+			}, ssr: false, diagnostics: false
+		}),
 		tailwindcss()
 	],
+	server: {
+		host: '0.0.0.0'
+	},
 	build: {
 		target: 'esnext',
 	    // Keep images as asset files instead of inlining them into the JS bundle.
-	    assetsInlineLimit: 0,
+		assetsInlineLimit: 0,
 	},
 	resolve: {
-		tsconfigPaths: true
+		tsconfigPaths: true,
+	},
+	optimizeDeps: {
+		exclude: ["@solidjs/router"]
 	}
 });

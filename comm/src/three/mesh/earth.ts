@@ -35,7 +35,7 @@ export function createEarthSpin(earth: Mesh, {
 		velocity = Math.max(-maxVelocity * 1.5, Math.min(maxVelocity * 1.5, velocity));
 	}
 
-	window.addEventListener('wheel', handleWheel)
+	window.addEventListener('wheel', handleWheel, { passive: false })
 	window.addEventListener('touchstart', handleTouchStart, { passive: true })
 	window.addEventListener('touchmove', handleTouchMove, { passive: false })
 
