@@ -1,8 +1,8 @@
 import { AmbientLight, PerspectiveCamera, Scene } from "three/webgpu"
-import setup_renderer from "./renderer"
+import setup_renderer from "./renderer/mod"
 
 const FOV = 65
-export default (parent: HTMLElement) => {
+export default async (parent: HTMLElement) => {
 	const scene = new Scene()
 
 	const light = new AmbientLight(0xFFF, 2000)
@@ -12,7 +12,7 @@ export default (parent: HTMLElement) => {
 	const camera = new PerspectiveCamera(FOV, aspect, 0.1, 30000)
 	camera.position.z = 5
 
-	const { renderer, pipeline } = setup_renderer(scene, camera)
+	const { renderer, pipeline } = await setup_renderer(scene, camera)
 	parent.appendChild(renderer.domElement);
 
 	let resizeRAF = 0

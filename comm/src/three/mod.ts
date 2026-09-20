@@ -4,7 +4,7 @@ import setup from "./setup";
 import setup_navigation from "./navigation/mod"
 
 export default async (parent: HTMLElement) => {
-	const { scene, camera, renderer, pipeline } = setup(parent)
+	const { scene, camera, renderer, pipeline } = await setup(parent)
 	const { earth, update: update_props, setup: setup_props } = await setup_mesh(scene)
 
 	// runtime //
