@@ -183,7 +183,9 @@ export default () => {
 		</section>
 
 
-		<svg class="w-full h-fit absolute bottom-0 left-0 select-none pointer-events-none -z-10" viewBox="0 0 310 50">
+		<img src="/imgs/illustration.svg" alt="illustration avec un satellite" loading="lazy"
+			class="absolute top-0 left-0 -z-10 h-full w-full object-cover"/>
+		<svg class="w-full h-fit absolute bottom-0 left-0 select-none mix-blend-darken pointer-events-none -z-10" viewBox="0 0 310 50">
 			<text x="50%"
 				y="50%" dominant-baseline="mathematical"
 				font-size="50"

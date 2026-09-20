@@ -1,5 +1,5 @@
 import { useNavigate } from "@solidjs/router"
-import { createMemo, onSettled } from "solid-js"
+import { createMemo } from "solid-js"
 import Check from "~/components/icon/Check"
 import Ticket, { TicketProps } from "~/components/Ticket"
 import { innerNavigationDispatch } from "~/three/navigation/mod"
@@ -32,7 +32,7 @@ export default () => {
 			ISENENGINEERING
 		</div>
 
-		<section class="mt-12 mb-24 max-w-4xl h-auto mx-auto backdrop-blur-xs
+		<section class="mt-12 mb-24 max-w-4xl h-auto mx-auto
 			flex flex-col gap-2 items-center">
 			<div class="rounded-full bg-black w-12 h-12 p-3.5">
 				<Check/>
@@ -49,13 +49,25 @@ export default () => {
 			<p class="text-sm text-black/50 uppercase font-stretch-200%">
 				Ajouter au wallet
 			</p>
-			<div>
-				...
+			<div class="flex flex-row flex-wrap gap-2 items-center">
+				<a href="#">
+					<img src="/imgs/apple-wallet-cta.svg" alt="Ajouter à Apple Wallet"
+					class="h-14"/>
+				</a>
+				<a href="#">
+					<img src="/imgs/samsung-wallet-cta.png" alt="Ajouter à Samsung Wallet"
+					class="h-16"/>
+				</a>
+				<a href="#">
+					<img src="/imgs/google-wallet-cta.svg" alt="Ajouter à Google Wallet"
+					class="h-14"/>
+				</a>
 			</div>
 		</section>
 
-
-		<svg class="w-full h-fit absolute bottom-0 left-0 select-none pointer-events-none -z-10" viewBox="0 0 310 50">
+		<img src="/imgs/illustration.svg" alt="illustration avec un satellite" loading="lazy"
+			class="absolute top-0 left-0 -z-10 h-full w-full object-cover"/>
+		<svg class="w-full h-fit absolute bottom-0 left-0 select-none mix-blend-darken pointer-events-none -z-10" viewBox="0 0 310 50">
 			<text x="50%"
 				y="50%" dominant-baseline="mathematical"
 				font-size="50"
