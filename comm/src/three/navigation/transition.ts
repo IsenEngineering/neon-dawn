@@ -1,6 +1,7 @@
 import { Camera, Euler, Mesh, Quaternion, Vector3 } from "three/webgpu";
 import { EARTH_POSITION, EARTH_ROTATION } from "../mesh/mod";
 import { Page } from "./mod";
+import env from "@config";
 
 export const TRANSITION_DURATION = 1.5 // s
 
@@ -45,7 +46,7 @@ const from_page = (page: Page) => {
 
 export const setup_page = (earth: Mesh, camera: Camera): Page => {
 	let page: Page = "accueil"
-	if(location.pathname === "/") page = "accueil"
+	if(location.pathname === env.base + "/") page = "accueil"
 	else page = "blank"
 
 	const target = from_page(page)

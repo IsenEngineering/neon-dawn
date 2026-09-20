@@ -1,3 +1,4 @@
+import env from "@config"
 import { useNavigate } from "@solidjs/router"
 import { innerNavigationDispatch } from "~/three/navigation/mod"
 
@@ -18,7 +19,7 @@ export default () => {
 					px-2 py-1 sm:px-4 sm:py-2 text-2xl md:text-4xl"
 					onClick={() => {
 						innerNavigationDispatch({
-							callback: () => nav("/inscription#animation"),
+							callback: () => nav(env.base + "/inscription#animation"),
 							page: "blank"
 						})
 					}}>

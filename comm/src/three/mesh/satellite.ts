@@ -1,5 +1,6 @@
 import { Group, InstancedMesh, Mesh, Object3DEventMap, Vector3, MathUtils, Quaternion, Matrix4 } from "three/webgpu"
 import { GLTFLoader } from "three/examples/jsm/Addons.js"
+import env from "@config";
 
 const OFFSETROTATION = new Quaternion().setFromAxisAngle(
     new Vector3(0, 1, 0), // Axe X
@@ -116,53 +117,9 @@ export const createFleets = (mesh: Group<Object3DEventMap>, option: FleetsOption
 	}
 }
 
-// export const createFleets_old = (mesh: Group<Object3DEventMap>, option: FleetsOption) => {
-// 	const source = mesh.children.at(0) as Mesh
-// 	source.updateMatrix()
-
-// 	const instanced = new InstancedMesh(source.geometry, source.material, option.count)
-// 	instanced.name = `${source.name || 'satellite'}-instanced`
-
-// 	const collection: Collection = []
-// 	for (let i = 0; i < option.count; i++) {
-// 		const distance = MathUtils.randFloat(option.minDistance, option.maxDistance)
-// 		const theta = Math.random() * Math.PI * 2
-// 		const phi = Math.random() > 0
-// 			? (Math.random() * Math.PI - Math.PI / 2)
-// 			: (Math.random() * Math.PI + (3 * Math.PI) / 2)
-
-// 		const position = new Vector3(
-// 			option.center.z + distance * Math.sin(theta) * Math.cos(phi),
-// 			option.center.y + distance * Math.sin(theta) * Math.sin(phi),
-// 			option.center.x + distance * Math.cos(theta),
-// 		)
-
-// 		const { matrix, quat } = matrixFromPosition(position, source.matrix, option.center)
-// 		instanced.setMatrixAt(i, matrix)
-
-// 		collection.push({
-// 			index: i,
-// 			position,
-// 			quaternion: quat,
-// 			distance: position.distanceTo(option.center),
-// 		})
-// 	}
-// 	instanced.frustumCulled = false
-// 	instanced.instanceMatrix.needsUpdate = true
-
-
-// 	return {
-// 		instanced,
-// 		collection,
-// 		update(dt: number) {
-// 			// update the rotation
-// 		}
-// 	}
-// }
-
 export default async () => {
 	const loader = new GLTFLoader()
-	const collection = await loader.loadAsync("/models/satellite.glb")
+	const collection = await loader.loadAsync(env.base + "/models/satellite.glb")
 
 	const satellite = collection.scene
 	satellite.scale.set(0.2, 0.2, 0.2)

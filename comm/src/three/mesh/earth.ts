@@ -1,5 +1,7 @@
 import { Mesh, MeshBasicMaterial, SphereGeometry, SRGBColorSpace, TextureLoader } from "three/webgpu"
 import { InnerNavigationEvent, Page } from "../navigation/mod";
+import env from "@config";
+import { joinPaths } from "@node_modules/@solidjs/router/dist/utils";
 
 const WATER_COLOR = 0x123FA2
 
@@ -64,7 +66,7 @@ export function createEarthSpin(earth: Mesh, {
 
 export default async (): Promise<Mesh> => {
 	const loader = new TextureLoader()
-	const world_map = await loader.loadAsync("/textures/world.webp")
+	const world_map = await loader.loadAsync(env.base + "/textures/world.webp")
 	world_map.colorSpace = SRGBColorSpace
 
 	const dirt_geometry = new SphereGeometry(3, 64, 32);

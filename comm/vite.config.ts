@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import solid from "@solidjs/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
+import env from "./config";
 
 export default defineConfig({
 	plugins: [
@@ -13,6 +14,7 @@ export default defineConfig({
 		}),
 		tailwindcss(),
 	],
+	base: env.base,
 	server: {
 		host: "0.0.0.0",
 	},

@@ -4,6 +4,7 @@ import Arrow from "~/components/icon/Arrow"
 import Location from "~/components/icon/Location"
 import Calendar from "~/components/icon/Calendar"
 import { createMemo, createStore } from "solid-js"
+import env from "@config"
 
 export default () => {
 	const nav = useNavigate()
@@ -37,7 +38,7 @@ export default () => {
 		px-4 flex justify-center items-center">
 		<div class="absolute top-4 left-4 flex flex-row items-center gap-2 px-4 py-2 bg-black lg:bg-black/10 hover:bg-black text-white group
 			cursor-pointer select-none hover:font-black font-bold transition-[font-weight,background_color] uppercase"
-			onClick={() => innerNavigationDispatch({ callback: () => nav("/"), page: "accueil" })}>
+			onClick={() => innerNavigationDispatch({ callback: () => nav(env.base + "/"), page: "accueil" })}>
 			<Arrow/>
 			Accueil
 		</div>
@@ -183,7 +184,7 @@ export default () => {
 		</section>
 
 
-		<img src="/imgs/illustration.svg" alt="illustration avec un satellite" loading="lazy"
+		<img src={env.base + "/imgs/illustration.svg"} alt="illustration avec un satellite" loading="lazy"
 			class="absolute top-0 left-0 -z-10 h-full w-full object-cover"/>
 		<svg class="w-full h-fit absolute bottom-0 left-0 select-none mix-blend-darken pointer-events-none -z-10" viewBox="0 0 310 50">
 			<text x="50%"
