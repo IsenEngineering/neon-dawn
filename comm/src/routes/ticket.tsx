@@ -21,7 +21,7 @@ export default () => {
 	})
 
 	return <main
-		class="min-h-dvh h-auto w-dvw py-8 z-20 overflow-y-auto relative bg-white text-black
+		class="min-h-dvh h-auto w-dvw py-4 z-20 overflow-y-auto relative bg-white text-black
 		px-4 flex justify-center items-center">
 		<div class="absolute top-4 left-4 flex flex-row items-center gap-2 px-4 py-2 bg-black lg:bg-black/10 hover:bg-black text-white group
 			cursor-pointer select-none hover:font-black font-bold transition-[font-weight,background_color] uppercase"

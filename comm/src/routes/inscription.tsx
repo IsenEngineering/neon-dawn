@@ -14,7 +14,9 @@ export default () => {
 		prenom: "",
 		promotion: "",
 		campus: 'toulon' as 'toulon' | 'marseille',
-		affinite_prog: 0 as 0 | 1 | 2 | 3 | 4
+		affinite_prog: 0 as 0 | 1 | 2 | 3 | 4,
+		droit_image: true,
+		engagement_reglement: false
 	})
 	const erreurs = createMemo(() => {
 		const email = data.email.includes('@') && data.email.includes('.') && data.email.length > 4
@@ -29,7 +31,7 @@ export default () => {
 			prenom,
 			campus,
 			affinite,
-			all: email && nom && prenom && campus && affinite
+			all: email && nom && prenom && data.engagement_reglement
 		}
 	})
 
@@ -162,7 +164,8 @@ export default () => {
 				</label>
 			</div>
 			<label class="flex flex-row items-start gap-2">
-				<input type="checkbox" class="accent-ocean" />
+				<input type="checkbox" class="accent-ocean"
+					onInput={e => setData(data => ({ ...data, engagement_reglement: e.target.checked }))} />
 				<p class="italic font-light text-xs inline">
 					En vous inscrivant, vous certifiez avoir lu et accepté <a href="#" class="text-ocean">le règlement du Neon-Dawn</a>.
 					Vous vous engagez à respecter ses règles et assumez l'entière responsabilité de vos actes pendant l'événement,
@@ -170,7 +173,8 @@ export default () => {
 				</p>
 			</label>
 			<label class="flex flex-row items-start gap-2">
-				<input type="checkbox" class="accent-ocean" checked={true} />
+				<input type="checkbox" class="accent-ocean" checked={true}
+					onInput={e => setData(data => ({ ...data, droit_image: e.target.checked }))}/>
 				<p class="italic font-light text-xs inline">
 					Vous autorisez l'organisateur à utiliser les photos/vidéos prises lors de l'événement à des fins de communication
 				</p>

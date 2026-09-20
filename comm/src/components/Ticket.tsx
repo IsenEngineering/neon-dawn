@@ -25,25 +25,25 @@ export default ({ ticket }: { ticket: TicketProps }) => {
 		<div class="bg-black w-full p-4 text-white rounded-lg space-y-4 shadow-2xl">
 			<div class="flex flex-row gap-2 w-full justify-between">
 				<div>
-					<p class="text-xs font-bold uppercase text-white/50">IsenEngineering</p>
+					<p class="text-xs font-bold uppercase text-white/10">IsenEngineering</p>
 					<p>{ ticket.evenement }</p>
 				</div>
 				<div class="text-end">
-					<p class="text-xs font-bold uppercase text-white/50">ID</p>
+					<p class="text-xs font-bold uppercase text-white/10">ID</p>
 					<p>{ ticket.id }</p>
 				</div>
 			</div>
 			<div class="flex flex-row gap-2 justify-between">
 				<div>
-					<p class="text-xs font-bold uppercase text-white/50">Date</p>
+					<p class="text-xs font-bold uppercase text-white/10">Date</p>
 					<p>{ ticket.date.toLocaleDateString('fr-FR', { dateStyle: 'short' }) }</p>
 				</div>
 				<div>
-					<p class="text-xs font-bold uppercase text-white/50">Boarding</p>
+					<p class="text-xs font-bold uppercase text-white/10">Boarding</p>
 					<p>{ ticket.date.toLocaleTimeString('fr-FR', { timeStyle: "short" }) }</p>
 				</div>
 				<div>
-					<p class="text-xs font-bold uppercase text-white/50">Lieu</p>
+					<p class="text-xs font-bold uppercase text-white/10">Lieu</p>
 					<p>{ ticket.lieu }</p>
 				</div>
 			</div>
@@ -52,16 +52,16 @@ export default ({ ticket }: { ticket: TicketProps }) => {
 			flex flex-row gap-2 justify-between
 			border-t-4 border-dashed border-black/10">
 			<div>
-				<p class="text-xs font-bold uppercase text-black/50">participant</p>
+				<p class="text-xs font-bold uppercase text-black/10">participant</p>
 				<p class="truncate font-black capitalize">{ ticket.nom }</p>
 				<p class="truncate font-black capitalize">{ ticket.prenom }</p>
 				<div class="flex flex-row items-center gap-2 justify-between mt-4">
 					<div>
-						<p class="text-xs font-bold uppercase text-black/50">PROMO</p>
+						<p class="text-xs font-bold uppercase text-black/10">PROMO</p>
 						<p>{ ticket.promotion }</p>
 					</div>
 					<div>
-						<p class="text-xs font-bold uppercase text-black/50">affinité prog.</p>
+						<p class="text-xs font-bold uppercase text-black/10">affinité prog.</p>
 						<p>{ ticket.affinite_prog < 5 || ticket.affinite_prog <= 0 ? 'N/A' : ticket.affinite_prog }</p>
 					</div>
 				</div>

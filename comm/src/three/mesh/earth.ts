@@ -1,7 +1,6 @@
 import { Mesh, MeshBasicMaterial, SphereGeometry, SRGBColorSpace, TextureLoader } from "three/webgpu"
 import { InnerNavigationEvent, Page } from "../navigation/mod";
 import env from "@config";
-import { joinPaths } from "@node_modules/@solidjs/router/dist/utils";
 
 const WATER_COLOR = 0x123FA2
 
