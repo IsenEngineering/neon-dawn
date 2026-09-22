@@ -1,0 +1,16 @@
+use crate::Etat;
+use axum::{Router, middleware, routing};
+
+mod list;
+mod rate_limit;
+mod register;
+mod ticket;
+
+pub fn routes(etat: Etat) -> Router {
+    Router::new()
+        .route("/tickets", routing::get(list::handle))
+        .route("/ticket/{id}", routing::get(ticket::handle))
+        .route("/register", routing::post(register::handle))
+        .layer(middleware::from_fn(rate_limit::middleware))
+        .with_state(etat)
+}
