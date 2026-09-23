@@ -31,7 +31,7 @@ export default async (scene: Scene, camera: PerspectiveCamera) => {
 		renderer.inspector = inspector;
 	}
 
-	const pipeline = Math.random() > 0.05
+	const pipeline = Math.random() > 0.1
 		? (await import("./bloom_pipeline")).default(renderer, scene, camera)
 		: (await import("./dither_pipeline")).default(renderer, scene, camera)
 

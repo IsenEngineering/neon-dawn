@@ -1,5 +1,5 @@
 import env from "@config"
-import { useNavigate } from "@solidjs/router"
+import { useNavigate, useParams } from "@solidjs/router"
 import { createMemo } from "solid-js"
 import Check from "~/components/icon/Check"
 import Ticket, { TicketProps } from "~/components/Ticket"
@@ -7,10 +7,11 @@ import { innerNavigationDispatch } from "~/three/navigation/mod"
 
 export default () => {
 	const nav = useNavigate()
+	const params = useParams()
 	const ticket = createMemo(() => {
 		return {
 			evenement: "Neon-Dawn",
-			id: Math.floor(Math.random() * 10E8).toString(36),
+			id: params.id || 'undefined',
 			date: new Date("04/10/2026"),
 			lieu: "SUD",
 			nom: "trounoir",
