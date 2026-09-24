@@ -1,7 +1,7 @@
 use anyhow::{Result, anyhow};
 use base64::Engine;
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::{collections::HashMap, path::PathBuf};
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(rename_all = "lowercase")]
@@ -20,6 +20,7 @@ pub struct Inscription {
     pub affinite_programmation: u32,
     pub droit_image: bool,
     pub engagement_reglement: bool,
+    pub valide: bool,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -38,7 +39,8 @@ fn random_string(n: usize) -> String {
 
 impl Inscriptions {
     pub async fn read() -> Self {
-        let path = std::env::var("INSCRIPTION_PATH").unwrap_or("./inscriptions.json".to_string());
+        let data_path = std::env::var("DATASTORE_PATH").unwrap_or("./data".to_string());
+        let path = PathBuf::from(data_path).join("inscriptions.json");
         let content: Result<Result<Inscriptions, serde_json::Error>, std::io::Error> =
             tokio::fs::read_to_string(path)
                 .await
@@ -73,7 +75,8 @@ impl Inscriptions {
         Ok(token)
     }
     async fn save(&self) -> Result<()> {
-        let path = std::env::var("INSCRIPTION_PATH").unwrap_or("./inscriptions.json".to_string());
+        let data_path = std::env::var("DATASTORE_PATH").unwrap_or("./data".to_string());
+        let path = PathBuf::from(data_path).join("inscriptions.json");
 
         let content = serde_json::to_string(&self)?;
         tokio::fs::write(path, content).await?;

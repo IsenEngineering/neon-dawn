@@ -1,11 +1,18 @@
-use axum::{Json, extract::State, http::StatusCode};
-
 use crate::{Etat, inscriptions::Inscription};
+use axum::{Json, extract::State, http::StatusCode};
 
 pub async fn handle(
     State(etat): State<Etat>,
-    Json(inscription): Json<Inscription>,
+    Json(mut inscription): Json<Inscription>,
 ) -> Result<String, (StatusCode, String)> {
+    if !inscription.engagement_reglement {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            "Vous devez accepter le règlement pour avoir un ticket".to_string(),
+        ));
+    }
+    inscription.valide = false;
+
     let mut inscriptions = etat.inscriptions.write().await;
 
     inscriptions

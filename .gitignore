@@ -2,4 +2,4 @@
 **/.DS_Store
 comm/dist
 comm-back/target
-comm-back/inscriptions.json
+comm-back/data

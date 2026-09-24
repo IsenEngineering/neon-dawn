@@ -1,36 +1,52 @@
 use std::sync::Arc;
 
-use anyhow::Result;
+use anyhow::{Context, Result};
 use axum::Router;
 use tokio::sync::RwLock;
 
-mod api;
+mod auth;
+mod email;
 mod inscriptions;
+mod routes;
 mod server;
 
-// Besoins
-//  - Respecter la limite d'inscrits
-//  - Délivrer des tickets aux inscrits par email
-//  - Délivrer des tickets apple wallet, google wallet & samsung wallet.
-//
 // Routes
-// 	- /api -> mount rate-limit
-// 	- /api/register -> enregistre un ticket, renvoie un id_ticket
-//  - /api/ticket/{id} -> renvoie les informations d'un ticket
-//  - /api/tickets?token -> renvoies toutes les informations sur les tickets
-//  - / -> mount web app
+//  [ ] / -> mount web app
+//  [ ] /ticket/{id} -> redirection vers /manage-ticket/{id} lorsque la requête est authentifiée
+// 	[x] /api -> mount rate-limit
+// 	[x] /api/register -> enregistre un ticket, renvoie un id_ticket
+// 		[ ] envoie un email de confirmation avec ticket
+// 		[ ] généré un ticket apple wallet
+// 		[ ] généré un ticket google wallet
+// 		[ ] généré un ticket samsung wallet
+//  [x] /api/ticket/{id} -> renvoie les informations d'un ticket
+//  [ ] /api/manage (authentificated) -> renvoies toutes les informations sur les tickets
+//  [ ] /api/manage/{id}/validate (authentificated) -> valide un ticket
 
 #[derive(Clone)]
 pub struct Etat {
     pub inscriptions: Arc<RwLock<inscriptions::Inscriptions>>,
+    pub oidc: auth::OidcClient,
 }
 
 #[tokio::main]
 async fn main() -> Result<()> {
+    let client_id = std::env::var("GOOGLE_SSO_ID").context("GOOGLE_SSO_ID has not been setup")?;
+    let client_secret =
+        std::env::var("GOOGLE_SSO_SECRET").context("GOOGLE_SSO_SECRET has not been setup")?;
+
     let etat = Etat {
         inscriptions: Arc::new(RwLock::new(inscriptions::Inscriptions::read().await)),
+        oidc: auth::OidcClient::new(
+            client_id,
+            client_secret,
+            "https://neon-dawn.isenengineering.fr/auth/verify",
+        )
+        .await?,
     };
-    let app = Router::new().nest("/api", api::routes(etat));
+    let app = Router::new()
+        .nest("/auth", routes::auth(etat.clone()))
+        .nest("/api", routes::api(etat));
 
     server::serve(app).await
 }

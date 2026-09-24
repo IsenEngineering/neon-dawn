@@ -1,0 +1,61 @@
+use std::str::FromStr;
+
+use anyhow::Result;
+use lettre::{
+    Address, AsyncSmtpTransport, AsyncTransport, Message, Tokio1Executor,
+    message::{Mailbox, header::ContentType},
+    transport::smtp::authentication::Credentials,
+};
+use tracing::{Level, event};
+
+const EMAIL_CONFIRMATION: &str = include_str!("./email-confirmation.html");
+fn build_confirmation_message(payload: &ConfirmationPayload) -> Result<Message> {
+    let from: Mailbox = "IsenEngineering <tickets@isenengineering.fr>".parse()?;
+    let to = Mailbox::new(None, Address::from_str(&payload.email)?);
+    let body = EMAIL_CONFIRMATION
+        .to_string()
+        .replace("{prenom}", &payload.prenom)
+        .replace("{numero_ticket}", &payload.ticket);
+
+    let message = Message::builder()
+        .from(from)
+        .to(to)
+        .subject("Confirmation d'inscription à Neon-Dawn")
+        .header(ContentType::TEXT_HTML)
+        .body(body)?;
+
+    Ok(message)
+}
+
+pub struct ConfirmationPayload {
+    pub email: String,
+    pub prenom: String,
+    pub ticket: String,
+}
+
+async fn send_confirmation(payload: ConfirmationPayload) -> Result<()> {
+    let smtp_user = std::env::var("SMTP_USER").expect("SMTP_USER not set");
+    let smtp_pass = std::env::var("SMTP_PASS").expect("SMTP_PASS not set");
+    let creds = Credentials::new(smtp_user, smtp_pass);
+
+    let mailer = AsyncSmtpTransport::<Tokio1Executor>::relay("smtp.gmail.com")?
+        .credentials(creds)
+        .build();
+
+    let msg = build_confirmation_message(&payload)?;
+
+    match mailer.send(msg).await {
+        Ok(_) => event!(
+            Level::INFO,
+            "email de confirmation envoyé à {}",
+            payload.email
+        ),
+        Err(e) => event!(
+            Level::ERROR,
+            "Une erreur est parvenue lors de l'envoie de l'email de confirmation\n {}",
+            e
+        ),
+    }
+
+    Ok(())
+}
