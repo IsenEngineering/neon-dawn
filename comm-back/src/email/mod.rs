@@ -8,6 +8,12 @@ use lettre::{
 };
 use tracing::{Level, event};
 
+struct ConfirmationPayload {
+    pub email: String,
+    pub prenom: String,
+    pub ticket: String,
+}
+
 const EMAIL_CONFIRMATION: &str = include_str!("./email-confirmation.html");
 fn build_confirmation_message(payload: &ConfirmationPayload) -> Result<Message> {
     let from: Mailbox = "IsenEngineering <tickets@isenengineering.fr>".parse()?;
@@ -27,13 +33,7 @@ fn build_confirmation_message(payload: &ConfirmationPayload) -> Result<Message> 
     Ok(message)
 }
 
-pub struct ConfirmationPayload {
-    pub email: String,
-    pub prenom: String,
-    pub ticket: String,
-}
-
-async fn send_confirmation(payload: ConfirmationPayload) -> Result<()> {
+async fn send_confirmation(email: String, prenom: String, ticket: String) -> Result<()> {
     let smtp_user = std::env::var("SMTP_USER").expect("SMTP_USER not set");
     let smtp_pass = std::env::var("SMTP_PASS").expect("SMTP_PASS not set");
     let creds = Credentials::new(smtp_user, smtp_pass);
@@ -42,6 +42,11 @@ async fn send_confirmation(payload: ConfirmationPayload) -> Result<()> {
         .credentials(creds)
         .build();
 
+    let payload = ConfirmationPayload {
+        email,
+        prenom,
+        ticket,
+    };
     let msg = build_confirmation_message(&payload)?;
 
     match mailer.send(msg).await {

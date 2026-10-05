@@ -3,3 +3,7 @@
 comm/dist
 comm-back/target
 comm-back/data
+
+passes/pass.cer
+passes/pass.p12
+passes/CertificateSigningRequest.certSigningRequest
