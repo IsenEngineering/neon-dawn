@@ -16,15 +16,15 @@ const Router = createRouter({
 				},
 				{
 					path: "/inscription",
-					component: lazy(() => import("./routes/inscription"))
+					component: lazy(() => import("./routes/tickets/inscription"))
 				},
 				{
 					path: "/ticket/:id",
-					component: lazy(() => import("./routes/ticket"))
+					component: lazy(() => import("./routes/tickets/ticket"))
 				},
 				{
-					path: "/manage-ticket/:id",
-					component: lazy(() => import("./routes/manage-ticket"))
+					path: "/gestion-ticket/:id",
+					component: lazy(() => import("./routes/tickets/manage-ticket"))
 				},
 			]
 		}
