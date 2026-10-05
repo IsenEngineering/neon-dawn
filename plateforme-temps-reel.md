@@ -1,0 +1,2 @@
+- echelle
+- highlight le satellite ou la terre pour se répérer

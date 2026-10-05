@@ -1,0 +1,6 @@
+{
+    "description": "Un ticket pour l'évènement Neon-Dawn 2026",
+    "formatVersion": 1,
+    "passTypeIdentifier": "pass.com.isenengineering.neon-dawn",
+    "serialNumber": "unique-per-visitor"
+}
