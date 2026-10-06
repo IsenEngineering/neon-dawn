@@ -7,6 +7,7 @@ use tokio::sync::RwLock;
 mod auth;
 mod email;
 mod inscriptions;
+mod pass;
 mod routes;
 mod server;
 
