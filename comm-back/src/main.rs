@@ -8,6 +8,7 @@ mod auth;
 mod email;
 mod inscriptions;
 mod pass;
+mod qr_code;
 mod routes;
 mod server;
 
@@ -21,6 +22,7 @@ mod server;
 // 		[ ] généré un ticket google wallet
 // 		[ ] généré un ticket samsung wallet
 //  [x] /api/ticket/{id} -> renvoie les informations d'un ticket
+//  [x] /api/ticket/{id}.svg -> renvoie le QRCode du ticket en svg
 //  [ ] /api/manage (authentificated) -> renvoies toutes les informations sur les tickets
 //  [ ] /api/manage/{id}/validate (authentificated) -> valide un ticket
 
@@ -32,6 +34,8 @@ pub struct Etat {
 
 #[tokio::main]
 async fn main() -> Result<()> {
+    tracing_subscriber::fmt::init();
+
     let client_id = std::env::var("GOOGLE_SSO_ID").context("GOOGLE_SSO_ID has not been setup")?;
     let client_secret =
         std::env::var("GOOGLE_SSO_SECRET").context("GOOGLE_SSO_SECRET has not been setup")?;

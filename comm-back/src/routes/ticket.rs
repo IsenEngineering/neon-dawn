@@ -1,10 +1,10 @@
 use axum::{
     Json,
     extract::{Path, State},
-    http::StatusCode,
+    http::{HeaderMap, StatusCode},
 };
 
-use crate::{Etat, inscriptions::Inscription};
+use crate::{Etat, inscriptions::Inscription, qr_code};
 
 pub async fn handle(
     State(etat): State<Etat>,
@@ -16,4 +16,16 @@ pub async fn handle(
         .ticket(id)
         .ok_or(StatusCode::NOT_FOUND)
         .and_then(|ticket| Ok(Json(ticket.clone())))
+}
+
+pub async fn serve_svg(Path(id): Path<String>) -> Result<(HeaderMap, Vec<u8>), StatusCode> {
+    match qr_code::load_from_disk(&id).await {
+        Ok(bytes) => {
+            let mut headers = HeaderMap::new();
+            headers.insert("Content-Type", "image/svg+xml".parse().unwrap());
+
+            Ok((headers, bytes))
+        }
+        Err(_e) => Err(StatusCode::NOT_FOUND),
+    }
 }

@@ -1,4 +1,4 @@
-use std::str::FromStr;
+use std::{str::FromStr, time::Duration};
 
 use anyhow::Result;
 use lettre::{
@@ -8,9 +8,15 @@ use lettre::{
 };
 use tracing::{Level, event};
 
+struct ConfirmationPayload {
+    pub email: String,
+    pub prenom: String,
+    pub ticket: String,
+}
+
 const EMAIL_CONFIRMATION: &str = include_str!("./email-confirmation.html");
 fn build_confirmation_message(payload: &ConfirmationPayload) -> Result<Message> {
-    let from: Mailbox = "IsenEngineering <tickets@isenengineering.fr>".parse()?;
+    let from: Mailbox = "Pôle Event IsenEngineering <no-reply@isenengineering.fr>".parse()?;
     let to = Mailbox::new(None, Address::from_str(&payload.email)?);
     let body = EMAIL_CONFIRMATION
         .to_string()
@@ -27,21 +33,22 @@ fn build_confirmation_message(payload: &ConfirmationPayload) -> Result<Message> 
     Ok(message)
 }
 
-pub struct ConfirmationPayload {
-    pub email: String,
-    pub prenom: String,
-    pub ticket: String,
-}
-
-async fn send_confirmation(payload: ConfirmationPayload) -> Result<()> {
+pub async fn send_confirmation(email: String, prenom: String, ticket: String) -> Result<()> {
     let smtp_user = std::env::var("SMTP_USER").expect("SMTP_USER not set");
     let smtp_pass = std::env::var("SMTP_PASS").expect("SMTP_PASS not set");
     let creds = Credentials::new(smtp_user, smtp_pass);
+    event!(Level::INFO, email, prenom, ticket);
 
     let mailer = AsyncSmtpTransport::<Tokio1Executor>::relay("smtp.gmail.com")?
+        .timeout(Some(Duration::from_secs(60 * 5)))
         .credentials(creds)
         .build();
 
+    let payload = ConfirmationPayload {
+        email,
+        prenom,
+        ticket,
+    };
     let msg = build_confirmation_message(&payload)?;
 
     match mailer.send(msg).await {
