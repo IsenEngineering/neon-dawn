@@ -52,18 +52,18 @@ export default () => {
 				Ajouter au wallet
 			</p>
 			<div class="flex flex-row flex-wrap gap-2 items-center">
-				<a href="#">
+				<a href={`/api/ticket/${ticket().id}.pkpass`}>
 					<img src={env.base + "/imgs/apple-wallet-cta.svg"} alt="Ajouter à Apple Wallet"
 					class="h-14"/>
 				</a>
-				<a href="#">
+				{/*<a href="#">
 					<img src={env.base + "/imgs/samsung-wallet-cta.png"} alt="Ajouter à Samsung Wallet"
 					class="h-16"/>
 				</a>
 				<a href="#">
 					<img src={env.base + "/imgs/google-wallet-cta.svg"} alt="Ajouter à Google Wallet"
 					class="h-14"/>
-				</a>
+				</a>*/}
 			</div>
 		</section>
 

@@ -4,7 +4,7 @@ use axum::{
     http::{HeaderMap, StatusCode},
 };
 
-use crate::{Etat, inscriptions::Inscription, qr_code};
+use crate::{Etat, inscriptions::Inscription, pass, qr_code};
 
 pub async fn handle(
     State(etat): State<Etat>,
@@ -23,6 +23,21 @@ pub async fn serve_svg(Path(id): Path<String>) -> Result<(HeaderMap, Vec<u8>), S
         Ok(bytes) => {
             let mut headers = HeaderMap::new();
             headers.insert("Content-Type", "image/svg+xml".parse().unwrap());
+
+            Ok((headers, bytes))
+        }
+        Err(_e) => Err(StatusCode::NOT_FOUND),
+    }
+}
+
+pub async fn serve_pkpass(Path(id): Path<String>) -> Result<(HeaderMap, Vec<u8>), StatusCode> {
+    match pass::get_pkpass(&id).await {
+        Ok(bytes) => {
+            let mut headers = HeaderMap::new();
+            headers.insert(
+                "Content-Type",
+                "application/vnd.apple.pkpass".parse().unwrap(),
+            );
 
             Ok((headers, bytes))
         }
