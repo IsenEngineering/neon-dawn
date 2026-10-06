@@ -1,0 +1,83 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="x-apple-disable-message-reformatting" />
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no" />
+<title>Inscription confirmée</title>
+<style type="text/css">
+  body { margin: 0; padding: 0; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+  table { border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+  img { border: 0; display: block; -ms-interpolation-mode: bicubic; }
+  a { text-decoration: none; }
+  @media (max-width: 480px) {
+    .card { padding: 30px 20px !important; }
+    .title { font-size: 22px !important; }
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background-color:#242424;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#242424;">
+  <tr>
+    <td align="center" style="padding:30px 10px;">
+
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
+
+        <tr>
+          <td class="card" style="background-color:#F8F8F8;padding:0 40px 40px 40px;font-family:Roboto,Helvetica,Arial,sans-serif;color:#333333;">
+
+            <img src="https://neon-dawn.isenengineering.fr/imgs/header-email-confirmation.svg"
+                 width="500" height="115" alt="Isen Engineering"
+                 style="width:100%;max-width:500px;height:auto;margin:0 0 30px 0;" />
+
+            <h1 class="title" style="margin:0 0 15px 0;font-size:24px;line-height:28px;font-weight:400;color:#333333;">
+              {prenom}, votre inscription est confirmée
+            </h1>
+
+            <p style="margin:0 0 22px 0;font-size:16px;line-height:22px;color:#333333;">
+              Présentez le QR code ci-dessous à l&#39;entrée — il contient votre référence de billet.
+            </p>
+
+            <p style="margin:0 0 22px 0;font-size:16px;line-height:22px;color:#333333;">
+              <strong>Numéro de ticket</strong><br />
+              {numero_ticket}
+            </p>
+
+            <p style="margin:0 0 30px 0;font-size:16px;line-height:22px;color:#333333;">
+              <strong>Détails de l&#39;évènement</strong><br />
+              <strong>Lieu</strong> : SUD<br />
+              <strong>Date</strong> : Jeudi 5 Novembre et Jeudi 12 Novembre<br />
+              <strong>Horaire</strong> : Ouverture à 14h00
+            </p>
+
+            <img src="https://neon-dawn.isenengineering.fr/api/ticket/{numero_ticket}.svg"
+                 width="256" height="256" alt="QR Code du ticket"
+                 style="width:256px;max-width:100%;height:auto;margin:0 auto;" />
+
+          </td>
+        </tr>
+
+        <tr>
+          <td class="card" style="padding:40px;font-family:Roboto,Helvetica,Arial,sans-serif;color:#FFFFFF;">
+            <p style="margin:0 0 6px 0;font-size:18px;line-height:22px;font-weight:bold;color:#FFFFFF;">
+              By Isen Engineering
+            </p>
+            <p style="margin:0 0 6px 0;font-size:12px;line-height:18px;color:#FFFFFF;">
+              Place Georges Pompidou 83000, Toulon
+            </p>
+            <p style="margin:0;font-size:12px;line-height:18px;">
+              <a href="mailto:contact@isenengineering.fr" style="font-weight:bold;color:#FFFFFF;">Nous contacter</a>
+              <a href="https://instagram.com/isenengineering.fr" style="font-weight:bold;color:#FFFFFF;">Instagram</a>
+              <a href="https://discord.isenengineering.fr" style="font-weight:bold;color:#FFFFFF;">Discord</a>
+            </p>
+          </td>
+        </tr>
+
+      </table>
+
+    </td>
+  </tr>
+</table>
+</body>
+</html>

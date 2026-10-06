@@ -1,6 +1,6 @@
 use anyhow::{Context, Result, anyhow};
+use oauth2::reqwest::Url;
 use openid::{Claims, Client, Discovered, Options};
-use reqwest::Url;
 use serde::{Deserialize, Serialize};
 use std::{sync::Arc, time::UNIX_EPOCH};
 

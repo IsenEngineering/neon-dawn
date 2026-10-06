@@ -17,8 +17,8 @@ mod server;
 //  [ ] /ticket/{id} -> redirection vers /manage-ticket/{id} lorsque la requête est authentifiée
 // 	[x] /api -> mount rate-limit
 // 	[x] /api/register -> enregistre un ticket, renvoie un id_ticket
-// 		[ ] envoie un email de confirmation avec ticket
-// 		[ ] généré un ticket apple wallet
+// 		[x] envoie un email de confirmation avec ticket
+// 		[x] généré un ticket apple wallet
 // 		[ ] généré un ticket google wallet
 // 		[ ] généré un ticket samsung wallet
 //  [x] /api/ticket/{id} -> renvoie les informations d'un ticket
