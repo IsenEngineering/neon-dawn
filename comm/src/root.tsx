@@ -30,6 +30,14 @@ const Router = createRouter({
 					path: "/equipes",
 					component: lazy(() => import("./routes/equipes/mod"))
 				},
+				{
+					path: "/equipes/rejoindre",
+					component: lazy(() => import("./routes/equipes/modRejoindre"))
+				},
+				{
+					path: "/equipes/espace",
+					component: lazy(() => import("./routes/equipes/espaceEquipe"))
+				},
 			]
 		}
 	],
@@ -39,8 +47,10 @@ const Router = createRouter({
 export default function Root() {
 	return <Loading>
 		<div class="bg-black text-white min-h-dvh min-w-screen relative overflow-auto">
-			<Router/>
 			<Three />
+			<div class="relative z-10">
+				<Router/>
+			</div>
 			<div class="absolute bottom-4 right-4
 				bg-orange-500 text-white z-50 px-4 py-2 text-sm uppercase font-black">
 				Teaser privée / ne pas partager
