@@ -6,7 +6,7 @@ import ArrowRight from "~/components/icon/ArrowRight"
 export default () => {
     const nav = useNavigate()
     return <>
-        <div class="md:h-screen w-screen grid grid-rows-8 md:grid-rows-5 flex-col pl-5 pr-5 md:pl-20 md:pr-20">
+        <div class="md:h-screen w-screen grid grid-rows-8 md:grid-rows-5 flex-col pl-5 pr-5 md:pl-20 md:pr-20 bg-black/50 backdrop-blur-xs">
             <div class="flex flex-col md:flex-row justify-center md:justify-between row-span-1 border-b border-white md:pt-10">
                 <div class="text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-bold">NEON-DAWN</div>
                 <div class="flex flex-row md:w-fit items-center justify-end gap-2 text-white group
@@ -24,7 +24,7 @@ export default () => {
                         <a href={env.base + "/equipes/rejoindre"} class="flex items-center justify-center col-span-1 p-5 border border-white text-white bg-black/60 hover:bg-white/70 hover:text-black">Rejoindre</a>
                         <a href={env.base + "/equipes"} class="flex items-center justify-center col-span-1 p-5 border border-white hover:text-white hover:bg-black/80 bg-white text-black">Créer</a>
                     </div>
-                    <div class="text-white/70">Entrez les identifiants transmis par votre capitaine pour rejoindre la mission.</div>	
+                    <div class="text-white/70">Entrez les identifiants transmis par votre capitaine pour rejoindre la mission.</div>
                 </div>
 				<div class="md:col-span-2 items-center row-span-2 pt-20 md:pl-40 md:pt-15 md:pr-15">
 					<form class="flex flex-col gap-10 md:text-xl" onSubmit={(e) => {e.preventDefault()}}>
