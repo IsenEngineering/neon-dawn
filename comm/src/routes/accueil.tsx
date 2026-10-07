@@ -30,7 +30,7 @@ export default () => {
 						callback: () => nav(env.base + "/equipes#animation"),
 						// on peut créer une autre page pour le rendu 3D où la terre se
 						// déplace sur le côté de l'écran au lieu d'être au milieu
-						page: "blank"
+						page: "equipe"
 					})
 				}} class="bg-white text-black cursor-pointer relative
 					hover-from-bottom-left

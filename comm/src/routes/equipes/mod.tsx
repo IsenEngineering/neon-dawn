@@ -8,26 +8,6 @@ export default () => {
 	const nav = useNavigate()
 	// return <main data-animation={location.hash.includes("animation")}
 	// 	class="min-h-dvh h-auto w-dvw p-4 z-20 overflow-y-auto relative bg-white text-black">
-	// 	<div class="flex flex-row w-fit items-center gap-2 px-4 py-2 bg-black lg:bg-black/10 hover:bg-black text-white group
-	// 		cursor-pointer select-none hover:font-black font-bold transition-[font-weight,background_color] uppercase"
-	// 		onClick={() => innerNavigationDispatch({ callback: () => nav(env.base + "/"), page: "accueil" })}>
-	// 		<Arrow/>
-	// 		Accueil
-	// 	</div>
-	// 	<div class="absolute top-4 right-4 px-4 py-4 select-none pointer-events-none -z-10 text-ie
-	// 		text-xl xl:text-4xl 2xl:text-5xl leading-5 font-black">
-	// 		ISENENGINEERING
-	// 	</div>
-
-	// 	Hello, World!<br/>
-
-	// 	Ici, on aura
-	// 	<ul class="list-disc list-inside">
-	// 		<li>création d'équipe (nom + mot de passe)</li>
-	// 		<li>rejoindre une équipe (mot de passe)</li>
-	// 		<li>consulter les points de l'équipe</li>
-	// 		<li>et l'endpoint pour intéragir avec les satellites.</li>
-	// 	</ul>
 
 	// 	<img src={env.base + "/imgs/illustration.svg"} alt="illustration avec un satellite" loading="lazy"
 	// 		class="absolute top-0 left-0 -z-10 h-full w-full object-cover"/>
@@ -43,10 +23,10 @@ export default () => {
 	// 	</svg>
 	// </main>
 	return <>
-		<div class="md:h-screen w-screen grid grid-rows-8 md:grid-rows-5 flex-col pl-5 pr-5 md:pl-20 md:pr-20 bg-black">
+		<div class="md:h-screen w-screen grid grid-rows-8 md:grid-rows-5 flex-col pl-5 pr-5 md:pl-20 md:pr-20">
 			<div class="flex flex-col md:flex-row justify-center md:justify-between row-span-1 border-b border-white md:pt-10">
-				<div class="text-5xl md:text-8xl font-bold">NEON-DAWN</div>
-				<div class="flex flex-row md:w-fit items-center justify-end gap-2 lg:bg-black/10 hover:bg-black text-white group
+				<div class="text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-bold">NEON-DAWN</div>
+				<div class="flex flex-row md:w-fit items-center justify-end gap-2 text-white group
 					cursor-pointer select-none hover:font-black font-bold transition-[font-weight,background_color] uppercase"
 					onClick={() => innerNavigationDispatch({ callback: () => nav(env.base + "/"), page: "accueil" })}>
 					Accueil
@@ -56,10 +36,10 @@ export default () => {
 			<div class="grid md:grid-cols-3 grid-rows-3 row-span-7 md:row-span-4">
 				<div class="flex flex-col md:col-span-1 row-span-1 gap-5 md:pt-15 pt-10">
 					<div class="text-violet-600 font-black">01 / INSCRIPTION</div>
-					<div class="font-bold text-5xl md:text-8xl">CRÉER <br />SON <br /> ÉQUIPE</div>
+					<div class="font-bold text-4xl md:text-5xl lg:text-6xl xl:text-7xl">CRÉER <br />SON <br /> ÉQUIPE</div>
 					<div class="grid grid-cols-2 w-full md:pt-5 md:text-2xl md:items-center md:justify-center font-semibold">
-						<a href={env.base + "/equipes/rejoindre"} class="flex items-center justify-center col-span-1 p-5 border border-white hover:text-white hover:bg-black/60 bg-white text-black">Rejoindre</a>
-						<a href={env.base + "/equipes"} class="flex items-center justify-center col-span-1 p-5 border border-white text-white bg-black/60 hover:bg-white hover:text-black">Créer</a>
+						<a href={env.base + "/equipes/rejoindre"} class="flex items-center justify-center col-span-1 p-5 border border-white hover:text-white hover:bg-black/80 bg-white text-black">Rejoindre</a>
+						<a href={env.base + "/equipes"} class="flex items-center justify-center col-span-1 p-5 border border-white text-white bg-black/50 hover:bg-white/70 hover:text-black">Créer</a>
 					</div>
 					<div class="text-white/70">Lancez votre propre escouade et invitez ensuite vos coéquipier à bord.</div>	
 				</div>

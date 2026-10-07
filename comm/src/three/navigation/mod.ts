@@ -1,7 +1,7 @@
 import { Camera, Mesh } from "three/webgpu"
 import transition, { setup_page, TRANSITION_DURATION } from "./transition"
 
-export type Page = 'accueil' | 'blank'
+export type Page = 'accueil' | 'blank' | 'equipe'
 
 type Payload = { callback: () => void, page: Page, duration?: number }
 export type InnerNavigationEvent = CustomEvent<Payload>

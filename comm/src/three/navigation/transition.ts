@@ -40,6 +40,16 @@ const from_page = (page: Page) => {
 				position: new Vector3(0, 0, 5),
 				rotation: new Vector3(0, 0, 0)
 			}
+		},
+		equipe: {
+			earth: {
+				position: EARTH_ROTATION,
+				rotation: EARTH_ROTATION
+			},
+			camera: {
+				position: new Vector3(4, 1, 8),
+				rotation: new Vector3(-0.03, 0.05, 0.34)
+			}
 		}
 		}[page]
 }
