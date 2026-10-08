@@ -12,6 +12,10 @@
 	--default-font-family: "Inter";
 }
 
+html {
+	overscroll-behavior: none
+}
+
 html::selection {
 	background-color: var(--color-ocean);
 	color: #FFF;

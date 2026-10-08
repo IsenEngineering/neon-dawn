@@ -28,15 +28,15 @@ const Router = createRouter({
 				},
 				{
 					path: "/equipes",
-					component: lazy(() => import("./routes/equipes/mod"))
+					component: lazy(() => import("./routes/equipes/creer"))
 				},
 				{
 					path: "/equipes/rejoindre",
-					component: lazy(() => import("./routes/equipes/modRejoindre"))
+					component: lazy(() => import("./routes/equipes/rejoindre"))
 				},
 				{
 					path: "/equipes/espace",
-					component: lazy(() => import("./routes/equipes/espaceEquipe"))
+					component: lazy(() => import("./routes/equipes/espace"))
 				},
 			]
 		}
