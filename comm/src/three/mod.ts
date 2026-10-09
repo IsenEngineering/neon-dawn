@@ -29,6 +29,7 @@ export default async (parent: HTMLElement) => {
 				case 'blank':
 					break
 				case 'equipe':
+				case 'concept':
 				case 'accueil':
 					update_props.all(delta)
 					pipeline.render()

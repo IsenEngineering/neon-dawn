@@ -27,6 +27,10 @@ const Router = createRouter({
 					component: lazy(() => import("./routes/tickets/manage-ticket"))
 				},
 				{
+					path: "/concept",
+					component: lazy(() => import("./routes/concept"))
+				},
+				{
 					path: "/equipes",
 					component: lazy(() => import("./routes/equipes/creer"))
 				},
@@ -48,7 +52,7 @@ export default function Root() {
 	return <Loading>
 		<div class="bg-black text-white min-h-dvh min-w-screen relative overflow-auto">
 			<Three />
-			<div class="relative z-10">
+			<div class="relative z-10 group">
 				<Router/>
 			</div>
 			<div class="absolute bottom-4 right-4

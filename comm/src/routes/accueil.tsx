@@ -37,12 +37,18 @@ export default () => {
 					px-2 py-1 sm:px-4 sm:py-2 text-2xl md:text-4xl">
 					<span class="z-20 relative">Equipes</span>
 				</div>
-				{/*<div class="bg-white text-black cursor-pointer relative
+				<div class="bg-white text-black cursor-pointer relative
 					hover-from-bottom-left
-					px-2 py-1 sm:px-4 sm:py-2 text-2xl md:text-4xl">
+					px-2 py-1 sm:px-4 sm:py-2 text-2xl md:text-4xl"
+					onClick={() => {
+						innerNavigationDispatch({
+							callback: () => nav(env.base + "/concept#animation"),
+							page: 'concept'
+						})
+					}}>
 					<span class="z-20 relative">Informations</span>
 				</div>
-				<div class="bg-white text-black relative
+				{/*<div class="bg-white text-black relative
 					hover-from-bottom-left cursor-not-allowed
 					px-2 py-1 sm:px-4 sm:py-2 text-2xl md:text-4xl">
 					<span class="z-20 relative">Objectifs</span>

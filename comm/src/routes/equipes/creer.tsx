@@ -3,7 +3,6 @@ import { innerNavigationDispatch } from "~/three/navigation/mod"
 import env from "@config"
 import ArrowRight from "~/components/icon/ArrowRight"
 
-
 export default () => {
 	const nav = useNavigate()
 	return <main data-animation={location.hash.includes("animation")} class="md:h-screen w-screen grid grid-rows-8 md:grid-rows-5 flex-col pl-5 pr-5 md:pl-20 md:pr-20 bg-black/50 backdrop-blur-xs">
@@ -16,8 +15,8 @@ export default () => {
 				<ArrowRight/>
 			</div>
 		</div>
-		<div class="grid md:grid-cols-3 grid-rows-3 row-span-7 md:row-span-4">
-			<div class="flex flex-col md:col-span-1 row-span-1 gap-5 md:pt-15 pt-10">
+		<div class="flex flex-col md:flex-row row-span-7 md:row-span-4">
+			<div class="flex flex-col lg:col-span-1 row-span-1 gap-5 md:pt-15 pt-10">
 				<div class="text-violet-600 font-black">01 / INSCRIPTION</div>
 				<div class="font-bold text-4xl md:text-5xl lg:text-6xl xl:text-7xl">CRÉER <br />SON <br /> ÉQUIPE</div>
 				<div class="grid grid-cols-2 w-full md:pt-5 md:text-2xl md:items-center md:justify-center font-semibold">
