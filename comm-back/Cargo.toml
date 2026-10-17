@@ -9,13 +9,16 @@ axum = { version = "0.8.9", features = ["macros"] }
 axum-extra = { version = "0.12.6", features = ["cookie"] }
 base64 = "0.23.1"
 lettre = { version = "0.11.23", features = ["tokio1", "tokio1-native-tls"] }
+oauth2 = "5.0.0"
 openid = "0.24.0"
 pingora-limits = "0.9.0"
+pkpass = "1.1.0"
+qrcode-generator = { version = "6.1.2", features = ["tokio"] }
 rand = "0.10.3"
-reqwest = "0.13.5"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.151"
 time = "0.3.55"
 tokio = { version = "1.53.1", features = ["rt-multi-thread", "macros", "fs"] }
+tower-http = { version = "0.7.1", features = ["fs"] }
 tracing = "0.1.44"
 tracing-subscriber = "0.3.23"

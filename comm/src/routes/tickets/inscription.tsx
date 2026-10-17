@@ -1,10 +1,9 @@
 import { useNavigate } from "@solidjs/router"
 import { innerNavigationDispatch } from "~/three/navigation/mod"
 import Arrow from "~/components/icon/Arrow"
-import Location from "~/components/icon/Location"
-import Calendar from "~/components/icon/Calendar"
 import { createMemo, createStore } from "solid-js"
 import env from "@config"
+import EnteteInscription from "~/components/inscription/entete-inscription"
 
 export default () => {
 	const nav = useNavigate()
@@ -35,6 +34,38 @@ export default () => {
 		}
 	})
 
+	const inscription = async () => {
+		console.log(erreurs())
+		if (!erreurs().all) return
+
+		const response = await fetch("/api/register", {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json"
+			},
+			body: JSON.stringify({
+				email: data.email,
+			    nom: data.nom,
+			    prenom: data.prenom,
+			    promotion: data.promotion,
+			    campus: data.campus,
+			    affinite_programmation: data.affinite_prog,
+			    droit_image: data.droit_image,
+			    engagement_reglement: data.engagement_reglement,
+			    valide: false,
+			})
+		})
+
+		if (response.status != 201) {
+			const erreur = await response.text()
+			console.error(response.status, response.statusText, erreur)
+		} else {
+			const token = await response.text()
+			nav("/ticket/" + token)
+		}
+
+	}
+
 	return <main data-animation={location.hash.includes("animation")}
 		class="min-h-dvh h-auto w-dvw py-8 z-20 overflow-y-auto relative bg-white text-black
 		px-4 flex justify-center items-center">
@@ -50,24 +81,7 @@ export default () => {
 		</div>
 
 		<section class="mt-12 mb-24 max-w-xl h-auto mx-auto space-y-4 backdrop-blur-xs">
-			<h1 class="text-4xl font-bold">
-				Billeterie
-			</h1>
-			<div class="flex flex-row flex-wrap gap-4 font-light select-none">
-				<div class="flex flex-row gap-1 items-center group">
-					<Location />
-					SUD
-				</div>
-				<div class="flex flex-row gap-1 items-center group">
-					<Calendar />
-					4 Novembre 2026 à 14h
-				</div>
-			</div>
-			<p class="font-light">
-				Vous recevrez un ticket à la suite de votre inscription.<br/>
-				Vous devrez présenter votre ticket pour participer.
-			</p>
-
+			<EnteteInscription />
 
 			<div class="flex flex-row flex-wrap gap-4">
 				<label class="space-y-2">
@@ -181,8 +195,9 @@ export default () => {
 			</label>
 			<button class="px-4 py-2 font-black text-2xl transition-colors text-white
 				disabled:bg-rose-500 hover:bg-ocean bg-black disabled:cursor-not-allowed
-				cursor-pointer uppercase"
-				disabled={!erreurs().all}>
+				cursor-pointer uppercase" type="submit"
+				disabled={!erreurs().all}
+				onClick={inscription}>
 				S'inscrire
 			</button>
 		</section>

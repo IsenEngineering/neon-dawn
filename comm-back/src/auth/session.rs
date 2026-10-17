@@ -1,8 +1,8 @@
 use std::path::PathBuf;
 use std::time::Instant;
 
+use super::random_string;
 use crate::auth::oidc::SessionData;
-use crate::auth::random_string;
 use anyhow::Result;
 
 /// creates a new session given a session data

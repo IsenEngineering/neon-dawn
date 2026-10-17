@@ -11,7 +11,7 @@ export default () => {
 			</h1>
 			<div class="flex flex-row gap-1 items-center justify-between w-full text-white font-black uppercase">
 				<p class="bg-ocean px-2 py-1 sm:px-4 sm:py-2 text-xl sm:text-2xl md:text-4xl">Première édition</p>
-				<p class="text-ocean text-xl sm:text-2xl md:text-5xl">Le 05/10</p>
+				<p class="text-ocean text-xl sm:text-2xl md:text-5xl">Le 05/11</p>
 			</div>
 			<div class="mt-2 flex flex-row gap-2 items-center justify-between flex-wrap w-full text-white font-black uppercase">
 				<div class="bg-white text-black cursor-pointer relative

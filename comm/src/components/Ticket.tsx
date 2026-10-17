@@ -12,7 +12,7 @@ export interface TicketProps {
 	affinite_prog: number
 }
 
-export default ({ ticket }: { ticket: TicketProps }) => {
+export default (ticket: TicketProps) => {
 	let div: HTMLElement
 	onSettled(() => {
 		const { onMouseEnter, onMouseLeave, onMouseMove } = tilt(div)
@@ -21,29 +21,29 @@ export default ({ ticket }: { ticket: TicketProps }) => {
 		div.addEventListener('mousemove', onMouseMove)
 		div.addEventListener('mouseenter', onMouseEnter)
 	})
-	return <div ref={e => div = e} class="-my-8 -mx-15 p-16 flex flex-col rounded-lg">
+	return <div ref={e => div = e} class="md:-my-8 md:-mx-15 py-4 sm:p-8 md:p-16 flex flex-col rounded-lg">
 		<div class="bg-black w-full p-4 text-white rounded-lg space-y-4 shadow-2xl">
 			<div class="flex flex-row gap-2 w-full justify-between">
 				<div>
-					<p class="text-xs font-bold uppercase text-white/10">IsenEngineering</p>
+					<p class="text-xs font-bold uppercase text-white/25">IsenEngineering</p>
 					<p>{ ticket.evenement }</p>
 				</div>
 				<div class="text-end">
-					<p class="text-xs font-bold uppercase text-white/10">ID</p>
+					<p class="text-xs font-bold uppercase text-white/25">ID</p>
 					<p>{ ticket.id }</p>
 				</div>
 			</div>
 			<div class="flex flex-row gap-2 justify-between">
 				<div>
-					<p class="text-xs font-bold uppercase text-white/10">Date</p>
+					<p class="text-xs font-bold uppercase text-white/25">Date</p>
 					<p>{ ticket.date.toLocaleDateString('fr-FR', { dateStyle: 'short' }) }</p>
 				</div>
 				<div>
-					<p class="text-xs font-bold uppercase text-white/10">Boarding</p>
-					<p>{ ticket.date.toLocaleTimeString('fr-FR', { timeStyle: "short" }) }</p>
+					<p class="text-xs font-bold uppercase text-white/25">Boarding</p>
+					<p>{ ticket.date.toLocaleTimeString('fr', { timeStyle: "short" }) }</p>
 				</div>
 				<div>
-					<p class="text-xs font-bold uppercase text-white/10">Lieu</p>
+					<p class="text-xs font-bold uppercase text-white/25">Lieu</p>
 					<p>{ ticket.lieu }</p>
 				</div>
 			</div>
@@ -66,9 +66,8 @@ export default ({ ticket }: { ticket: TicketProps }) => {
 					</div>
 				</div>
 			</div>
-			<div class="rounded-lg p-4 bg-black text-white h-32 w-32">
-				QRCode
-			</div>
+			<img class="rounded-lg p-4 bg-black text-white h-32 w-32"
+				src={`/api/ticket/${ ticket.id }.svg`} />
 		</div>
 	</div>
 }
