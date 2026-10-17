@@ -5,5 +5,7 @@ export default (props: ParentProps) => {
 		setTimeout(() => location.hash = '', 500)
 	})
 
-	return props.children
+	return <>
+		{props.children}
+	</>
 }

@@ -12,7 +12,7 @@ export default () => <>
 		</div>
 		<div class="flex flex-row gap-1 items-center group">
 			<Calendar />
-			4 Novembre 2026 à 14h
+			5 Novembre 2026 à 14h
 		</div>
 	</div>
 	<p class="font-light">
