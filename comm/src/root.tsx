@@ -22,10 +22,6 @@ const Router = createRouter({
 					path: "/ticket/:id",
 					component: lazy(() => import("./routes/tickets/ticket"))
 				},
-				{
-					path: "/gestion-ticket/:id",
-					component: lazy(() => import("./routes/tickets/manage-ticket"))
-				},
 			]
 		}
 	],
