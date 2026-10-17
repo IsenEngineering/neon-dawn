@@ -1,24 +1,29 @@
 import env from "@config"
 import { useNavigate, useParams } from "@solidjs/router"
-import { createMemo } from "solid-js"
+import { createMemo, Show } from "solid-js"
 import Check from "~/components/icon/Check"
-import Ticket, { TicketProps } from "~/components/Ticket"
+import Ticket from "~/components/Ticket"
 import { innerNavigationDispatch } from "~/three/navigation/mod"
 
 export default () => {
 	const nav = useNavigate()
 	const params = useParams()
-	const ticket = createMemo(() => {
-		return {
-			evenement: "Neon-Dawn",
-			id: params.id || 'undefined',
-			date: new Date("04/10/2026"),
-			lieu: "SUD",
-			nom: "trounoir",
-			prenom: "justin",
-			promotion: "ISEN3",
-			affinite_prog: 1
-		} satisfies TicketProps
+	const ticket = createMemo(async () => {
+		const response = await fetch("/api/" + params.id)
+		if (!response.ok) return null
+
+		const inscription = await response.json() as {
+			email: string,
+			prenom: string,
+			nom: string,
+			promotion: string,
+			campus: string,
+			affinite_programmation: number,
+			droit_image: boolean,
+			engagement_reglement: boolean,
+		}
+
+		return inscription
 	})
 
 	return <main
@@ -34,38 +39,49 @@ export default () => {
 			ISENENGINEERING
 		</div>
 
-		<section class="mt-12 mb-24 max-w-4xl h-auto mx-auto
-			flex flex-col gap-2 items-center">
-			<div class="rounded-full bg-black w-12 h-12 p-3.5">
-				<Check/>
-			</div>
-			<h1 class="text-2xl font-black">
-				Vous êtes inscrit(e) !
-			</h1>
-			<p class="text-sm font-medium text-black/50 uppercase">
-				Un email de confirmation a été envoyé à votre adresse.
-			</p>
+		<Show when={ticket() !== null}>
+			<section class="mt-12 mb-24 max-w-4xl h-auto mx-auto
+				flex flex-col gap-2 items-center">
+				<div class="rounded-full bg-black w-12 h-12 p-3.5">
+					<Check/>
+				</div>
+				<h1 class="text-2xl font-black">
+					Vous êtes inscrit(e) !
+				</h1>
+				<p class="text-sm font-medium text-black/50 uppercase">
+					Un email de confirmation a été envoyé à votre adresse.
+				</p>
 
-			<Ticket ticket={ticket()} />
+				<Ticket
+					evenement="Neon-Dawn"
+					id={params.id || 'inconnu'}
+					date={new Date("11/05/2026")}
+					lieu={"SUD"}
+					nom={ticket()!.nom}
+					prenom={ticket()!.prenom}
+					promotion={ticket()!.promotion}
+					affinite_prog={ticket()!.affinite_programmation} />
 
-			<p class="text-sm text-black/50 uppercase font-stretch-200%">
-				Ajouter au wallet
-			</p>
-			<div class="flex flex-row flex-wrap gap-2 items-center">
-				<a href={`/api/ticket/${ticket().id}.pkpass`}>
-					<img src={env.base + "/imgs/apple-wallet-cta.svg"} alt="Ajouter à Apple Wallet"
-					class="h-14"/>
-				</a>
-				{/*<a href="#">
-					<img src={env.base + "/imgs/samsung-wallet-cta.png"} alt="Ajouter à Samsung Wallet"
-					class="h-16"/>
-				</a>
-				<a href="#">
-					<img src={env.base + "/imgs/google-wallet-cta.svg"} alt="Ajouter à Google Wallet"
-					class="h-14"/>
-				</a>*/}
-			</div>
-		</section>
+				<p class="text-sm text-black/50 uppercase font-stretch-200%">
+					Ajouter au wallet
+				</p>
+				<div class="flex flex-row flex-wrap gap-2 items-center">
+					<a href={`/api/ticket/${params.id}.pkpass`}>
+						<img src={env.base + "/imgs/apple-wallet-cta.svg"} alt="Ajouter à Apple Wallet"
+						class="h-14"/>
+					</a>
+					{/*<a href="#">
+						<img src={env.base + "/imgs/samsung-wallet-cta.png"} alt="Ajouter à Samsung Wallet"
+						class="h-16"/>
+					</a>
+					<a href="#">
+						<img src={env.base + "/imgs/google-wallet-cta.svg"} alt="Ajouter à Google Wallet"
+						class="h-14"/>
+					</a>*/}
+				</div>
+			</section>
+		</Show>
+
 
 		<img src={env.base + "/imgs/illustration.svg"} alt="illustration avec un satellite" loading="lazy"
 			class="absolute top-0 left-0 -z-10 h-full w-full object-cover"/>

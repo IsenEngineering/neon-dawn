@@ -34,7 +34,7 @@ pub struct Etat {
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    tracing_subscriber::fmt::init();
+    // tracing_subscriber::fmt::init();
 
     let client_id = std::env::var("GOOGLE_SSO_ID").context("GOOGLE_SSO_ID has not been setup")?;
     let client_secret =
@@ -49,9 +49,11 @@ async fn main() -> Result<()> {
         )
         .await?,
     };
+
     let app = Router::new()
         .nest("/auth", routes::auth(etat.clone()))
-        .nest("/api", routes::api(etat));
+        .nest("/api", routes::api(etat))
+        .merge(routes::web());
 
     server::serve(app).await
 }

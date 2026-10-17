@@ -4,7 +4,7 @@ use axum::{Json, extract::State, http::StatusCode};
 pub async fn handle(
     State(etat): State<Etat>,
     Json(mut inscription): Json<Inscription>,
-) -> Result<String, (StatusCode, String)> {
+) -> Result<(StatusCode, String), (StatusCode, String)> {
     if !inscription.engagement_reglement {
         return Err((
             StatusCode::BAD_REQUEST,
@@ -15,8 +15,10 @@ pub async fn handle(
 
     let mut inscriptions = etat.inscriptions.write().await;
 
-    inscriptions
+    let token = inscriptions
         .nouvelle_inscription(inscription)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+
+    Ok((StatusCode::CREATED, token))
 }
