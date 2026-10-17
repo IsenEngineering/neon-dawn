@@ -7,6 +7,10 @@ use anyhow::{Result, anyhow};
 use base64::Engine;
 use tracing::{Level, event};
 
+fn normalise(texte: &str) -> String {
+    texte.trim().to_lowercase()
+}
+
 fn random_string(n: usize) -> String {
     let mut bytes = vec![0u8; n];
     rand::fill(&mut bytes);
@@ -25,7 +29,28 @@ impl Inscriptions {
             );
             return Err(anyhow!("Le nombre d'inscrit a atteint son maximum."));
         }
-        let token = random_string(64);
+
+        let email_normalise = normalise(&formulaire.email);
+        let nom_normalise = normalise(&formulaire.nom);
+        let prenom_normalise = normalise(&formulaire.prenom);
+        let doublon = self.inscriptions.values().any(|existante| {
+            normalise(&existante.email) == email_normalise
+                || (normalise(&existante.nom) == nom_normalise
+                    && normalise(&existante.prenom) == prenom_normalise)
+        });
+        if doublon {
+            event!(
+                Level::INFO,
+                "Inscription refusée : doublon détecté pour {} {}.",
+                formulaire.prenom,
+                formulaire.nom
+            );
+            return Err(anyhow!(
+                "Une inscription existe déjà avec ce nom, ce prénom ou cette adresse email."
+            ));
+        }
+
+        let token = random_string(32);
 
         let email_data = (
             formulaire.email.clone(),

@@ -21,7 +21,7 @@ export default (ticket: TicketProps) => {
 		div.addEventListener('mousemove', onMouseMove)
 		div.addEventListener('mouseenter', onMouseEnter)
 	})
-	return <div ref={e => div = e} class="md:-my-8 md:-mx-15 py-4 sm:p-8 md:p-16 flex flex-col rounded-lg">
+	return <div ref={e => div = e} class="md:-my-8 md:-mx-15 py-4 sm:p-8 md:p-16 flex flex-col rounded-lg max-w-md">
 		<div class="bg-black w-full p-4 text-white rounded-lg space-y-4 shadow-2xl">
 			<div class="flex flex-row gap-2 w-full justify-between">
 				<div>
@@ -30,7 +30,7 @@ export default (ticket: TicketProps) => {
 				</div>
 				<div class="text-end">
 					<p class="text-xs font-bold uppercase text-white/25">ID</p>
-					<p>{ ticket.id }</p>
+					<p class="overflow-hidden text-ellipsis max-w-32">{ ticket.id }</p>
 				</div>
 			</div>
 			<div class="flex flex-row gap-2 justify-between">
@@ -40,7 +40,7 @@ export default (ticket: TicketProps) => {
 				</div>
 				<div>
 					<p class="text-xs font-bold uppercase text-white/25">Boarding</p>
-					<p>{ ticket.date.toLocaleTimeString('fr', { timeStyle: "short" }) }</p>
+					<p>{ ticket.date.toLocaleTimeString('fr-FR', { timeStyle: "short" }) }</p>
 				</div>
 				<div>
 					<p class="text-xs font-bold uppercase text-white/25">Lieu</p>
@@ -66,7 +66,7 @@ export default (ticket: TicketProps) => {
 					</div>
 				</div>
 			</div>
-			<img class="rounded-lg p-4 bg-black text-white h-32 w-32"
+			<img class="rounded-lg p-2 bg-white text-black border-2 border-black/25 h-32 w-32"
 				src={`/api/ticket/${ ticket.id }/ticket.svg`} />
 		</div>
 	</div>

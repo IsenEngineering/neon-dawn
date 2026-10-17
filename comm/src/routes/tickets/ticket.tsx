@@ -56,7 +56,7 @@ export default () => {
 				<Ticket
 					evenement="Neon-Dawn"
 					id={params.id || 'inconnu'}
-					date={new Date("11/05/2026")}
+					date={new Date("11/05/2026 14:00")}
 					lieu={"SUD"}
 					nom={ticket()!.nom}
 					prenom={ticket()!.prenom}
@@ -67,7 +67,7 @@ export default () => {
 					Ajouter au wallet
 				</p>
 				<div class="flex flex-row flex-wrap gap-2 items-center">
-					<a href={`/api/ticket/${params.id}/ticket.pkpass`}>
+					<a href={`/api/ticket/${params.id}/ticket.pkpass`} rel="external">
 						<img src={env.base + "/imgs/apple-wallet-cta.svg"} alt="Ajouter à Apple Wallet"
 						class="h-14"/>
 					</a>

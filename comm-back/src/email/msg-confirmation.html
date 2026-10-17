@@ -25,7 +25,7 @@
       <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
 
         <tr>
-          <td class="card" style="background-color:#F8F8F8;padding:0 40px 40px 40px;font-family:Roboto,Helvetica,Arial,sans-serif;color:#333333;">
+          <td class="card" style="background-color:#FFF;padding:0 40px 40px 40px;font-family:Roboto,Helvetica,Arial,sans-serif;color:#333333;">
 
             <img src="https://neon-dawn.isenengineering.fr/imgs/header-email-confirmation.svg"
                  width="500" height="115" alt="Isen Engineering"
@@ -39,7 +39,7 @@
               Présentez le QR code ci-dessous à l&#39;entrée — il contient votre référence de billet.
             </p>
 
-            <p style="margin:0 0 22px 0;font-size:16px;line-height:22px;color:#333333;">
+            <p style="margin:0 0 22px 0;font-size:16px;line-height:22px;color:#333333;overflow-x: hidden;text-overflow: ellipsis;max-width:500px;">
               <strong>Numéro de ticket</strong><br />
               {numero_ticket}
             </p>
@@ -54,7 +54,11 @@
             <img src="https://neon-dawn.isenengineering.fr/api/ticket/{numero_ticket}/ticket.svg"
                  width="256" height="256" alt="QR Code du ticket"
                  style="width:256px;max-width:100%;height:auto;margin:0 auto;" />
-
+            <a href="https://neon-dawn.isenengineering.fr/api/ticket/{numero_ticket}/ticket.pkpass" target="_blank">
+            	<img src="https://neon-dawn.isenengineering.fr/imgs/apple-wallet-cta.svg"
+             		width="180" height="56" alt="Ajouter à l'app Cartes Apple"
+             		style="margin:0 auto;margin-top: 24px;"/>
+            </a>
           </td>
         </tr>
 
@@ -68,8 +72,8 @@
             </p>
             <p style="margin:0;font-size:12px;line-height:18px;">
               <a href="mailto:contact@isenengineering.fr" style="font-weight:bold;color:#FFFFFF;">Nous contacter</a>
-              <a href="https://instagram.com/isenengineering.fr" style="font-weight:bold;color:#FFFFFF;">Instagram</a>
-              <a href="https://discord.isenengineering.fr" style="font-weight:bold;color:#FFFFFF;">Discord</a>
+              <a href="https://instagram.com/isenengineering.fr" style="margin-left: 8px;font-weight:bold;color:#FFFFFF;">Instagram</a>
+              <a href="https://discord.isenengineering.fr" style="margin-left: 8px;font-weight:bold;color:#FFFFFF;">Discord</a>
             </p>
           </td>
         </tr>

@@ -34,26 +34,26 @@ export default () => {
 			</p>
 		</section>
 		<section class="min-h-screen w-full py-16 px-8 md:p-32 flex flex-col gap-8 snap-start relative">
-			<h1 class="uppercase text-6xl md:text-9xl font-black text-white">
+			<h1 class="uppercase text-5xl md:text-7xl 2xl:text-9xl font-black text-white">
 				Déroulé
 			</h1>
 			<div class="flex flex-col gap-16 md:gap-0 md:flex-row md:items-center md:justify-between md:px-32
 				md:absolute top-0 left-0 w-full h-full pointer-events-none">
 				<div class="md:w-1/3 text-left pointer-events-auto">
-					<h2 class="uppercase text-4xl md:text-6xl font-extrabold mb-8">
+					<h2 class="uppercase text-3xl md:text-5xl xl:text-6xl font-extrabold mb-8">
 						Phase <span class="px-2 py-1 bg-white text-ocean">SPRINT</span>
 					</h2>
-					<p class="text-lg text-white/80 italic">Le 05/11 de 14h à 18h</p>
+					<p class="text-base md:text-lg text-white/80 italic">Le 05/11 de 14h à 18h</p>
 					<p class="text-xl md:text-3xl font-medium normal-case text-left">
 						Une phase à rythme soutenu pendant laquelle vous devrez accomplir
 						pleins d’objectifs dans le temps imparti
 					</p>
 				</div>
 				<div class="md:w-1/3 text-right pointer-events-auto">
-					<h2 class="uppercase text-4xl md:text-6xl font-extrabold mb-8">
+					<h2 class="uppercase text-3xl md:text-5xl xl:text-6xl font-extrabold mb-8">
 						Phase <span class="px-2 py-1 bg-white text-ocean">EXTENDED</span>
 					</h2>
-					<p class="text-lg text-white/80 italic">du 05/11 de 14h jusqu'au 12/11 à 14h</p>
+					<p class="text-base md:text-lg text-white/80 italic">du 05/11 de 14h jusqu'au 12/11 à 14h</p>
 					<p class="text-xl md:text-3xl font-medium normal-case">
 						Une phase d’approfondissement étalée sur une semaine pour accomplir des objectifs plus poussés
 						et débloquer des récompenses exclusives.
@@ -61,8 +61,8 @@ export default () => {
 				</div>
 			</div>
 		</section>
-		<section class="min-h-screen w-full snap-start relative py-16 px-8 md:p-32 flex flex-col gap-4 md:gap-8">
-			<h1 class="uppercase text-6xl md:text-9xl font-black text-white">
+		<section class="min-h-screen w-full snap-start relative py-16 px-8 md:p-32 flex flex-col justify-between gap-4 md:gap-8">
+			<h1 class="uppercase text-5xl md:text-7xl 2xl:text-9xl font-black text-white">
 				accès
 			</h1>
 			<p class="text-base md:text-3xl font-medium normal-case md:w-2/3">
@@ -72,9 +72,9 @@ export default () => {
 				Vous allez vous amusez!
 			</p>
 
-			<div class="flex flex-col md:flex-row text-lg md:text-sm backdrop-blur-sm">
+			<div class="flex flex-col md:flex-row text-sm md:text-lg xl:text-xl backdrop-blur-sm">
 				<div class="border border-white/25 p-2 md:p-8 normal-case">
-					<h3 class="text-lg font-medium md:text-xl">
+					<h3 class="text-lg font-medium md:text-xl xl:text-3xl xl:mb-4">
 						Niveau Découverte
 					</h3>
 					<p class="font-light">
@@ -83,7 +83,7 @@ export default () => {
 					</p>
 				</div>
 				<div class="border border-white/25 p-2 md:p-8 normal-case">
-					<h3 class="text-lg font-medium md:text-xl">
+					<h3 class="text-lg font-medium md:text-xl xl:text-3xl xl:mb-4">
 						Niveau Intermédiaire
 					</h3>
 					<p class="font-light">
@@ -92,7 +92,7 @@ export default () => {
 					</p>
 				</div>
 				<div class="border border-white/25 p-2 md:p-8 normal-case">
-					<h3 class="text-lg font-medium md:text-xl">
+					<h3 class="text-lg font-medium md:text-xl xl:text-3xl xl:mb-4">
 						Niveau Expert
 					</h3>
 					<p class="font-light">
