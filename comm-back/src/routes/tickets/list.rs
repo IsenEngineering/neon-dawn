@@ -18,7 +18,7 @@ pub async fn handle(
     Query(payload): Query<TokenPayload>,
 ) -> Result<Json<HashMap<String, Inscription>>, StatusCode> {
     let read_access_token = std::env::var("ACCESS_TOKEN").map_err(|e| {
-        event!(Level::ERROR, "{:?}", e);
+        event!(Level::ERROR, "env::var(\"ACCESS_TOKEN\") = {:?}", e);
         StatusCode::INTERNAL_SERVER_ERROR
     })?;
     if read_access_token != payload.token {

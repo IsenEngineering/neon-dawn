@@ -52,16 +52,16 @@ export default (ticket: TicketProps) => {
 			flex flex-row gap-2 justify-between
 			border-t-4 border-dashed border-black/10">
 			<div>
-				<p class="text-xs font-bold uppercase text-black/10">participant</p>
+				<p class="text-xs font-bold uppercase text-black/25">participant</p>
 				<p class="truncate font-black capitalize">{ ticket.nom }</p>
 				<p class="truncate font-black capitalize">{ ticket.prenom }</p>
 				<div class="flex flex-row items-center gap-2 justify-between mt-4">
 					<div>
-						<p class="text-xs font-bold uppercase text-black/10">PROMO</p>
+						<p class="text-xs font-bold uppercase text-black/25">PROMO</p>
 						<p>{ ticket.promotion }</p>
 					</div>
 					<div>
-						<p class="text-xs font-bold uppercase text-black/10">affinité prog.</p>
+						<p class="text-xs font-bold uppercase text-black/25">affinité prog.</p>
 						<p>{ ticket.affinite_prog < 5 || ticket.affinite_prog <= 0 ? 'N/A' : ticket.affinite_prog }</p>
 					</div>
 				</div>

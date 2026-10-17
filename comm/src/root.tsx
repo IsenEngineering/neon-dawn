@@ -5,13 +5,14 @@ import env from "@config";
 
 const Three = lazy(() => import("~/three/component"))
 const Router = createRouter({
+	base: "/",
 	routes: [
 		{
 			path: env.base,
 			component: lazy(() => import("./routes/layout")),
 			children: [
 				{
-					path: "/",
+					path: "/*",
 					component: lazy(() => import("./routes/accueil"))
 				},
 				{

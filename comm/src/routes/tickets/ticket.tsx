@@ -9,8 +9,9 @@ export default () => {
 	const nav = useNavigate()
 	const params = useParams()
 	const ticket = createMemo(async () => {
-		const response = await fetch("/api/" + params.id)
-		if (!response.ok) return null
+		const response = await fetch("/api/ticket/" + params.id)
+		if (!response.ok) throw nav('/')
+		if(response.headers.get("content-type") != "application/json") throw nav('/')
 
 		const inscription = await response.json() as {
 			email: string,

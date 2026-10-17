@@ -1,52 +1,8 @@
-import { Camera, Mesh, Vector3 } from "three/webgpu"
+import { Camera, Mesh } from "three/webgpu"
 import transition, { setup_page, TRANSITION_DURATION } from "./transition"
-import { EARTH_POSITION, EARTH_ROTATION } from "../mesh/mod"
 import setup_concept_page, { close_concept_broadcast } from "./concept"
 
 export type Page = 'accueil' | 'blank' | 'equipe' | 'concept'
-
-const pages = {
-	blank: {
-		camera: {
-			position: new Vector3(-0.3, -0.9, 2.27),
-			rotation: new Vector3(-0.7, 0, 0)
-		},
-		earth: {
-			position: EARTH_POSITION,
-			rotation: EARTH_ROTATION
-		}
-	},
-	accueil: {
-		earth: {
-			position: EARTH_POSITION,
-			rotation: EARTH_ROTATION
-		},
-		camera: {
-			position: new Vector3(0, 0, 5),
-			rotation: new Vector3(0, 0, 0)
-		}
-	},
-	equipe: {
-		earth: {
-			position: EARTH_ROTATION,
-			rotation: EARTH_ROTATION
-		},
-		camera: {
-			position: new Vector3(4, 1, 8),
-			rotation: new Vector3(-0.03, 0.05, 0.34)
-		}
-	},
-	concept: {
-		earth: {
-			position: EARTH_ROTATION,
-			rotation: EARTH_ROTATION
-		},
-		camera: {
-			position: new Vector3(6, 0, 7),
-			rotation: new Vector3(-0.03, 0.05, 0.34)
-		}
-	}
-}
 
 type Payload = { callback: () => void, page: Page, duration?: number }
 export type InnerNavigationEvent = CustomEvent<Payload>

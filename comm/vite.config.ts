@@ -14,7 +14,7 @@ export default defineConfig({
 		}),
 		tailwindcss(),
 	],
-	base: env.base,
+	base: "/" + env.base,
 	server: {
 		host: "0.0.0.0",
 	},

@@ -67,13 +67,14 @@ const from_page = (page: Page) => {
 
 export const setup_page = (earth: Mesh, camera: Camera): Page => {
 	let page: Page = "accueil"
-	if(location.pathname === env.base + "/") page = "accueil"
+	if (location.pathname === env.base + "/inscription"
+		|| location.pathname.startsWith("/ticket/")) page = "blank"
 	else if(location.pathname.startsWith(env.base + '/equipes')) page = "equipe"
 	else if (location.pathname.startsWith(env.base + '/concept')) {
 		page = "concept"
 		setup_concept_broadcast(camera)
 	}
-	else page = "blank"
+	else page = "accueil"
 
 	const target = from_page(page)
 
