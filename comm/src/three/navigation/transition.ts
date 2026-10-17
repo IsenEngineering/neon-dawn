@@ -58,7 +58,7 @@ const from_page = (page: Page) => {
 				rotation: EARTH_ROTATION
 			},
 			camera: {
-				position: new Vector3(6, 0, 7),
+				position: window.innerWidth < 768 ? new Vector3(-3, 3, 14) : new Vector3(-4, -3, 8),
 				rotation: new Vector3(-0.03, 0.05, 0.34)
 			}
 		}
