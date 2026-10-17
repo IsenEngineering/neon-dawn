@@ -7,6 +7,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use pingora_limits::rate::Rate;
+use tracing::{Level, event};
 
 mod ip;
 
@@ -28,7 +29,7 @@ pub async fn middleware(req: Request, next: Next) -> Response {
             headers.insert("X-Rate-Limit-Reset", RATE_INTERVAL.into());
 
             let status_code = StatusCode::TOO_MANY_REQUESTS;
-
+            event!(Level::INFO, "rate limit exceeded for {}", ip);
             return (headers, status_code).into_response();
         } else {
             let mut response = next.run(req).await;

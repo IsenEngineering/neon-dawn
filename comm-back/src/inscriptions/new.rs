@@ -17,6 +17,12 @@ fn random_string(n: usize) -> String {
 impl Inscriptions {
     pub async fn nouvelle_inscription(&mut self, formulaire: Inscription) -> Result<String> {
         if self.nombre_inscrits + 1 > self.limite_inscrits {
+            event!(
+                Level::INFO,
+                "Le nombre d'inscrit a atteint son maximum ({}/{}).",
+                self.nombre_inscrits,
+                self.limite_inscrits
+            );
             return Err(anyhow!("Le nombre d'inscrit a atteint son maximum."));
         }
         let token = random_string(64);
@@ -32,6 +38,7 @@ impl Inscriptions {
         let qr_code_content = format!("https://neon-dawn.isenengineering.fr/ticket/{}", &token);
 
         // écriture en parallèle
+        let nom = formulaire.nom.clone();
         let (save, gen_qr_code, gen_pkpass) = tokio::join!(
             // sauvegarde les modifications sur la liste d'inscrits
             self.save(),
@@ -60,6 +67,7 @@ impl Inscriptions {
             event!(Level::ERROR, "email::send_confirmation {}", e);
             return Err(e);
         }
+        event!(Level::INFO, "email de confirmation envoyée à {}", nom);
 
         Ok(token)
     }

@@ -67,7 +67,7 @@ export default (ticket: TicketProps) => {
 				</div>
 			</div>
 			<img class="rounded-lg p-4 bg-black text-white h-32 w-32"
-				src={`/api/ticket/${ ticket.id }.svg`} />
+				src={`/api/ticket/${ ticket.id }/ticket.svg`} />
 		</div>
 	</div>
 }

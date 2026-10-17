@@ -1,0 +1,35 @@
+FROM oven/bun:latest AS web
+WORKDIR /comm
+
+COPY ./comm/package.json ./comm/bun.lock ./
+
+RUN bun i
+
+COPY ./comm/ ./
+
+RUN bun run build
+
+# RUST CHEF
+FROM clux/muslrust:stable AS chef
+RUN cargo install --locked cargo-chef
+WORKDIR /app
+
+# RUST PLANNER
+FROM chef AS planner
+COPY ./comm-back .
+RUN cargo chef prepare --recipe-path recipe.json
+
+# RUST BUILDER
+FROM chef AS builder
+COPY --from=planner /app/recipe.json recipe.json
+RUN cargo chef cook --release --target x86_64-unknown-linux-musl --recipe-path recipe.json
+COPY ./comm-back .
+RUN cargo build --release --target x86_64-unknown-linux-musl
+
+FROM alpine AS runtime
+WORKDIR /neon-dawn
+COPY --from=web /comm/dist/client ./dist
+COPY --from=builder /app/target/x86_64-unknown-linux-musl/release/comm-back /usr/local/bin/neon-dawn
+
+EXPOSE 80
+CMD ["/usr/local/bin/neon-dawn"]

@@ -8,9 +8,9 @@ anyhow = "1.0.104"
 axum = { version = "0.8.9", features = ["macros"] }
 axum-extra = { version = "0.12.6", features = ["cookie"] }
 base64 = "0.23.1"
-lettre = { version = "0.11.23", features = ["tokio1", "tokio1-native-tls"] }
+lettre = { version = "0.11.23", features = ["builder"], default-features = false }
 oauth2 = "5.0.0"
-openid = "0.24.0"
+openid = { version = "0.24.0", features = ["rustls", "http2"], default-features = false }
 pingora-limits = "0.9.0"
 pkpass = "1.1.0"
 qrcode-generator = { version = "6.1.2", features = ["tokio"] }

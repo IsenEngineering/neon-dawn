@@ -1,0 +1,5 @@
+**/node_modules
+**/.DS_Store
+comm/dist
+comm-back/target
+comm-back/data

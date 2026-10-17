@@ -1,6 +1,7 @@
 use anyhow::{Result, anyhow};
 use pkpass::Package;
 use std::{path::PathBuf, str::FromStr, sync::LazyLock};
+use tracing::{Level, event};
 
 use crate::inscriptions::Inscription;
 
@@ -23,6 +24,7 @@ pub(self) fn cert_path(path: &str) -> PathBuf {
 }
 
 pub async fn build_pkpass(id: &str, inscription: Inscription) -> Result<()> {
+    let nom = inscription.nom.clone();
     let pass = config::config_pass(id, inscription).await?;
 
     let mut package = Package::new(pass);
@@ -39,6 +41,8 @@ pub async fn build_pkpass(id: &str, inscription: Inscription) -> Result<()> {
     let pass_file = tokio::fs::File::create(pass_path).await?.into_std().await;
 
     package.write(pass_file)?;
+
+    event!(Level::INFO, "pkpass signed and written for {}", nom);
 
     Ok(())
 }

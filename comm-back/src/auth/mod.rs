@@ -2,7 +2,9 @@ mod middlewares;
 mod oidc;
 mod session;
 
+#[allow(unused)]
 pub use middlewares::Authentificated;
+#[allow(unused)]
 pub use middlewares::check_authentification;
 pub use oidc::OidcClient;
 pub use oidc::SessionData;

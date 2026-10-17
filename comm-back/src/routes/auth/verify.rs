@@ -5,6 +5,7 @@ use axum::{
 };
 use axum_extra::extract::CookieJar;
 use serde::Deserialize;
+use tracing::{Level, event};
 
 use super::cookies;
 use crate::{Etat, auth};
@@ -31,6 +32,12 @@ pub async fn handle(
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
     let cookies = cookies::set(session);
+
+    event!(
+        Level::INFO,
+        "new session acquired for {}",
+        &session_data.email
+    );
 
     Ok((cookies, Redirect::to("/manage")))
 }
