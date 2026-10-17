@@ -98,6 +98,13 @@ export const createFleets = (mesh: Group<Object3DEventMap>, option: FleetsOption
 	return {
 		instanced,
 		collection,
+		update_count(n: number) {
+			// on ne peut allouer plus de satellite qu'initialement alloué
+			if (n > option.count) return
+
+			instanced.count = n
+			instanced.instanceMatrix.needsUpdate = true
+		},
 		update(dt: number) {
 			for (const item of collection) {
 				// rotation autour du centre, sur l'axe propre au satellite

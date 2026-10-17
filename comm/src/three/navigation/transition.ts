@@ -2,6 +2,7 @@ import { Camera, Euler, Mesh, Quaternion, Vector3 } from "three/webgpu";
 import { EARTH_POSITION, EARTH_ROTATION } from "../mesh/mod";
 import { Page } from "./mod";
 import env from "@config";
+import setup_concept_broadcast from "./concept";
 
 export const TRANSITION_DURATION = 1.5 // s
 
@@ -40,13 +41,38 @@ const from_page = (page: Page) => {
 				position: new Vector3(0, 0, 5),
 				rotation: new Vector3(0, 0, 0)
 			}
+		},
+		equipe: {
+			earth: {
+				position: EARTH_ROTATION,
+				rotation: EARTH_ROTATION
+			},
+			camera: {
+				position: new Vector3(4, 1, 8),
+				rotation: new Vector3(-0.03, 0.05, 0.34)
+			}
+		},
+		concept: {
+			earth: {
+				position: EARTH_ROTATION,
+				rotation: EARTH_ROTATION
+			},
+			camera: {
+				position: window.innerWidth < 768 ? new Vector3(-3, 3, 14) : new Vector3(-4, -3, 8),
+				rotation: new Vector3(-0.03, 0.05, 0.34)
+			}
 		}
-		}[page]
+	}[page]
 }
 
 export const setup_page = (earth: Mesh, camera: Camera): Page => {
 	let page: Page = "accueil"
 	if(location.pathname === env.base + "/") page = "accueil"
+	else if(location.pathname.startsWith(env.base + '/equipes')) page = "equipe"
+	else if (location.pathname.startsWith(env.base + '/concept')) {
+		page = "concept"
+		setup_concept_broadcast(camera)
+	}
 	else page = "blank"
 
 	const target = from_page(page)

@@ -28,6 +28,8 @@ export default async (parent: HTMLElement) => {
 			switch (page) {
 				case 'blank':
 					break
+				case 'equipe':
+				case 'concept':
 				case 'accueil':
 					update_props.all(delta)
 					pipeline.render()
