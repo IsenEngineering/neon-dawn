@@ -25,7 +25,7 @@ export default () => {
 					}}>
 					<span class="z-20 relative">S'inscrire</span>
 				</div>
-				<div onClick={() => {
+				{/*<div onClick={() => {
 					innerNavigationDispatch({
 						callback: () => nav(env.base + "/equipes#animation"),
 						// on peut créer une autre page pour le rendu 3D où la terre se
@@ -36,7 +36,7 @@ export default () => {
 					hover-from-bottom-left
 					px-2 py-1 sm:px-4 sm:py-2 text-2xl md:text-4xl">
 					<span class="z-20 relative">Equipes</span>
-				</div>
+				</div>*/}
 				<div class="bg-white text-black cursor-pointer relative
 					hover-from-bottom-left
 					px-2 py-1 sm:px-4 sm:py-2 text-2xl md:text-4xl"
