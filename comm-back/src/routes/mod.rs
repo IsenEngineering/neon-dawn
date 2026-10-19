@@ -10,7 +10,6 @@ mod web;
 
 pub fn api(etat: Etat) -> Router {
     let publique = Router::new()
-        .route("/tickets", routing::get(tickets::list))
         .route("/ticket/{id}", routing::get(tickets::serve))
         .route("/ticket/{id}/ticket.svg", routing::get(tickets::serve_svg))
         .route(

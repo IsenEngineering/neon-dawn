@@ -6,6 +6,8 @@ mod admin;
 mod io;
 mod new;
 
+pub use new::{ErreurInscription, RefusInscription, nouveau_token};
+
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(rename_all = "lowercase")]
 pub enum Campus {

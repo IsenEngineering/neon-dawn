@@ -15,9 +15,10 @@ pub(super) fn set(session: String) -> CookieJar {
     if let Ok(domain) = std::env::var("COOKIE_DOMAIN") {
         cookie.set_domain(domain);
     }
-    if let Ok(_secure) = std::env::var("COOKIE_SECURE") {
-        cookie.set_secure(true);
-    }
+    let secure = std::env::var("COOKIE_SECURE")
+        .map(|v| matches!(v.to_lowercase().as_str(), "1" | "true" | "yes"))
+        .unwrap_or(true);
+    cookie.set_secure(secure);
     match std::env::var("COOKIE_MAX_AGE") {
         Ok(secs) => match secs.parse::<i64>() {
             Ok(secs) => cookie.set_max_age(Duration::seconds(secs)),

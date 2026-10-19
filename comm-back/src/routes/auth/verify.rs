@@ -26,11 +26,18 @@ pub async fn handle(
         .oidc
         .exchange_code(params.code, params.state)
         .await
-        .map_err(|e| (StatusCode::BAD_REQUEST, e.to_string()))?;
+        .map_err(|e| {
+            event!(Level::WARN, "échange OIDC refusé : {:?}", e);
+            (StatusCode::BAD_REQUEST, "Connexion refusée.".to_string())
+        })?;
 
-    let session = auth::new_session(&session_data)
-        .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    let session = auth::new_session(&session_data).await.map_err(|e| {
+        event!(Level::ERROR, "création de session impossible : {:?}", e);
+        (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "Erreur interne.".to_string(),
+        )
+    })?;
 
     let cookies = cookies::set(session);
 
