@@ -13,6 +13,7 @@ use crate::{Etat, auth};
 #[derive(Deserialize)]
 pub struct VerifyQuery {
     code: String,
+    state: String,
 }
 
 /// callback for the identity provider, takes a code and state as input
@@ -23,7 +24,7 @@ pub async fn handle(
 ) -> Result<(CookieJar, Redirect), (StatusCode, String)> {
     let session_data = handle
         .oidc
-        .exchange_code(params.code)
+        .exchange_code(params.code, params.state)
         .await
         .map_err(|e| (StatusCode::BAD_REQUEST, e.to_string()))?;
 
@@ -39,5 +40,5 @@ pub async fn handle(
         &session_data.email
     );
 
-    Ok((cookies, Redirect::to("/manage")))
+    Ok((cookies, Redirect::to("/admin")))
 }

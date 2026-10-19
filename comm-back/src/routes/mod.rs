@@ -1,14 +1,15 @@
-use crate::Etat;
+use crate::{Etat, auth::check_authentification};
 use axum::{Router, middleware, routing};
 
 mod admin;
 mod auth;
+mod equipes;
 mod rate_limit;
 mod tickets;
 mod web;
 
 pub fn api(etat: Etat) -> Router {
-    Router::new()
+    let publique = Router::new()
         .route("/tickets", routing::get(tickets::list))
         .route("/ticket/{id}", routing::get(tickets::serve))
         .route("/ticket/{id}/ticket.svg", routing::get(tickets::serve_svg))
@@ -16,8 +17,16 @@ pub fn api(etat: Etat) -> Router {
             "/ticket/{id}/ticket.pkpass",
             routing::get(tickets::serve_pkpass),
         )
+        .route("/ticket/{id}/equipe", routing::put(equipes::rejoindre))
+        .route(
+            "/equipes",
+            routing::get(equipes::lister).post(equipes::creer),
+        )
         .route("/register", routing::post(tickets::register))
-        .layer(middleware::from_fn(rate_limit::middleware))
+        .layer(middleware::from_fn(rate_limit::middleware));
+
+    // toute session Google valide est administrateur
+    let administration = Router::new()
         .route(
             "/admin/parametres",
             routing::get(admin::lire_parametres).put(admin::definir_parametres),
@@ -35,6 +44,11 @@ pub fn api(etat: Etat) -> Router {
             "/admin/equipes",
             routing::get(admin::lister_equipes).post(admin::creer_equipe),
         )
+        .layer(middleware::from_fn(check_authentification));
+
+    Router::new()
+        .merge(publique)
+        .merge(administration)
         .with_state(etat)
 }
 

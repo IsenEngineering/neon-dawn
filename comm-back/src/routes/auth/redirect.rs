@@ -4,7 +4,7 @@ use axum_extra::extract::CookieJar;
 use crate::{Etat, auth};
 
 /// redirects to identity provider with a state and configured settings
-/// if authentificated redirects to dashboard
+/// if authentificated redirects to the admin page
 pub async fn handle(
     State(handle): State<Etat>,
     cookies: CookieJar,
@@ -15,7 +15,7 @@ pub async fn handle(
             .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
         if let Some(_email) = check {
-            return Ok(Redirect::to("/manage"));
+            return Ok(Redirect::to("/admin"));
         }
     }
 

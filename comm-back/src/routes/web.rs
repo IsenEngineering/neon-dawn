@@ -1,8 +1,16 @@
 use std::{path::PathBuf, str::FromStr};
 
-use axum::Router;
+use axum::{
+    Router,
+    http::StatusCode,
+    response::{Html, IntoResponse, Redirect, Response},
+    routing::get,
+};
+use axum_extra::extract::CookieJar;
 use tower_http::services::{ServeDir, ServeFile};
 use tracing::{Level, event};
+
+use crate::auth;
 
 pub fn router() -> Router {
     let dist_var = std::env::var("DIST_PATH").unwrap_or("../comm/dist/client".to_string());
@@ -15,9 +23,42 @@ pub fn router() -> Router {
         &index_path.to_str().unwrap()
     );
 
+    let admin_index_path = index_path.clone();
     let index_page = ServeFile::new(index_path);
     let web_directory = ServeDir::new(dist_var)
         .append_index_html_on_directories(true)
         .fallback(index_page);
-    Router::new().fallback_service(web_directory)
+
+    Router::new()
+        .route(
+            "/admin",
+            get(move |cookies: CookieJar| admin_page(cookies, admin_index_path.clone())),
+        )
+        .fallback_service(web_directory)
+}
+
+/// sert la page d'administration uniquement à une session Google valide,
+/// sinon redirige vers la connexion Google
+async fn admin_page(cookies: CookieJar, index_path: PathBuf) -> Response {
+    let authentifie = match cookies.get("session") {
+        Some(session) => matches!(auth::check_session(session.value()).await, Ok(Some(_))),
+        None => false,
+    };
+
+    if !authentifie {
+        return Redirect::to("/auth/google").into_response();
+    }
+
+    match tokio::fs::read_to_string(&index_path).await {
+        Ok(html) => Html(html).into_response(),
+        Err(e) => {
+            event!(
+                Level::ERROR,
+                "lecture de {:?} impossible : {}",
+                index_path,
+                e
+            );
+            StatusCode::INTERNAL_SERVER_ERROR.into_response()
+        }
+    }
 }

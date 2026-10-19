@@ -86,10 +86,7 @@ pub async fn definir_equipe(
         }
     }
 
-    match inscriptions
-        .definir_equipe(&id, payload.equipe_id)
-        .await
-    {
+    match inscriptions.definir_equipe(&id, payload.equipe_id).await {
         Ok(true) => Ok(StatusCode::NO_CONTENT),
         Ok(false) => Err(StatusCode::NOT_FOUND),
         Err(e) => {
