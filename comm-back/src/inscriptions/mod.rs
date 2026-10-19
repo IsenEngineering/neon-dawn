@@ -19,10 +19,8 @@ pub struct Inscription {
     pub promotion: String,
     pub campus: Campus,
     pub affinite_programmation: u32,
-    pub droit_image: bool,
     pub engagement_reglement: bool,
     pub valide: bool,
-    pub naissance: u32,
 }
 
 #[derive(Serialize, Deserialize)]

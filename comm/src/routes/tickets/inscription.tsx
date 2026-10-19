@@ -17,16 +17,13 @@ export default () => {
 		promotion: "",
 		campus: 'toulon' as 'toulon' | 'marseille',
 		affinite_prog: 0 as 0 | 1 | 2 | 3 | 4,
-		droit_image: true,
 		engagement_reglement: false,
-		naissance: null as Date | null
 	})
 	const erreurs = createMemo(() => {
 		const email = data.email.includes('@') && data.email.includes('.') && data.email.length > 4
 		const nom = data.nom.length >= 3
 		const prenom = data.prenom.length >= 3
 		const campus = data.campus === "toulon" || data.campus === "marseille"
-		const naissance = data.naissance instanceof Date && data.naissance.getFullYear() <= 2010
 		const affinite = data.affinite_prog > 0 && data.affinite_prog < 5
 
 		return {
@@ -35,8 +32,7 @@ export default () => {
 			prenom,
 			campus,
 			affinite,
-			naissance,
-			all: email && nom && prenom && data.engagement_reglement && naissance
+			all: email && nom && prenom && data.engagement_reglement
 		}
 	})
 
@@ -56,9 +52,7 @@ export default () => {
 			    promotion: data.promotion,
 			    campus: data.campus,
 			    affinite_programmation: data.affinite_prog,
-			    droit_image: data.droit_image,
 				engagement_reglement: data.engagement_reglement,
-				naissance: Math.floor(data.naissance!.getTime() / 1000),
 			    valide: false,
 			})
 		})
@@ -187,30 +181,14 @@ export default () => {
 							</div>
 						</div>
 					</label>
-					<label class="space-y-2">
-						<p class="uppercase font-medium text-sm  text-black/25">
-							Date de naissance<sup class="text-ocean">*</sup>
-						</p>
-						<input type="date" class="border-b-2 border-black/25 outline-none px-2 py-1
-						focus:border-ocean transition-colors focus:data-erreur:border-rose-500" data-erreur={!erreurs().naissance}
-						onInput={e => setData(data => ({ ...data, naissance: e.target.valueAsDate }))}
-						placeholder="03/02/2006" value="2006-01-01"/>
-					</label>
 				</div>
 				<label class="flex flex-row items-start gap-2">
 					<input type="checkbox" class="accent-ocean"
 						onInput={e => setData(data => ({ ...data, engagement_reglement: e.target.checked }))} />
 					<p class="italic font-light text-xs inline">
-						En vous inscrivant, vous certifiez avoir lu et accepté <a href="#" class="text-ocean">le règlement du Neon-Dawn</a>.
+						En vous inscrivant, vous certifiez avoir lu et accepté <a href="/reglement.pdf" target="_blank" class="text-ocean">le règlement du Neon-Dawn</a>.
 						Vous vous engagez à respecter ses règles et assumez l'entière responsabilité de vos actes pendant l'événement,
 						y compris en cas de non-respect des consignes de sécurité.
-					</p>
-				</label>
-				<label class="flex flex-row items-start gap-2">
-					<input type="checkbox" class="accent-ocean"
-						onInput={e => setData(data => ({ ...data, droit_image: e.target.checked }))}/>
-					<p class="italic font-light text-xs inline">
-						Vous autorisez l'organisateur à utiliser les photos/vidéos prises lors de l'événement à des fins de communication
 					</p>
 				</label>
 
