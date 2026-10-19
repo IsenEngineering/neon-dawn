@@ -1,4 +1,7 @@
-use crate::{Etat, inscriptions::Inscription};
+use crate::{
+    Etat,
+    inscriptions::{Inscription, maintenant},
+};
 use axum::{Json, extract::State, http::StatusCode};
 use tracing::{Level, event};
 
@@ -30,8 +33,18 @@ pub async fn handle(
     }
 
     inscription.valide = false;
+    inscription.equipe_id = None;
+    inscription.inscrit_le = Some(maintenant());
+    inscription.billet_valide_le = None;
 
     let mut inscriptions = etat.inscriptions.write().await;
+
+    if !inscriptions.parametres().inscriptions {
+        return Err((
+            StatusCode::FORBIDDEN,
+            "Les inscriptions sont fermées.".to_string(),
+        ));
+    }
 
     let nom = inscription.nom.clone();
     let token = inscriptions

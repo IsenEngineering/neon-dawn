@@ -1,6 +1,7 @@
 import { createMemo, createSignal, For, Show } from "solid-js"
 import Ticket from "~/components/Ticket"
-import { campusLabel, definirBilletValide, formaterDate, inscrits, type Inscrit } from "./mock"
+import { definirBilletValide, participants, type Participant } from "./api"
+import { campusLabel, formaterDate } from "./format"
 
 type Filtre = "tous" | "attente" | "valides"
 
@@ -18,39 +19,39 @@ export default () => {
 	const [billetId, setBilletId] = createSignal<string | null>(null)
 	const [filtre, setFiltre] = createSignal<Filtre>("tous")
 
-	const billet = createMemo(() => inscrits().find(i => i.id === billetId()))
-	const nbValides = createMemo(() => inscrits().filter(i => i.billet_valide).length)
+	const billet = createMemo(() => participants().find(i => i.id === billetId()))
+	const nbValides = createMemo(() => participants().filter(i => i.valide).length)
 	const pourcentage = createMemo(() => {
-		const total = inscrits().length
+		const total = participants().length
 		return total ? Math.round((nbValides() / total) * 100) : 0
 	})
 	const listeFiltree = createMemo(() => {
 		switch (filtre()) {
-			case "attente": return inscrits().filter(i => !i.billet_valide)
-			case "valides": return inscrits().filter(i => i.billet_valide)
-			default: return inscrits()
+			case "attente": return participants().filter(i => !i.valide)
+			case "valides": return participants().filter(i => i.valide)
+			default: return participants()
 		}
 	})
 
 	const rechercher = (e: SubmitEvent) => {
 		e.preventDefault()
-		const q = saisie().trim().toLowerCase()
-		const trouve = inscrits().find(i => i.id.toLowerCase() === q || i.email === q)
+		const q = saisie().trim()
+		const trouve = participants().find(i => i.id === q || i.email === q.toLowerCase())
 		if (!trouve) {
 			setBilletId(null)
-			setErreur(`Aucun billet ne correspond à « ${saisie().trim()} »`)
+			setErreur(`Aucun billet ne correspond à « ${q} »`)
 			return
 		}
 		setErreur(null)
 		setBilletId(trouve.id)
 	}
 
-	const afficher = (i: Inscrit) => {
+	const afficher = (i: Participant) => {
 		setErreur(null)
 		setBilletId(i.id)
 	}
 
-	const basculerValidation = (i: Inscrit) => definirBilletValide(i.id, !i.billet_valide)
+	const basculerValidation = (i: Participant) => definirBilletValide(i.id, !i.valide)
 
 	return <div class="grid lg:grid-cols-12 gap-10 items-start">
 		<section class="lg:col-span-5 flex flex-col gap-6">
@@ -59,7 +60,7 @@ export default () => {
 				<p class="text-white/70 text-sm">Saisissez l'ID du billet ou l'e-mail du participant pour l'afficher et le valider à l'entrée.</p>
 			</div>
 			<form class="flex gap-3" onSubmit={rechercher}>
-				<input type="text" placeholder="NDW-0001 OU E-MAIL" value={saisie()}
+				<input type="text" placeholder="ID OU E-MAIL" value={saisie()}
 					onInput={e => setSaisie(e.currentTarget.value)}
 					class="flex-1 min-w-0 border-b border-white bg-transparent p-3 outline-none placeholder:text-white/50" />
 				<button type="submit" class="px-5 border border-white bg-white text-black font-semibold hover:bg-black hover:text-white transition">
@@ -72,19 +73,19 @@ export default () => {
 
 			<Show when={billet()}>
 				<div class={["flex flex-col gap-3 p-4 border",
-					billet()!.billet_valide ? "border-emerald-400 text-emerald-400" : "border-violet-500 text-violet-400"]}>
+					billet()!.valide ? "border-emerald-400 text-emerald-400" : "border-violet-500 text-violet-400"]}>
 					<p class="font-black uppercase">
-						{billet()!.billet_valide ? "Billet validé" : "Billet en attente de validation"}
+						{billet()!.valide ? "Billet validé" : "Billet en attente de validation"}
 					</p>
 					<p class="text-xs text-white/70">
-						{billet()!.billet_valide ? `Validé le ${formaterDate(billet()!.billet_valide_le)}` : `Campus ${campusLabel(billet()!.campus)}`}
+						{billet()!.valide ? `Validé le ${formaterDate(billet()!.billet_valide_le)}` : `Campus ${campusLabel(billet()!.campus)}`}
 					</p>
 					<button type="button" onClick={() => basculerValidation(billet()!)}
 						class={["p-3 border font-semibold transition",
-							billet()!.billet_valide
+							billet()!.valide
 								? "border-rose-500 text-rose-400 hover:bg-rose-500 hover:text-white"
 								: "border-white bg-white text-black hover:bg-black hover:text-white"]}>
-						{billet()!.billet_valide ? "Annuler la validation" : "Valider l'entrée"}
+						{billet()!.valide ? "Annuler la validation" : "Valider l'entrée"}
 					</button>
 				</div>
 
@@ -104,7 +105,7 @@ export default () => {
 			<div class="flex flex-col gap-3">
 				<div class="flex justify-between items-end">
 					<p class="text-violet-500 font-bold text-xs uppercase">Vue globale</p>
-					<p class="text-2xl font-bold">{nbValides()} / {inscrits().length} <span class="text-sm text-white/50">validés</span></p>
+					<p class="text-2xl font-bold">{nbValides()} / {participants().length} <span class="text-sm text-white/50">validés</span></p>
 				</div>
 				<div class="h-3 border border-white">
 					<div class="h-full bg-emerald-400 transition-[width] duration-500" style={{ width: `${pourcentage()}%` }} />
@@ -132,29 +133,29 @@ export default () => {
 						</tr>
 					</thead>
 					<tbody>
-						<For each={listeFiltree()} fallback={<tr><td colSpan={4} class="p-3 text-white/50">Aucun billet dans cette catégorie</td></tr>}>
+						<For each={listeFiltree()} fallback={<tr><td colspan={4} class="p-3 text-white/50">Aucun billet dans cette catégorie</td></tr>}>
 							{i => <tr onClick={() => afficher(i)}
 								class={["cursor-pointer border-b border-white/10 hover:bg-white/10 transition-colors",
 									billetId() === i.id ? "bg-violet-600/40" : ""]}>
 								<td class="p-3">
 									<p class="font-semibold capitalize">{i.prenom} {i.nom}</p>
-									<p class="text-white/50 text-xs">{i.id}</p>
+									<p class="text-white/50 text-xs break-all">{i.id}</p>
 								</td>
 								<td class="p-3">
 									<span class={["inline-flex items-center gap-2 text-xs font-bold uppercase",
-										i.billet_valide ? "text-emerald-400" : "text-white/50"]}>
-										<span class={["w-2 h-2 rounded-full", i.billet_valide ? "bg-emerald-400" : "bg-white/30"]} />
-										{i.billet_valide ? "Validé" : "En attente"}
+										i.valide ? "text-emerald-400" : "text-white/50"]}>
+										<span class={["w-2 h-2 rounded-full", i.valide ? "bg-emerald-400" : "bg-white/30"]} />
+										{i.valide ? "Validé" : "En attente"}
 									</span>
 								</td>
 								<td class="p-3 text-white/70">{formaterDate(i.billet_valide_le)}</td>
 								<td class="p-3 text-right">
 									<button type="button" onClick={e => { e.stopPropagation(); basculerValidation(i) }}
 										class={["px-3 py-1.5 border text-xs font-semibold transition-colors whitespace-nowrap",
-											i.billet_valide
+											i.valide
 												? "border-rose-500 text-rose-400 hover:bg-rose-500 hover:text-white"
 												: "border-white bg-white text-black hover:bg-black hover:text-white"]}>
-										{i.billet_valide ? "Annuler" : "Valider"}
+										{i.valide ? "Annuler" : "Valider"}
 									</button>
 								</td>
 							</tr>}

@@ -1,6 +1,7 @@
 use crate::Etat;
 use axum::{Router, middleware, routing};
 
+mod admin;
 mod auth;
 mod rate_limit;
 mod tickets;
@@ -17,6 +18,23 @@ pub fn api(etat: Etat) -> Router {
         )
         .route("/register", routing::post(tickets::register))
         .layer(middleware::from_fn(rate_limit::middleware))
+        .route(
+            "/admin/parametres",
+            routing::get(admin::lire_parametres).put(admin::definir_parametres),
+        )
+        .route("/admin/inscrits", routing::get(admin::lister_inscrits))
+        .route(
+            "/admin/inscrits/{id}/valide",
+            routing::put(admin::definir_validation),
+        )
+        .route(
+            "/admin/inscrits/{id}/equipe",
+            routing::put(admin::definir_equipe),
+        )
+        .route(
+            "/admin/equipes",
+            routing::get(admin::lister_equipes).post(admin::creer_equipe),
+        )
         .with_state(etat)
 }
 

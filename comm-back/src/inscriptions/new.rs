@@ -11,7 +11,7 @@ fn normalise(texte: &str) -> String {
     texte.trim().to_lowercase()
 }
 
-fn random_string(n: usize) -> String {
+pub(super) fn random_string(n: usize) -> String {
     let mut bytes = vec![0u8; n];
     rand::fill(&mut bytes);
 

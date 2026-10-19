@@ -1,5 +1,5 @@
-import { createSignal, For, Show } from "solid-js"
-import { basculer, parametres, type Parametres } from "./mock"
+import { createSignal, For, onSettled, Show } from "solid-js"
+import { basculerParametre, charger, erreur, parametres, type Parametres } from "./api"
 import Inscrits from "./inscrits"
 import Validation from "./validation"
 
@@ -38,16 +38,19 @@ const INTERRUPTEURS: { cle: keyof Parametres, titre: string, description: string
 export default () => {
 	const [onglet, setOnglet] = createSignal<Onglet>("pilotage")
 
+	onSettled(() => {
+		charger()
+	})
+
 	return <main class="min-h-dvh w-dvw bg-black/80 backdrop-blur-xs text-white px-5 md:px-20 py-10 overflow-y-auto">
-		<header class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 border-b border-white pb-6">
-			<div class="flex flex-col gap-1">
-				<p class="text-violet-500 font-black text-sm">ADMINISTRATION</p>
-				<h1 class="text-5xl md:text-6xl font-bold">NEON-DAWN</h1>
-			</div>
-			<p class="text-xs uppercase border border-amber-400 text-amber-300 px-3 py-2 w-fit">
-				Maquette : aucune modification n'est envoyée au serveur
-			</p>
+		<header class="flex flex-col gap-1 border-b border-white pb-6">
+			<p class="text-violet-500 font-black text-sm">ADMINISTRATION</p>
+			<h1 class="text-5xl md:text-6xl font-bold">NEON-DAWN</h1>
 		</header>
+
+		<Show when={erreur()}>
+			<p class="mt-6 text-sm border border-rose-500 text-rose-400 px-3 py-2">{erreur()}</p>
+		</Show>
 
 		<nav class="flex flex-wrap gap-2 py-6">
 			<For each={ONGLETS}>
@@ -60,30 +63,34 @@ export default () => {
 		</nav>
 
 		<Show when={onglet() === "pilotage"}>
-			<section class="grid md:grid-cols-3 gap-4">
-				<For each={INTERRUPTEURS}>
-					{it => {
-						const actif = () => parametres()[it.cle]
-						return <div class="flex flex-col justify-between gap-6 border border-white p-6">
-							<div class="flex flex-col gap-3">
-								<p class="text-violet-500 font-bold text-xs uppercase">{it.titre}</p>
-								<p class="flex items-center gap-3 text-2xl font-bold">
-									<span class={["w-3 h-3 rounded-full", actif() ? "bg-emerald-400" : "bg-rose-500"]} />
-									{actif() ? it.libelleActif : it.libelleInactif}
-								</p>
-								<p class="text-white/70 text-sm">{it.description}</p>
+			<Show when={parametres()} fallback={<p class="text-white/60">Chargement des paramètres…</p>}>
+				<section class="grid md:grid-cols-3 gap-4">
+					<For each={INTERRUPTEURS}>
+						{it => {
+							const actif = () => parametres()![it.cle]
+							return <div class="flex flex-col justify-between gap-6 border border-white p-6">
+								<div class="flex flex-col gap-3">
+									<p class="text-violet-500 font-bold text-xs uppercase">{it.titre}</p>
+									<p class="flex items-center gap-3 text-2xl font-bold">
+										<span class={["w-3 h-3 rounded-full", actif() ? "bg-emerald-400" : "bg-rose-500"]} />
+										{actif() ? it.libelleActif : it.libelleInactif}
+									</p>
+									<p class="text-white/70 text-sm">{it.description}</p>
+								</div>
+								<button type="button" role="switch"
+									aria-checked={actif() ? "true" : "false"}
+									onClick={() => { basculerParametre(it.cle) }}
+									class={["p-3 border font-semibold transition-colors",
+										actif()
+											? "border-rose-500 text-rose-400 hover:bg-rose-500 hover:text-white"
+											: "border-white bg-white text-black hover:bg-black hover:text-white"]}>
+									{actif() ? "Désactiver" : "Activer"}
+								</button>
 							</div>
-							<button type="button" role="switch" aria-checked={actif()} onClick={() => basculer(it.cle)}
-								class={["p-3 border font-semibold transition-colors",
-									actif()
-										? "border-rose-500 text-rose-400 hover:bg-rose-500 hover:text-white"
-										: "border-white bg-white text-black hover:bg-black hover:text-white"]}>
-								{actif() ? "Désactiver" : "Activer"}
-							</button>
-						</div>
-					}}
-				</For>
-			</section>
+						}}
+					</For>
+				</section>
+			</Show>
 		</Show>
 
 		<Show when={onglet() === "inscrits"}>
