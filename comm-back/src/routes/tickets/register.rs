@@ -12,6 +12,23 @@ pub async fn handle(
             "Vous devez accepter le règlement pour avoir un ticket".to_string(),
         ));
     }
+    if inscription.affinite_programmation > 4 {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            "affinite_programmation > 4".to_string(),
+        ));
+    }
+    if inscription.nom.len() <= 2
+        || inscription.prenom.len() <= 2
+        || !inscription.email.contains("@")
+        || !inscription.email.contains(".")
+    {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            "Vous n'avez pas rempli correctement les champs.".to_string(),
+        ));
+    }
+
     inscription.valide = false;
 
     let mut inscriptions = etat.inscriptions.write().await;

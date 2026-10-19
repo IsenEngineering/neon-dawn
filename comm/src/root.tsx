@@ -52,10 +52,6 @@ export default function Root() {
 			<div class="relative z-10 group">
 				<Router/>
 			</div>
-			<div class="absolute bottom-4 right-4
-				bg-orange-500 text-white z-50 px-4 py-2 text-sm uppercase font-black">
-				Teaser privée / ne pas partager
-			</div>
 		</div>
 	</Loading>
 }

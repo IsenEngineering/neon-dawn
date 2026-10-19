@@ -22,6 +22,7 @@ pub struct Inscription {
     pub droit_image: bool,
     pub engagement_reglement: bool,
     pub valide: bool,
+    pub naissance: u32,
 }
 
 #[derive(Serialize, Deserialize)]
