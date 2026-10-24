@@ -2,6 +2,17 @@ import { CanvasTexture, Mesh, MeshBasicMaterial, SphereGeometry, SRGBColorSpace,
 
 const WATER_COLOR = 0x123FA2
 
+const earth_webp_texture = async () => {
+	const loader = new TextureLoader()
+
+	const world_map = await loader.loadAsync("/textures/world.webp")
+	world_map.colorSpace = SRGBColorSpace
+
+	world_map.needsUpdate = true
+
+	return world_map
+}
+
 export default async (): Promise<Mesh> => {
 	const texture: "svg" | "webp" = localStorage.getItem("earth_texture") as null | "svg" | "webp" || "svg"
 	const dirt_geometry = new SphereGeometry(3, 64, 32);
@@ -13,26 +24,32 @@ export default async (): Promise<Mesh> => {
 		reflectivity: 0
 	});
 
-	if (texture === "webp") {
-		const loader = new TextureLoader()
+	console.log(texture)
 
-		const world_map = await loader.loadAsync("/textures/world.webp")
-		world_map.colorSpace = SRGBColorSpace
-
-		dirt_material.map = world_map
-	} else if(texture === "svg") {
+	if (texture === "webp") dirt_material.map = await earth_webp_texture()
+	else if (texture === "svg") {
+		// svg for more details
 		const img = new Image()
 		img.src = '/textures/world.svg'
+
+		const fallback = async () => dirt_material.map = await earth_webp_texture()
+		img.onabort = fallback
+		img.oncancel = fallback
+		img.onerror = fallback
+		img.oninvalid = fallback
 		img.onload = () => {
 			const canvas = document.createElement('canvas')
 			canvas.width = 4039 * 2
 			canvas.height = 2664 * 2
 			const ctx = canvas.getContext('2d');
-			ctx?.drawImage(img, 0, 0, canvas.width, canvas.height)
+			if (!ctx) return fallback()
+
+			ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
 			const world_map = new CanvasTexture(canvas)
 			world_map.colorSpace = SRGBColorSpace
 
 			dirt_material.map = world_map
+			dirt_material.needsUpdate = true
 		}
 	}
 

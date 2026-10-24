@@ -31,10 +31,10 @@ export default () => {
 	return <>
 		<Show when={state() !== "earth"}>
 			<div class="absolute top-0 left-0 w-full h-full flex flex-col items-center justify-center py-64 z-20
-				backdrop-blur-md bg-ocean/15 text-white gap-128 transition-[backdrop-filter,opacity] duration-500"
+				backdrop-blur-md bg-black/15 text-white gap-128 transition-[backdrop-filter,opacity] duration-500"
 				style={state() === "launching" ? { "backdrop-filter": "blur(0)", opacity: 0 } : {}}
 				onClick={() => setState('launching')}>
-				<h1 class="font-black text-9xl uppercase">Neon-dawn</h1>
+				<h1 class="font-black text-4xl sm:text-5xl md:text-6xl xl:text-9xl uppercase">Neon-dawn</h1>
 
 				<p class="text-xs animate-pulse uppercase">Cliquez sur l'écran pour commencer</p>
 			</div>
