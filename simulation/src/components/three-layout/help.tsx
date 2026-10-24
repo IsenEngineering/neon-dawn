@@ -1,0 +1,11 @@
+export default () => <a href="#todo" target="_blank"
+	class="h-8 w-8 p-2 xl:h-12 xl:w-12 xl:p-3
+	flex items-center justify-center hover:bg-white/25 transition-colors cursor-pointer"
+	style="animation: fade-in 0.7s ease">
+	<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"
+		class="fill-none stroke-2 stroke-white">
+		<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+		<path d="M12 17h.01" />
+		<path d="M9.1 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3" />
+	</svg>
+</a>
