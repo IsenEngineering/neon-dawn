@@ -9,7 +9,7 @@ export const EARTH_POSITION = window.innerWidth > 800
 export const EARTH_ROTATION = new Vector3(0, 3.14 / 2 * 3, 0)
 
 export default async (scene: Scene) => {
-	const earth = await createEarth()
+	const { earth, texture } = await createEarth()
 	earth.position.copy(EARTH_POSITION)
 	earth.rotation.setFromVector3(EARTH_ROTATION)
 
@@ -24,6 +24,7 @@ export default async (scene: Scene) => {
 	return {
 		stars,
 		earth,
+		texture,
 		update: {
 			earth(dt: number) {
 				earth.rotateY(0.01 * dt)

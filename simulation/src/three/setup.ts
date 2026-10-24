@@ -9,10 +9,13 @@ export default async (parent: HTMLElement) => {
 	scene.add(light)
 
 	const aspect = window.innerWidth / window.innerHeight
-	const camera = new PerspectiveCamera(FOV, aspect, 0.1, 30000)
+
+	const local_fov = localStorage.getItem('fov')
+	const fov = local_fov !== null ? parseInt(local_fov) : FOV
+	const camera = new PerspectiveCamera(fov < 60 ? FOV : fov, aspect, 0.1, 30000)
 	camera.position.z = 5
 
-	const { renderer, pipeline } = await setup_renderer(scene, camera)
+	const { renderer, pipeline, shader, quality } = await setup_renderer(scene, camera)
 	parent.appendChild(renderer.domElement);
 
 	let resizeRAF = 0
@@ -30,5 +33,20 @@ export default async (parent: HTMLElement) => {
 	}
 	window.addEventListener("resize", handleResize)
 
-	return { scene, camera, renderer, pipeline }
+	return {
+		scene,
+		camera,
+		renderer,
+		pipeline,
+		shader,
+		quality,
+		fov: {
+			get: () => camera.getEffectiveFOV(),
+			set: (fov: number) => {
+				localStorage.setItem('fov', fov.toString())
+				camera.fov = fov
+				camera.updateProjectionMatrix()
+			}
+		}
+	}
 }

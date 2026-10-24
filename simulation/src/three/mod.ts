@@ -4,8 +4,8 @@ import setup from "./setup";
 import controls from "./controls";
 
 export default async (parent: HTMLElement) => {
-	const { scene, camera, renderer, pipeline } = await setup(parent)
-	const { earth, update: update_props } = await setup_mesh(scene)
+	const { scene, camera, renderer, pipeline, shader, quality, fov } = await setup(parent)
+	const { earth, texture, update: update_props } = await setup_mesh(scene)
 	const ctrl = controls(camera, renderer)
 
 	ctrl.setTarget(earth)
@@ -20,13 +20,17 @@ export default async (parent: HTMLElement) => {
 
 			update_props.all(delta)
 			ctrl.update()
-			pipeline.render()
+			pipeline().render()
 		}
 	}
 
 	renderer.setAnimationLoop(animate)
 
 	return {
+		shader,
+		texture,
+		fov,
+		quality,
 		enter() {
 			ctrl.toggle(true)
 
@@ -53,7 +57,7 @@ export default async (parent: HTMLElement) => {
 		// cleanup function to destroy three instance
 		cleanup() {
 			renderer.setAnimationLoop(null)
-	    	pipeline.dispose?.()
+	    	pipeline().dispose?.()
 			scene.traverse(obj => {
 				if (obj instanceof Mesh) {
 		        	obj.geometry.dispose();

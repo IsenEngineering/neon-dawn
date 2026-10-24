@@ -9,7 +9,8 @@ export default defineConfig({
 				app: "src/root.tsx",
 			},
 			ssr: false,
-			diagnostics: false,
+			diagnostics: true,
+			dev: false
 		}),
 		tailwindcss(),
 	],
