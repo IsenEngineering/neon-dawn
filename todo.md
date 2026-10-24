@@ -7,14 +7,16 @@ Simulation
 
 Simulation backend
  - provide each team a specific endpoint
- - register new satellite
  - list teams
+
+ - ~~register new satellite~~
  - list satellites
- - delete satellite 
- - update satellite (name, couleur)
- - update a satellite position and rotation
- - update multiple satellite position and rotation
- - send a laser and ask for data
+ - ~~delete satellite~~
+ - ~~update satellite (name, couleur)~~
+ - ~~update a satellite position and rotation~~
+ - ~~update multiple satellite position and rotation~~
+
  - ping satellite (increase the brigness of the satellite's LED)
+ - send a laser and ask for data
  - broadcast through sse
  - objectives register
