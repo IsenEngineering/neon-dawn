@@ -12,8 +12,9 @@ export default () => {
 	return <div class="absolute top-0 left-0 w-full h-full z-20 text-white pointer-events-none *:pointer-events-auto
 		flex flex-col gap-1 items-end justify-start p-4 md:p-8"
 		style="animation: fade-in 0.7s ease">
-		<div class="p-1 2xl:p-2 border-white/25 border bg-black/25 backdrop-blur-xs
-			flex flex-row-reverse gap-1">
+		<div class={[
+			"p-1 2xl:p-2 border backdrop-blur-xs flex flex-row-reverse gap-1 transition-colors",
+			expanded[0]() ? 'bg-black/25 border-white/25' : 'bg-transparent border-transparent' ]}>
 			<Expanded expanded={expanded} />
 
 			<Show when={expanded[0]()}>

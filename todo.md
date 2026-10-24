@@ -1,5 +1,4 @@
 Simulation
- - real time notifications 
  - Handler pour les satellites
    fonction pour modifier la position, rotation du satellite
    tirer un laser

@@ -47,6 +47,7 @@ export default async (scene: Scene, camera: PerspectiveCamera) => {
 			get: () => quality,
 			set: (q: 1 | 2 | 3) => {
 				quality = q
+				localStorage.setItem('quality', q.toString())
 				renderer.setPixelRatio(quality);
 			}
 		},

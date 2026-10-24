@@ -4,6 +4,7 @@ export default ({ expanded: [expanded, setExpanded] }: { expanded: Signal<boolea
 	class="h-8 w-8 p-2 xl:h-12 xl:w-12 xl:p-3
 	flex items-center justify-center hover:bg-white/25 transition-colors cursor-pointer"
 	style="animation: fade-in 0.7s ease"
+	title={ expanded() ? 'Réduire (R)' : 'Agrandir (R)' }
 	onClick={() => setExpanded(!expanded())}>
 	<svg
 		viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"

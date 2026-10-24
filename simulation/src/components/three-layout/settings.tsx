@@ -1,4 +1,4 @@
-import { createMemo, createSignal, useContext, type Signal } from "solid-js"
+import { createMemo, createSignal, For, useContext, type Signal } from "solid-js"
 import { RenderingSettingsCtx } from "~/three/component"
 
 const btn = "px-3 py-1 border hover:bg-white/25 transition-colors cursor-pointer"
@@ -70,6 +70,16 @@ export const SettingsMenu = ({ settings: [_settings, setSettings] }: { settings:
 					await settings.quality.set(v)
 					setNeedToUpdate(true)
 				}
+			},
+			{
+				title: "Notifications",
+				options: ['Activées', 'Désactivées'],
+				active: () => localStorage.getItem('toggle-notification') === 'false' ? 'Désactivées' : 'Activées',
+				onClick: async v => {
+					if (v === 'Désactivées') localStorage.setItem('toggle-notification', 'false')
+					else localStorage.removeItem('toggle-notification')
+					setNeedToUpdate(true)
+				}
 			}
 		] as OptionType<any>[]
 	})
@@ -81,17 +91,20 @@ export const SettingsMenu = ({ settings: [_settings, setSettings] }: { settings:
 
 			<h2 class="text-lg font-bold">Paramètres</h2>
 
-			{
-				options().map(option => <OptionGroup {...option}/>)
-			}
-
+			<div class="flex flex-row flex-wrap gap-8">
+				<For each={options()}>
+					{
+						option => <OptionGroup {...option} />
+					}
+				</For>
+			</div>
 			<div class="flex gap-2 mt-auto sm:mt-2 justify-end">
 				<button type="button" class={btn} onClick={() => {
 					localStorage.clear()
 					location.reload()
 				}}>Reset</button>
 				<button type="button" class={btn} onClick={() => setSettings(false)}>Fermer</button>
-				<button type="button" class={btn} onClick={location.reload}>Recharger la page</button>
+				<button type="button" class={btn} onClick={() => location.reload()}>Recharger la page</button>
 			</div>
 		</div>
 	</section>

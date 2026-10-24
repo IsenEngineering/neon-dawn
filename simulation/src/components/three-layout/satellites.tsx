@@ -54,6 +54,9 @@ const Earth = (props: { full: boolean }) => <svg viewBox="0 0 24 24" stroke-line
 
 export const SatellitesMenu = () => {
 	let menu: HTMLElement | null
+	let teamDiv: HTMLElement | null
+	let satelliteDiv: HTMLElement | null
+
 	const listener = () => {
 		console.log('closing?')
 		if (!menu) return
@@ -76,8 +79,9 @@ export const SatellitesMenu = () => {
 		<div ref={el => menu = el} class="h-fit min-w-full lg:min-w-1/3 lg:max-w-2/3 w-fit border-white/25 border-t lg:border-x
 			bg-black/15 backdrop-blur-lg text-white pointer-events-auto flex flex-col"
 			style="animation: satellite-opening .7s ease">
-			<div class="relative w-full h-full border-b border-white/25 flex flex-row items-center uppercase flex-1 overflow-x-scroll scrollbar-thin
-				snap-mandatory snap-x">
+			<div ref={el => teamDiv = el} class="relative w-full h-full border-b border-white/25 flex flex-row items-center uppercase flex-1
+				overflow-x-scroll scrollbar-thin snap-mandatory snap-x"
+				onWheel={e => teamDiv?.scrollBy({ left: e.deltaY })}>
 				<div class="p-2 h-10 aspect-square border-r border-white/25 cursor-pointer select-none snap-start
 					hover:bg-white/25 hover:border-transparent transition-colors">
 					<All full={true}/>
@@ -90,8 +94,9 @@ export const SatellitesMenu = () => {
 					</div>)
 				}
 			</div>
-			<div class="relative w-full h-full flex flex-row items-center uppercase
-				flex-1 overflow-x-scroll scrollbar-thin	snap-mandatory snap-x">
+			<div ref={el => satelliteDiv = el} class="relative w-full h-full flex flex-row items-center uppercase
+				flex-1 overflow-x-scroll scrollbar-thin	snap-mandatory snap-x"
+				onWheel={e => satelliteDiv?.scrollBy({ left: e.deltaY })}>
 				<div class="p-2 h-10 aspect-square border-r border-white/25 cursor-pointer select-none snap-start
 					hover:bg-white/25 hover:border-transparent transition-colors">
 					<Earth full={true} />
