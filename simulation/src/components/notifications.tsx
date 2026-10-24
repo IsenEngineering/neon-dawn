@@ -1,4 +1,4 @@
-import { createMemo, createStore, For, onSettled } from "solid-js"
+import { createMemo, createSignal, createStore, For, onSettled } from "solid-js"
 
 type Notification = {
 	message: string,
@@ -17,6 +17,7 @@ export default () => {
 	const enabled = localStorage.getItem('toggle-notification')
 	if(enabled === "false") return <></>
 	const [notifications, setNotifications] = createStore<Record<string, Notification>>({})
+	const [hidden, setHidden] = createSignal(false)
 	const maxNotifications = createMemo(() => Math.floor((window.innerHeight - 64) / 100))
 
 	const add = (notification: Notification) => setNotifications(notifications => {
@@ -30,6 +31,11 @@ export default () => {
 	})
 
 	onSettled(() => {
+		const onKeyPress = (ev: KeyboardEvent) => {
+			if(ev.key.toLowerCase() === "n") setHidden(!hidden())
+		}
+		document.addEventListener('keypress', onKeyPress)
+
 		const broadcast = new BroadcastChannel("notifications")
 
 		broadcast.addEventListener('message', (ev: MessageEvent<Notification>) => add(ev.data))
@@ -44,12 +50,16 @@ export default () => {
 			localStorage.setItem("first-load", "1")
 		}
 
-		return broadcast.close
+		return () => {
+			broadcast.close()
+			document.removeEventListener('keypress', onKeyPress)
+		}
 	})
 
 	const animated = new Set()
 	return <section class="absolute top-0 left-0 w-full h-full z-30 text-white pointer-events-none *:pointer-events-auto
-		flex flex-col gap-1 items-start justify-start p-4 md:p-8">
+		flex flex-col gap-1 items-start justify-start p-4 md:p-8 transition-opacity"
+		style={hidden() && 'opacity: 0'}>
 		<style>{`
 			@keyframes slide-in {
 				from { transform: translateY(-100%) }

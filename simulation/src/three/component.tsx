@@ -2,6 +2,7 @@ import {
 	createContext, createEffect, createMemo, createSignal, lazy, onCleanup, onSettled, Show,
 	SourceAccessor
 } from 'solid-js';
+import Notifications from '~/components/notifications';
 import three from "~/three/mod"
 const ThreeLayout = lazy(() => import('~/components/three-layout/mod'))
 
@@ -70,7 +71,8 @@ export default () => {
 			</div>
 		</Show>
 		<Show when={state() === "earth"}>
-			<ThreeLayout/>
+			<ThreeLayout />
+			<Notifications/>
 		</Show>
 		<div id="three-parent" class="absolute top-0 left-0 w-full h-full bg-black z-10"/>
 	</RenderingSettingsCtx>

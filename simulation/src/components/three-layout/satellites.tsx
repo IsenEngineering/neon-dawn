@@ -1,13 +1,7 @@
 import { onSettled, type Signal } from "solid-js"
 
 export default ({ satellites: [satellites, setSatellites] }: { satellites: Signal<boolean> }) => <div
-	onClick={() => {
-		if (satellites()) {
-			const event = new CustomEvent('satellite-menu-closing')
-			document.dispatchEvent(event)
-			setTimeout(() => setSatellites(!satellites()), 300)
-		} else setSatellites(!satellites())
-	}}
+	onClick={() => setSatellites(!satellites())}
 	class={[
 		"h-8 w-8 p-2 xl:h-12 xl:w-12 xl:p-3",
 		"flex items-center justify-center hover:bg-white/25 transition-colors cursor-pointer",
