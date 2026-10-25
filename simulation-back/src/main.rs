@@ -35,7 +35,3 @@ async fn main() -> Result<()> {
 
     server::serve(app).await
 }
-
-// ping satellite (increase the brigness of the satellite's LED)
-// objectives register
-// send a laser and ask for data

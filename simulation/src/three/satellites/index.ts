@@ -13,8 +13,8 @@ export default async () => {
 			case 'added': {
 				const id: [string, string] = [data.team, data.satellite.name]
 				handle.instanciate(id)
-				handle.update(id, data.satellite.position, data.satellite.rotation)
 				handle.update_color(id, data.satellite.color)
+				handle.update(id, data.satellite.position, data.satellite.rotation)
 				break
 			}
 			case 'removed':
@@ -33,8 +33,8 @@ export default async () => {
 					for (const satellite of satellites) {
 						const id: [string, string] = [team, satellite.name]
 						handle.instanciate(id)
-						handle.update(id, satellite.position, satellite.rotation)
 						handle.update_color(id, satellite.color)
+						handle.update(id, satellite.position, satellite.rotation)
 					}
 				}
 				break

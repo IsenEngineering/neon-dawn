@@ -75,8 +75,8 @@ export default async () => {
 
 			const entry: Entry = {
 				index: count++,
-				rotation: new Vector3(),
-				position: new Vector3(),
+				position: new Vector3(0, 0, 0),
+				rotation: new Vector3(0, 0, 0),
 				color: [255, 255, 255],
 				light
 			}

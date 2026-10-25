@@ -7,11 +7,15 @@ const INTRO_ZOOM = 0.99 ** 75 // final dolly factor (~75 ticks of dollyIn(0.99))
 export default (camera: PerspectiveCamera, renderer: WebGPURenderer) => {
 	let enabled = false
 	let getTarget: (() => Vector3 | undefined) | null = null
+	let followed: (() => Vector3 | undefined) | null = null
+	let last_target = new Vector3()
+	const delta = new Vector3()
 	const controls = new OrbitControls(camera, renderer.domElement)
 	controls.autoRotate = false
 
 	const focus = (getter: () => Vector3 | undefined) => {
 		getTarget = getter
+		followed = null
 	}
 
 	return {
@@ -24,7 +28,14 @@ export default (camera: PerspectiveCamera, renderer: WebGPURenderer) => {
 		},
 		update() {
 			const target = getTarget?.()
-			if (target) controls.target.copy(target)
+			if (target) {
+				// move the camera with the target so the orbit stays centered on it
+				// instead of the camera staying still while the target moves away
+				if (followed === getTarget) camera.position.add(delta.subVectors(target, last_target))
+				last_target.copy(target)
+				followed = getTarget
+				controls.target.copy(target)
+			}
 			if (enabled) controls.update()
 		},
 		/** Ease-in zoom towards the target. */
