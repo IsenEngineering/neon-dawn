@@ -1,5 +1,6 @@
 use anyhow::Result;
 use axum::Router;
+use tower_http::services::{ServeDir, ServeFile};
 use tracing::{Level, event};
 
 mod events;
@@ -24,7 +25,13 @@ async fn main() -> Result<()> {
         satellites_pool: satellites::SatellitePool::load(10).await?,
     };
 
-    let app = Router::new().nest("/api", routes::api().with_state(etat));
+    let web = ServeDir::new("../simulation/dist/client")
+        .fallback(ServeFile::new("../simulation/dist/client/index.html"))
+        .append_index_html_on_directories(true);
+
+    let app = Router::new()
+        .nest("/api", routes::api().with_state(etat))
+        .fallback_service(web);
 
     server::serve(app).await
 }

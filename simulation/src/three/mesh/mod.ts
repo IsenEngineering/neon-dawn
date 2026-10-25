@@ -1,12 +1,8 @@
 import { Scene, Vector3 } from "three/webgpu"
 import createEarth from "./earth";
 import createStars from "./stars";
-// import createSatellite from "./satellite"
-
-export const EARTH_POSITION = window.innerWidth > 800
-	? new Vector3(0, 0, -10)
-	: new Vector3(0, 0, -15)
-export const EARTH_ROTATION = new Vector3(0, 3.14 / 2 * 3, 0)
+export const EARTH_POSITION = new Vector3(0, 0, 0)
+export const EARTH_ROTATION = new Vector3(0, 3.14 / 2 * 1, 0)
 
 export default async (scene: Scene) => {
 	const { earth, texture } = await createEarth()

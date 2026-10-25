@@ -2,6 +2,7 @@ import { Mesh } from "three/webgpu"
 import setup_mesh from "./mesh/mod"
 import setup from "./setup";
 import controls from "./controls";
+import setup_authority from "./satellites/mod";
 
 export default async (parent: HTMLElement) => {
 	const { scene, camera, renderer, pipeline, shader, quality, fov } = await setup(parent)
@@ -31,7 +32,7 @@ export default async (parent: HTMLElement) => {
 		texture,
 		fov,
 		quality,
-		enter() {
+		async enter() {
 			ctrl.toggle(true)
 
 			const duration = 750
@@ -51,6 +52,8 @@ export default async (parent: HTMLElement) => {
 
 				if (t >= 1) clearInterval(interval)
 			}, 10)
+			const satellites = await setup_authority()
+			scene.add(satellites.instance)
 		},
 		// toggle orbit controls
 		ctrl_toggle: ctrl.toggle,

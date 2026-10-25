@@ -2,7 +2,7 @@ import { createSignal, onSettled, Show, Signal } from "solid-js"
 
 import Expanded from "./expand"
 import Settings, { SettingsMenu } from "./settings"
-import Satellites, { SatellitesMenu } from "./satellites"
+import { Button as Satellites, SatellitesMenu } from "./satellites/mod"
 import Help from "./help"
 export default () => {
 	const expanded = createSignal(true)

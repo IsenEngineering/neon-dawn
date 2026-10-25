@@ -1,7 +1,10 @@
-import { AmbientLight, PerspectiveCamera, Scene } from "three/webgpu"
+import { AmbientLight, PerspectiveCamera, Scene, Vector3 } from "three/webgpu"
 import setup_renderer from "./renderer/mod"
 
 const FOV = 65
+const CAMERA_POSITION = window.innerWidth > 800
+	? new Vector3(0, 0, -10)
+	: new Vector3(0, 0, -15)
 export default async (parent: HTMLElement) => {
 	const scene = new Scene()
 
@@ -13,7 +16,9 @@ export default async (parent: HTMLElement) => {
 	const local_fov = localStorage.getItem('fov')
 	const fov = local_fov !== null ? parseInt(local_fov) : FOV
 	const camera = new PerspectiveCamera(fov < 60 ? FOV : fov, aspect, 0.1, 30000)
-	camera.position.z = 5
+	camera.position.copy(CAMERA_POSITION)
+
+
 
 	const { renderer, pipeline, shader, quality } = await setup_renderer(scene, camera)
 	parent.appendChild(renderer.domElement);

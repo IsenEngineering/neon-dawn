@@ -41,7 +41,7 @@ const earth_svg_texture = (dirt_material: MeshBasicMaterial) => {
 
 export default async () => {
 	let texture: "svg" | "webp" = localStorage.getItem("earth_texture") as null | "svg" | "webp" || "webp"
-	const dirt_geometry = new SphereGeometry(3, 64, 32);
+	const dirt_geometry = new SphereGeometry(1, 64, 32);
 	const dirt_material = new MeshBasicMaterial({
 		color: 0xFFFFFF,
 		transparent: true,
@@ -53,7 +53,7 @@ export default async () => {
 	if (texture === "webp") dirt_material.map = await earth_webp_texture()
 	else if (texture === "svg") earth_svg_texture(dirt_material) // deferred loading... change to async if you find a way
 
-	const ocean_geometry = new SphereGeometry(2.999, 32, 16);
+	const ocean_geometry = new SphereGeometry(0.999, 32, 16);
 	const ocean_material = new MeshBasicMaterial({
 		color: WATER_COLOR,
 		reflectivity: 1,
