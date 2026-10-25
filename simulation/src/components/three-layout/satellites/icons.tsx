@@ -2,11 +2,10 @@ export const Trace = (props: { full: boolean, onClick: () => void }) => <svg
 	viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"
 	onClick={props.onClick}
 	class="fill-none stroke-white h-6 w-6 p-1 hover:bg-white/25 transition-colors"
-	stroke-width={props.full ? "4" : "2"}>
-	<path d="M14.828 14.828 21 21" />
-	<path d="M21 16v5h-5" />
-	<path d="m21 3-9 9-4-4-6 6" />
-	<path d="M21 8V3h-5" />
+	stroke-width={props.full ? "3" : "1"}>
+	<path d="m15.194 13.707 3.814 1.86-1.86 3.814" />
+	<path d="M16.47214 7.52786 A 5 10 0 1 0 13 21.79796" />
+	<path d="M21.79796 11 A 10 5 0 1 0 19 15.57071" />
 </svg>
 
 export const Focus = (props: { full: boolean, onClick: () => void }) => <svg

@@ -2,7 +2,7 @@ import create_instances from "./instances"
 import { listen, start_event_stream } from "./events"
 
 export default async () => {
-	const { instance, lights, ...handle } = await create_instances()
+	const { instance, lights, trails, ...handle } = await create_instances()
 	start_event_stream()
 
 	const channel = listen(({ data }) => {
@@ -45,6 +45,7 @@ export default async () => {
 		channel,
 		instance,
 		lights,
+		trails,
 		position: handle.position
 	}
 }

@@ -37,14 +37,13 @@ export default async (parent: HTMLElement) => {
 			ctrl.zoom_in()
 
 			const satellites = await setup_satellites()
-			scene.add(satellites.instance, satellites.lights)
+			scene.add(satellites.instance, satellites.lights, satellites.trails)
 
 			createRoot(() => createEffect(
 				() => ctx.satellites.selected_satellite,
 				satellite => {
-					const team = ctx.satellites.selected_team
-					if (satellite === null || team === null) return ctrl.setTarget(earth)
-					ctrl.focus(() => satellites.position([team, satellite]))
+					if (satellite === null) return ctrl.setTarget(earth)
+					ctrl.focus(() => satellites.position(satellite))
 				}
 			))
 		},

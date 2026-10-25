@@ -78,9 +78,9 @@ export default () => {
 							<span class="pr-1">
 								{ satellite }
 							</span>
-							<Trace full={ctx.satellites.traced.has(team + '|' + satellite)}
+							<Trace full={ctx.satellites.traced.includes(team + '|' + satellite)}
 								onClick={() => ctx.set.trace_toggle(team, satellite)} />
-							<Focus full={ctx.satellites.selected_satellite === satellite}
+							<Focus full={ctx.satellites.selected_satellite?.[0] === team && ctx.satellites.selected_satellite?.[1] === satellite}
 								onClick={() => ctx.set.select(team, satellite)} />
 						</div>
 					}

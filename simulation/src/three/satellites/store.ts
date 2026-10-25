@@ -1,24 +1,40 @@
 import { createStore } from "solid-js"
+import { Color, Group, Vector3 } from "three/webgpu"
+import { Trail } from "./trail"
 
 export const [satellites, set_satellites] = createStore<{
 	teams: Map<string, Set<string>>,
-	traced: Set<string>,
+	traced: string[],
 	selected_team: string | null,
-	selected_satellite: string | null,
-}>({ teams: new Map<string, Set<string>>(), traced: new Set<string>(), selected_team: null, selected_satellite: null })
+	selected_satellite: [string, string] | null,
+}>({ teams: new Map<string, Set<string>>(), traced: [], selected_team: null, selected_satellite: null })
+
+// Objets three.js : gardés hors du store réactif pour ne pas être proxifiés par Solid.
+const trails = new Map<string, Trail>()
+
+const trail_key = (team: string, satellite: string) => team + '|' + satellite
 
 export const set = {
-	trace_toggle: (team: string, satellite: string) => set_satellites(s => {
-		const id = team + '|' + satellite
-		if (s.traced.has(id)) {
-			s.traced.delete(id)
-			return s
-		}
-		return {
-			...s,
-			traced: s.traced.add(id)
-		}
-	}),
+	trace_toggle: (team: string, satellite: string) => {
+		const id = trail_key(team, satellite)
+		const traced = !satellites.traced.includes(id)
+
+		set_satellites(s => {
+			if (s.traced.includes(id)) {
+				return {
+					...s,
+					traced: s.traced.filter(t => t !== id)
+				}
+			} else {
+				s.traced.push(id)
+				return s
+			}
+		})
+
+		const trail = trails.get(id)
+		if (traced) trail?.show()
+		else trail?.hide()
+	},
 	add: (team: string, name: string) => set_satellites(s => {
 		const satellites = s.teams.get(team)
 		if (satellites) satellites.add(name)
@@ -32,8 +48,7 @@ export const set = {
 	})),
 	select: (team: string, satellite: string) => set_satellites(s => ({
 		...s,
-		selected_team: team,
-		selected_satellite: satellite
+		selected_satellite: [team, satellite]
 	})),
 	remove: (team: string, name: string) => set_satellites(s => {
 		const satellites = s.teams.get(team)
@@ -41,6 +56,23 @@ export const set = {
 
 		return s
 	}),
+	trail: {
+		create: (team: string, satellite: string, parent: Group, color: Color) => {
+			const id = trail_key(team, satellite)
+			const trail = new Trail(parent, color)
+			trails.set(id, trail)
+			if (satellites.traced.includes(id)) trail.show()
+		},
+		push: (team: string, satellite: string, position: Vector3) =>
+			trails.get(trail_key(team, satellite))?.push(position),
+		color: (team: string, satellite: string, color: Color) =>
+			trails.get(trail_key(team, satellite))?.set_color(color),
+		delete: (team: string, satellite: string) => {
+			const id = trail_key(team, satellite)
+			trails.get(id)?.hide()
+			trails.delete(id)
+		}
+	},
 	team: {
 		sync: (teams: Record<string, string[]>) => set_satellites(s => {
 			const map = new Map()

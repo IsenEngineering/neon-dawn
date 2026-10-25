@@ -43,6 +43,8 @@ export default async () => {
 	const matrix = new Matrix4()
 	const lights = new Group()
 	lights.name = "satellite-lights"
+	const trails = new Group()
+	trails.name = "satellite-trails"
 
 	const write_matrix = ({ index, position, rotation, light }: Entry) => {
 		matrixFromPosition(position, rotation, matrix)
@@ -56,12 +58,14 @@ export default async () => {
 		if (!entry) return false
 		change(entry)
 		write_matrix(entry)
+		ctx.set.trail.push(...id, entry.position)
 		return true
 	}
 
 	return {
 		instance,
 		lights,
+		trails,
 		instanciate(id: SatelliteId): boolean {
 			if (count >= MAX_SATELLITE || entries.has(key(id))) return false
 
@@ -76,11 +80,16 @@ export default async () => {
 				color: [255, 255, 255],
 				light
 			}
+
 			instance.count = count
 			entries.set(key(id), entry)
 			write_matrix(entry)
 
+			instance.setColorAt(entry.index, to_color([255, 255, 255]))
+			if (instance.instanceColor) instance.instanceColor.needsUpdate = true
+
 			ctx.set.add(...id)
+			ctx.set.trail.create(...id, trails, to_color(entry.color))
 			return true
 		},
 		remove(id: SatelliteId): boolean {
@@ -106,6 +115,7 @@ export default async () => {
 			lights.remove(entry.light)
 			entries.delete(k)
 			ctx.set.remove(...id)
+			ctx.set.trail.delete(...id)
 			return true
 		},
 		position: (id: SatelliteId): Vector3 | undefined => entries.get(key(id))?.position,
@@ -116,6 +126,7 @@ export default async () => {
 
 			instance.setColorAt(entry.index, to_color(color))
 			entry.light.color.copy(to_color(color))
+			ctx.set.trail.color(...id, to_color(color))
 			if (instance.instanceColor) instance.instanceColor.needsUpdate = true
 			return true
 		},
