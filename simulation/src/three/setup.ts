@@ -18,8 +18,6 @@ export default async (parent: HTMLElement) => {
 	const camera = new PerspectiveCamera(fov < 60 ? FOV : fov, aspect, 0.1, 30000)
 	camera.position.copy(CAMERA_POSITION)
 
-
-
 	const { renderer, pipeline, shader, quality } = await setup_renderer(scene, camera)
 	parent.appendChild(renderer.domElement);
 

@@ -54,6 +54,9 @@ export default async () => {
 			ctx.set.add(...satellite)
 			return true
 		},
+		position(satellite: [string, string]): Vector3 | undefined {
+			return collection.get(satellite[0] + '|' + satellite[1])?.position
+		},
 		update_color(satellite: [string, string], color: [number, number, number]): boolean {
 			const id = satellite[0] + '|' + satellite[1]
 			const entry = collection.get(id)

@@ -3,6 +3,8 @@ import setup_mesh from "./mesh/mod"
 import setup from "./setup";
 import controls from "./controls";
 import setup_authority from "./satellites/mod";
+import ctx from "./satellites/store";
+import { createEffect, createRoot } from "solid-js";
 
 export default async (parent: HTMLElement) => {
 	const { scene, camera, renderer, pipeline, shader, quality, fov } = await setup(parent)
@@ -54,9 +56,18 @@ export default async (parent: HTMLElement) => {
 			}, 10)
 			const satellites = await setup_authority()
 			scene.add(satellites.instance)
+
+			createRoot(() => createEffect(
+				() => ctx.satellites.selected_satellite,
+				satellite => {
+					const team = ctx.satellites.selected_team
+					if (satellite === null || team === null) return ctrl.setTarget(earth)
+					ctrl.focus(() => satellites.position([team, satellite]))
+				}
+			))
 		},
-		// toggle orbit controls
-		ctrl_toggle: ctrl.toggle,
+		// orbit controls
+		ctrl,
 		// cleanup function to destroy three instance
 		cleanup() {
 			renderer.setAnimationLoop(null)

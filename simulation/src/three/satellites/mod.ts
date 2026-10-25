@@ -41,6 +41,7 @@ export default async () => {
 
 	return {
 		channel,
-		instance
+		instance,
+		position: handle.position
 	}
 }

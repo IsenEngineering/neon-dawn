@@ -3,7 +3,14 @@ import { Object3D, PerspectiveCamera, Vector3, WebGPURenderer } from "three/webg
 
 export default (camera: PerspectiveCamera, renderer: WebGPURenderer) => {
 	let enabled = false
+	let getTarget: (() => Vector3 | undefined) | null = null
 	const controls = new OrbitControls(camera, renderer.domElement)
+
+	const focus = (getter: () => Vector3 | undefined) => {
+		getTarget = getter
+	}
+
+	controls.autoRotate = false
 
 	return {
 		controls,
@@ -12,15 +19,15 @@ export default (camera: PerspectiveCamera, renderer: WebGPURenderer) => {
 			controls.enabled = enabled
 		},
 		update() {
+			if (getTarget) {
+				const target = getTarget()
+				if (target) controls.target.copy(target)
+			}
 			if(enabled) controls.update()
 		},
+		focus,
 		setTarget(mesh: Object3D) {
-			controls.target = mesh.position
-			controls.update()
-		},
-		setPosition(position: Vector3) {
-			controls.target = position
-			controls.update()
+			focus(() => mesh.position)
 		}
 	}
 }
