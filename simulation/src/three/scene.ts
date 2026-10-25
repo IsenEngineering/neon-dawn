@@ -1,5 +1,6 @@
 import { AmbientLight, PerspectiveCamera, Scene, Vector3 } from "three/webgpu"
 import setup_renderer from "./renderer"
+import { SATELLITE_LAYER } from "./layers"
 
 const DEFAULT_FOV = 65
 const MIN_FOV = 60
@@ -15,7 +16,9 @@ const initial_fov = () => {
 
 export default async (parent: HTMLElement) => {
 	const scene = new Scene()
-	scene.add(new AmbientLight(0xFFF, 2000))
+	const ambient = new AmbientLight(0xFFF, 2000)
+	ambient.layers.enable(SATELLITE_LAYER)
+	scene.add(ambient)
 
 	const camera = new PerspectiveCamera(initial_fov(), window.innerWidth / window.innerHeight, 0.01, 30000)
 	camera.position.copy(CAMERA_POSITION)

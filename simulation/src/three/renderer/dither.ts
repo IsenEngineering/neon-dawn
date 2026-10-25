@@ -1,5 +1,6 @@
 import { dot, floor, fract, mix, pass, screenCoordinate, screenSize, step, texture, uniform, vec3 } from "three/tsl";
 import { Camera, Color, DataTexture, NearestFilter, NoColorSpace, RenderPipeline, RepeatWrapping, RGBAFormat, Scene, WebGPURenderer } from "three/webgpu";
+import { SATELLITE_LAYER } from "../layers";
 
 function makeBayerTexture(n = 8) {
 	// recursive construction of the Bayer matrix
@@ -33,8 +34,18 @@ function makeBayerTexture(n = 8) {
 export default (renderer: WebGPURenderer, scene: Scene, camera: Camera): RenderPipeline => {
 	const pipeline = new RenderPipeline(renderer)
 
+	// Satellites are dithered too, so the main pass must see their layer
+	camera.layers.enable(SATELLITE_LAYER);
 	const scenePass = pass(scene, camera);
 	const scenePassColor = scenePass.getTextureNode('output')
+
+	// Satellites-only pass, used for their computed (lit) colour
+	const satelliteCamera = camera.clone();
+	satelliteCamera.layers.set(SATELLITE_LAYER);
+	const satellitePass = pass(scene, satelliteCamera);
+	const satelliteColorNode = satellitePass.getTextureNode('output');
+	const satelliteDepthNode = satellitePass.getTextureNode('depth');
+	const sceneDepthNode = scenePass.getTextureNode('depth');
 
 	const pixelSize = uniform(3);
 	const levels    = uniform(3);
@@ -54,7 +65,23 @@ export default (renderer: WebGPURenderer, scene: Scene, camera: Camera): RenderP
 	const scaled = lum.mul(levels.sub(1));
 	const dithered = floor(scaled).add(step(threshold, fract(scaled))).div(levels.sub(1));
 
-	pipeline.outputNode = mix(ink, paper, dithered.clamp(0, 1));
+	// Where a satellite is, its lit colour replaces the paper colour; the ink and dither pattern stay
+	// The main pass already contains satellites, so a satellite is visible only if it is not behind the nearest surface
+	const satellite = satelliteColorNode.sample(cellUV);
+	const satelliteDepth = satelliteDepthNode.sample(cellUV).r;
+	const sceneDepth = sceneDepthNode.sample(cellUV).r;
+	const inFront = step(satelliteDepth, sceneDepth.add(1e-5));
+	const paperColor = mix(paper, satellite.rgb, satellite.a.mul(inFront));
+	pipeline.outputNode = mix(ink, paperColor, dithered.clamp(0, 1));
+
+	// Keep the satellite camera in sync with the main camera before each frame
+	const render = pipeline.render.bind(pipeline);
+	pipeline.render = () => {
+		camera.updateMatrixWorld();
+		satelliteCamera.copy(camera);
+		satelliteCamera.layers.set(SATELLITE_LAYER);
+		render();
+	};
 
 	return pipeline
 }

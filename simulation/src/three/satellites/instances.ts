@@ -2,6 +2,7 @@ import { Color, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, P
 import { GLTFLoader } from "three/examples/jsm/Addons.js"
 import { matrixFromPosition } from "./math"
 import ctx from "./store"
+import { SATELLITE_LAYER } from "../layers"
 
 export type SatelliteId = [team: string, name: string]
 export type Vec3 = [number, number, number]
@@ -9,9 +10,8 @@ export type Vec3 = [number, number, number]
 type Entry = { index: number, rotation: Vector3, position: Vector3, color: Vec3, light: PointLight }
 
 const MAX_SATELLITE = 1000
-const LED_INTENSITY = 5
 const LIGHT_OFFSET: Vec3 = [-2.5, 2, -1.625]
-const LIGHT_INTENSITY = 50
+const LIGHT_INTENSITY = 1
 const LIGHT_DISTANCE = 1000
 
 const key = ([team, name]: SatelliteId) => team + '|' + name
@@ -32,6 +32,7 @@ export default async () => {
 
 	const instance = new InstancedMesh(source.geometry, source.material, MAX_SATELLITE)
 	instance.name = "satellite-instance"
+	instance.layers.set(SATELLITE_LAYER)
 	instance.frustumCulled = false
 	instance.count = 0
 
@@ -65,6 +66,7 @@ export default async () => {
 			if (count >= MAX_SATELLITE || entries.has(key(id))) return false
 
 			const light = new PointLight(0xffffff, LIGHT_INTENSITY, LIGHT_DISTANCE)
+			light.layers.enable(SATELLITE_LAYER)
 			lights.add(light)
 
 			const entry: Entry = {
@@ -133,12 +135,12 @@ export default async () => {
 			//
 			const interval = setInterval(() => {
 				i++
-				entry.light.intensity = LED_INTENSITY * (1 + Math.cos(i / steps * Math.PI * 2)) / 2
+				entry.light.intensity = LIGHT_INTENSITY * (1 + Math.cos(i / steps * Math.PI * 2)) / 2
 			}, interval_duration)
 
 			setTimeout(() => {
 				clearInterval(interval)
-				entry.light.intensity = LED_INTENSITY
+				entry.light.intensity = LIGHT_INTENSITY
 			}, duration)
 			return true
 		},

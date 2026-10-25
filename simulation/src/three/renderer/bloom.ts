@@ -1,6 +1,7 @@
 import { bloom } from "three/examples/jsm/tsl/display/BloomNode.js";
 import { pass } from "three/tsl";
 import { Camera, RenderPipeline, Scene, WebGPURenderer } from "three/webgpu";
+import { SATELLITE_LAYER } from "../layers";
 
 const BLOOM_PARAMS = {
 	threshold: 0,
@@ -12,6 +13,7 @@ const BLOOM_PARAMS = {
 export default (renderer: WebGPURenderer, scene: Scene, camera: Camera): RenderPipeline => {
 	const pipeline = new RenderPipeline(renderer)
 
+	camera.layers.enable(SATELLITE_LAYER)
 	const scenePass = pass(scene, camera)
 	const scenePassColor = scenePass.getTextureNode('output')
 	const bloomPass = bloom(scenePassColor)
