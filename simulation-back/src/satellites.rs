@@ -7,11 +7,13 @@ use tokio::sync::RwLock;
 pub type Vector3 = [f64; 3];
 pub type Rgb = [u8; 3];
 
+#[derive(Deserialize)]
 pub struct AppearanceUpdate {
     pub name: Option<String>,
     pub color: Option<Rgb>,
 }
 
+#[derive(Deserialize)]
 pub struct TransformUpdate {
     pub position: Option<Vector3>,
     pub rotation: Option<Vector3>,
@@ -66,6 +68,22 @@ pub struct SatellitePool {
 
 #[allow(unused)]
 impl SatellitePool {
+    pub async fn load(max_per_team: usize) -> Result<Self> {
+        let satellites_path = {
+            let path =
+                std::env::var("SATELLITES_PATH").unwrap_or("./data/satellites.json".to_string());
+            PathBuf::from(path)
+        };
+        let json = tokio::fs::read(&satellites_path).await?;
+        let content = serde_json::from_slice::<HashMap<String, Vec<Satellite>>>(&json)?;
+        let teams = Arc::new(RwLock::new(content));
+
+        let pool = Self {
+            teams,
+            max_per_team,
+        };
+        Ok(pool)
+    }
     pub fn new(max_per_team: usize) -> Self {
         let teams = Arc::new(RwLock::new(HashMap::new()));
         Self {
@@ -183,7 +201,7 @@ impl SatellitePool {
     pub async fn update_transforms(
         &mut self,
         team_id: &str,
-        updates: Vec<(String, TransformUpdate)>,
+        updates: HashMap<String, TransformUpdate>,
     ) -> Result<(), SatelliteError> {
         {
             let reader = self.teams.read().await;
