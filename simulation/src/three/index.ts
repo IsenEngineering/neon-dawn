@@ -37,7 +37,7 @@ export default async (parent: HTMLElement) => {
 			ctrl.zoom_in()
 
 			const satellites = await setup_satellites()
-			scene.add(satellites.instance)
+			scene.add(satellites.instance, satellites.lights)
 
 			createRoot(() => createEffect(
 				() => ctx.satellites.selected_satellite,

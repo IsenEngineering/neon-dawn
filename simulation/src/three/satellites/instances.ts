@@ -1,4 +1,4 @@
-import { InstancedMesh, Matrix4, Vector3, type Mesh } from "three/webgpu"
+import { Color, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, PointLight, SRGBColorSpace, Vector3 } from "three/webgpu"
 import { GLTFLoader } from "three/examples/jsm/Addons.js"
 import { matrixFromPosition } from "./math"
 import ctx from "./store"
@@ -6,23 +6,27 @@ import ctx from "./store"
 export type SatelliteId = [team: string, name: string]
 export type Vec3 = [number, number, number]
 
-type Entry = { index: number, rotation: Vector3, position: Vector3, color: Vec3 }
+type Entry = { index: number, rotation: Vector3, position: Vector3, color: Vec3, light: PointLight }
 
 const MAX_SATELLITE = 1000
+const LED_INTENSITY = 5
+const LIGHT_OFFSET: Vec3 = [-2.5, 2, -1.625]
+const LIGHT_INTENSITY = 50
+const LIGHT_DISTANCE = 1000
 
 const key = ([team, name]: SatelliteId) => team + '|' + name
 
+const to_color = (color: Vec3) => {
+	const [r, g, b] = color.map(channel => channel / 255)
+	return new Color().setRGB(r, g, b, SRGBColorSpace)
+}
+
 export const load_satellite = async () => {
 	const collection = await new GLTFLoader().loadAsync("/models/satellite.glb")
+
 	return collection.scene
 }
 
-/**
- * Owns the instanced mesh holding every satellite, and exposes
- * per-satellite handles to change position, rotation and color.
- *
- * TODO: destroy, path viewer, ping light, laser
- */
 export default async () => {
 	const source = (await load_satellite()).children.at(0) as Mesh
 
@@ -31,15 +35,21 @@ export default async () => {
 	instance.frustumCulled = false
 	instance.count = 0
 
+	instance.instanceColor = new InstancedBufferAttribute(new Float32Array(MAX_SATELLITE * 3).fill(1), 3)
+
+	let count = 0
 	const entries = new Map<string, Entry>()
 	const matrix = new Matrix4()
+	const lights = new Group()
+	lights.name = "satellite-lights"
 
-	const write_matrix = ({ index, position, rotation }: Entry) => {
-		instance.setMatrixAt(index, matrixFromPosition(position, rotation, matrix))
+	const write_matrix = ({ index, position, rotation, light }: Entry) => {
+		matrixFromPosition(position, rotation, matrix)
+		instance.setMatrixAt(index, matrix)
 		instance.instanceMatrix.needsUpdate = true
+		light.position.set(...LIGHT_OFFSET).applyMatrix4(matrix)
 	}
 
-	/** Look up a satellite, apply `change` to it and refresh its matrix. */
 	const update_transform = (id: SatelliteId, change: (entry: Entry) => void): boolean => {
 		const entry = entries.get(key(id))
 		if (!entry) return false
@@ -50,26 +60,86 @@ export default async () => {
 
 	return {
 		instance,
+		lights,
 		instanciate(id: SatelliteId): boolean {
-			if (instance.count >= MAX_SATELLITE || entries.has(key(id))) return false
+			if (count >= MAX_SATELLITE || entries.has(key(id))) return false
+
+			const light = new PointLight(0xffffff, LIGHT_INTENSITY, LIGHT_DISTANCE)
+			lights.add(light)
 
 			const entry: Entry = {
-				index: instance.count++,
+				index: count++,
 				rotation: new Vector3(),
 				position: new Vector3(),
-				color: [255, 255, 255]
+				color: [255, 255, 255],
+				light
 			}
+			instance.count = count
 			entries.set(key(id), entry)
 			write_matrix(entry)
 
 			ctx.set.add(...id)
 			return true
 		},
+		remove(id: SatelliteId): boolean {
+			const k = key(id)
+			const entry = entries.get(k)
+			if (!entry) return false
+
+			const last_index = count - 1
+			if (entry.index !== last_index) {
+				for (const other of entries.values()) {
+					if (other.index !== last_index) continue
+					other.index = entry.index
+					write_matrix(other)
+					instance.setColorAt(other.index, to_color(other.color))
+					break
+				}
+			}
+
+			count--
+			instance.count = count
+			if (instance.instanceColor) instance.instanceColor.needsUpdate = true
+
+			lights.remove(entry.light)
+			entries.delete(k)
+			ctx.set.remove(...id)
+			return true
+		},
 		position: (id: SatelliteId): Vector3 | undefined => entries.get(key(id))?.position,
 		update_color(id: SatelliteId, color: Vec3): boolean {
 			const entry = entries.get(key(id))
 			if (!entry) return false
-			entry.color = color // todo: apply to the instance
+			entry.color = color
+
+			instance.setColorAt(entry.index, to_color(color))
+			entry.light.color.copy(to_color(color))
+			if (instance.instanceColor) instance.instanceColor.needsUpdate = true
+			return true
+		},
+		ping: (id: SatelliteId) => {
+			const entry = entries.get(key(id))
+			if (!entry) return false
+
+			const steps = 25
+			const duration = 500
+			const interval_duration = Math.ceil(duration / steps)
+			let i = 0
+
+			// LED goes from 1 to 0 to 1 in 500ms
+			// cos(0) = 1 -> cos(PI) = -1 -> cos(PI * 2) = 1
+			// cos(0) + 1 = 2 -> cos(PI) + 1 = 0 -> cos(PI * 2) + 1 = 2
+			// (cos(0)+1)/2... d'où (1 + Math.cos(x * Math.PI * 2)) / 2 pour x dans [0;1]
+			//
+			const interval = setInterval(() => {
+				i++
+				entry.light.intensity = LED_INTENSITY * (1 + Math.cos(i / steps * Math.PI * 2)) / 2
+			}, interval_duration)
+
+			setTimeout(() => {
+				clearInterval(interval)
+				entry.light.intensity = LED_INTENSITY
+			}, duration)
 			return true
 		},
 		update_position: (id: SatelliteId, position: Vec3) =>
@@ -82,4 +152,5 @@ export default async () => {
 				entry.rotation = new Vector3(...rotation)
 			})
 	}
+
 }

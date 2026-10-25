@@ -17,7 +17,7 @@ export default async (parent: HTMLElement) => {
 	const scene = new Scene()
 	scene.add(new AmbientLight(0xFFF, 2000))
 
-	const camera = new PerspectiveCamera(initial_fov(), window.innerWidth / window.innerHeight, 0.1, 30000)
+	const camera = new PerspectiveCamera(initial_fov(), window.innerWidth / window.innerHeight, 0.01, 30000)
 	camera.position.copy(CAMERA_POSITION)
 
 	const { renderer, pipeline, shader, quality } = await setup_renderer(scene, camera)

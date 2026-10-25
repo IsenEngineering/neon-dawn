@@ -22,6 +22,5 @@ export default (renderer: WebGPURenderer, scene: Scene, camera: Camera): RenderP
 	renderer.toneMappingExposure = Math.pow(BLOOM_PARAMS.exposure, 4.0);
 
 	pipeline.outputNode = scenePassColor.add(bloomPass)
-
 	return pipeline
 }

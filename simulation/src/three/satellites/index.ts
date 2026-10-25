@@ -2,22 +2,23 @@ import create_instances from "./instances"
 import { listen, start_event_stream } from "./events"
 
 export default async () => {
-	const { instance, ...handle } = await create_instances()
+	const { instance, lights, ...handle } = await create_instances()
 	start_event_stream()
 
 	const channel = listen(({ data }) => {
 		switch (data.type) {
 			case 'ping':
-				console.info('todo ping')
+				handle.ping([data.team, data.name])
 				break
 			case 'added': {
 				const id: [string, string] = [data.team, data.satellite.name]
 				handle.instanciate(id)
 				handle.update(id, data.satellite.position, data.satellite.rotation)
+				handle.update_color(id, data.satellite.color)
 				break
 			}
 			case 'removed':
-				console.info('removed')
+				handle.remove([data.team, data.name])
 				break
 			case 'updated': {
 				const id: [string, string] = [data.team, data.name]
@@ -33,6 +34,7 @@ export default async () => {
 						const id: [string, string] = [team, satellite.name]
 						handle.instanciate(id)
 						handle.update(id, satellite.position, satellite.rotation)
+						handle.update_color(id, satellite.color)
 					}
 				}
 				break
@@ -42,6 +44,7 @@ export default async () => {
 	return {
 		channel,
 		instance,
+		lights,
 		position: handle.position
 	}
 }
