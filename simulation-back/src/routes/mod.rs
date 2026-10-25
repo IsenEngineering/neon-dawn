@@ -8,6 +8,7 @@ mod controller;
 mod controllers;
 mod customize; // cooldown to do
 mod delete;
+mod events;
 mod list;
 mod register;
 
@@ -22,6 +23,7 @@ mod register;
 
 pub fn api() -> Router<Etat> {
     Router::new()
+        .route("/events", get(events::handle))
         .route("/{token}", get(list::handle))
         .route(
             "/{token}/{name}",
