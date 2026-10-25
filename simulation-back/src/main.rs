@@ -2,6 +2,7 @@ use anyhow::Result;
 use axum::Router;
 use tracing::{Level, event};
 
+mod events;
 mod routes;
 mod satellites;
 mod server;
