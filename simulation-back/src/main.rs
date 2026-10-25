@@ -29,14 +29,6 @@ async fn main() -> Result<()> {
     server::serve(app).await
 }
 
-// list satellites
-// register new satellite
-// delete satellite
-// update satellite (name, couleur)
-// update a satellite position and rotation
-// update multiple satellite position and rotation
-
 // ping satellite (increase the brigness of the satellite's LED)
-// broadcast through sse
 // objectives register
 // send a laser and ask for data

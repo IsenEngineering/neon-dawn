@@ -6,19 +6,16 @@ use axum::{
 
 mod controller;
 mod controllers;
-mod customize; // cooldown to do
+mod customize; // cooldown to do (1s)
 mod delete;
 mod events;
 mod list;
-mod register;
-
-// GET /{token}/{name}/ping
-// ping satellite (increase the brigness of the satellite's LED, 250ms cooldown)
+mod ping; // cooldown to do (250ms)
+mod register; // cooldown to do (1s)
 
 // POST /{token}/{name}/laser
 // send a laser and ask for data (1s cooldown)
 
-// broadcast through sse
 // objectives register
 
 pub fn api() -> Router<Etat> {
@@ -31,5 +28,6 @@ pub fn api() -> Router<Etat> {
         )
         .route("/{token}/{name}/customize", patch(customize::handle))
         .route("/{token}/{name}/controller", patch(controller::handle))
+        .route("/{token}/{name}/ping", get(ping::handle))
         .route("/{token}/controller", patch(controllers::handle))
 }

@@ -10,8 +10,7 @@ use axum::{
     http::StatusCode,
 };
 
-// PATCH /{token}/controller
-/// update multiple given satellite's position and rotation
+/// Update multiple given satellite's position and rotation
 pub async fn handle(
     Path(token): Path<String>,
     State(mut etat): State<Etat>,

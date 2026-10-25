@@ -20,6 +20,10 @@ pub enum SatelliteEvent {
         team: String,
         name: String,
     },
+    Ping {
+        team: String,
+        name: String,
+    },
     Updated {
         team: String,
         name: String,

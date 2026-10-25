@@ -4,7 +4,6 @@ use axum::{
     http::StatusCode,
 };
 
-// GET /{token}
 /// List satellites for a given team
 pub async fn handle(
     Path(token): Path<String>,

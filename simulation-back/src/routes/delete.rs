@@ -4,7 +4,7 @@ use axum::{
     http::StatusCode,
 };
 
-/// delete satellite for a given team
+/// Delete satellite for a given team
 pub async fn handle(
     Path((token, name)): Path<(String, String)>,
     State(mut etat): State<Etat>,

@@ -8,7 +8,7 @@ use axum::{
 pub async fn handle(
     Path((token, name)): Path<(String, String)>,
     State(mut etat): State<Etat>,
-) -> Result<(), (StatusCode, String)> {
+) -> Result<StatusCode, (StatusCode, String)> {
     let team_id = etat.team_pool.id_from_token(&token).ok_or((
         StatusCode::UNAUTHORIZED,
         "L'équipe n'est pas valide".to_string(),
@@ -24,5 +24,7 @@ pub async fn handle(
     etat.satellites_pool
         .register(team_id.to_string(), satellite)
         .await
-        .map_err(|e| (StatusCode::BAD_REQUEST, e.to_string()))
+        .map_err(|e| (StatusCode::BAD_REQUEST, e.to_string()))?;
+
+    Ok(StatusCode::CREATED)
 }

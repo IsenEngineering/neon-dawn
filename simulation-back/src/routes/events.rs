@@ -7,7 +7,6 @@ use futures_util::{Stream, stream};
 use tokio::sync::broadcast::error::RecvError;
 use tracing::{Level, event};
 
-// GET /events
 /// Stream the satellites pool over SSE: a `Sync` snapshot first, then every event.
 pub async fn handle(
     State(etat): State<Etat>,
