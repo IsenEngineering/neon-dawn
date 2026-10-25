@@ -1,9 +1,9 @@
 import { createMemo, For, onSettled } from "solid-js"
 
-export { default as Button } from "./button"
 import { All, Focus, Trace, Earth } from "./icons"
 import ctx from "~/three/satellites/store"
-export const SatellitesMenu = () => {
+
+export default () => {
 	let menu: HTMLElement | null
 	let teamDiv: HTMLElement | null
 	let satelliteDiv: HTMLElement | null
@@ -11,7 +11,7 @@ export const SatellitesMenu = () => {
 	const listener = () => {
 		if (!menu) return
 		menu.style.animation = 'none'
-    	void menu.offsetWidth
+		void menu.offsetWidth
 		menu.style.animation = 'satellite-opening .3s ease reverse forwards'
 	}
 

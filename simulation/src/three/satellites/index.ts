@@ -1,0 +1,47 @@
+import create_instances from "./instances"
+import { listen, start_event_stream } from "./events"
+
+export default async () => {
+	const { instance, ...handle } = await create_instances()
+	start_event_stream()
+
+	const channel = listen(({ data }) => {
+		switch (data.type) {
+			case 'ping':
+				console.info('todo ping')
+				break
+			case 'added': {
+				const id: [string, string] = [data.team, data.satellite.name]
+				handle.instanciate(id)
+				handle.update(id, data.satellite.position, data.satellite.rotation)
+				break
+			}
+			case 'removed':
+				console.info('removed')
+				break
+			case 'updated': {
+				const id: [string, string] = [data.team, data.name]
+				if (data.position) handle.update_position(id, data.position)
+				if (data.rotation) handle.update_rotation(id, data.rotation)
+				if (data.color) handle.update_color(id, data.color)
+				// new_name todo
+				break
+			}
+			case 'sync':
+				for (const [team, satellites] of Object.entries(data.teams)) {
+					for (const satellite of satellites) {
+						const id: [string, string] = [team, satellite.name]
+						handle.instanciate(id)
+						handle.update(id, satellite.position, satellite.rotation)
+					}
+				}
+				break
+		}
+	})
+
+	return {
+		channel,
+		instance,
+		position: handle.position
+	}
+}

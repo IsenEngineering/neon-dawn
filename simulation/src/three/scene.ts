@@ -1,30 +1,32 @@
 import { AmbientLight, PerspectiveCamera, Scene, Vector3 } from "three/webgpu"
-import setup_renderer from "./renderer/mod"
+import setup_renderer from "./renderer"
 
-const FOV = 65
+const DEFAULT_FOV = 65
+const MIN_FOV = 60
 const CAMERA_POSITION = window.innerWidth > 800
 	? new Vector3(0, 0, -10)
 	: new Vector3(0, 0, -15)
+
+const initial_fov = () => {
+	const stored = localStorage.getItem('fov')
+	const fov = stored !== null ? parseInt(stored) : DEFAULT_FOV
+	return fov < MIN_FOV ? DEFAULT_FOV : fov
+}
+
 export default async (parent: HTMLElement) => {
 	const scene = new Scene()
+	scene.add(new AmbientLight(0xFFF, 2000))
 
-	const light = new AmbientLight(0xFFF, 2000)
-	scene.add(light)
-
-	const aspect = window.innerWidth / window.innerHeight
-
-	const local_fov = localStorage.getItem('fov')
-	const fov = local_fov !== null ? parseInt(local_fov) : FOV
-	const camera = new PerspectiveCamera(fov < 60 ? FOV : fov, aspect, 0.1, 30000)
+	const camera = new PerspectiveCamera(initial_fov(), window.innerWidth / window.innerHeight, 0.1, 30000)
 	camera.position.copy(CAMERA_POSITION)
 
 	const { renderer, pipeline, shader, quality } = await setup_renderer(scene, camera)
-	parent.appendChild(renderer.domElement);
+	parent.appendChild(renderer.domElement)
 
-	let resizeRAF = 0
-	function handleResize() {
-		if (resizeRAF) cancelAnimationFrame(resizeRAF)
-			resizeRAF = requestAnimationFrame(() => {
+	let resize_frame = 0
+	window.addEventListener("resize", () => {
+		if (resize_frame) cancelAnimationFrame(resize_frame)
+		resize_frame = requestAnimationFrame(() => {
 			const w = window.innerWidth
 			const h = window.innerHeight
 
@@ -33,8 +35,7 @@ export default async (parent: HTMLElement) => {
 			renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
 			renderer.setSize(w, h)
 		})
-	}
-	window.addEventListener("resize", handleResize)
+	})
 
 	return {
 		scene,

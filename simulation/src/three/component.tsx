@@ -1,26 +1,11 @@
-import {
-	createContext, createEffect, createMemo, createSignal, lazy, onCleanup, onSettled, Show,
-	SourceAccessor
-} from 'solid-js';
+import { createEffect, createMemo, createSignal, lazy, onCleanup, onSettled, Show } from 'solid-js';
 import Notifications from '~/components/notifications';
-import three from "~/three/mod"
-const ThreeLayout = lazy(() => import('~/components/three-layout/mod'))
+import create_three from "~/three"
+import { RenderingSettingsCtx, type RenderingSettingsStore } from "~/three/settings"
 
-type RenderingSettings = {
-	shader: 'dither' | 'bloom',
-	texture: 'svg' | 'webp',
-	fov: number,
-	quality: 1 | 2 | 3,
-}
+const ThreeLayout = lazy(() => import('~/components/three-layout'))
 
-type RenderingSettingsStore = {
-	[K in keyof RenderingSettings]: {
-		get: () => RenderingSettings[K],
-		set: (value: RenderingSettings[K]) => void | Promise<void>
-	}
-}
-
-export const RenderingSettingsCtx = createContext<SourceAccessor<RenderingSettingsStore | null>>();
+const ENTER_DELAY = 700 // ms
 
 export default () => {
 	const [parent, setParent] = createSignal<HTMLElement | null>(null)
@@ -28,17 +13,15 @@ export default () => {
 	const [settings, setSettings] = createSignal<RenderingSettingsStore | null>(null)
 
 	onSettled(() => {
-		const parent = document.getElementById("three-parent") as HTMLElement
-
-		setParent(parent)
+		setParent(document.getElementById("three-parent") as HTMLElement)
 	})
 
 	const instance = createMemo(async () => {
 		const parent_resolved = await new Promise<HTMLElement>(res => {
-			if(parent()) res(parent() as HTMLElement)
+			if (parent()) res(parent() as HTMLElement)
 		})
 
-		const instance = await three(parent_resolved)
+		const instance = await create_three(parent_resolved)
 		setSettings({
 			shader: instance.shader,
 			texture: instance.texture,
@@ -49,13 +32,12 @@ export default () => {
 		return instance
 	})
 
-
 	onCleanup(() => instance().cleanup())
 
 	createEffect(() => ({ state: state(), instance: instance() }), ({ state: next, instance }, prev) => {
 		if (prev?.state === "menu" && next === "launching") {
 			instance.enter()
-			setTimeout(() => setState('earth'), 700)
+			setTimeout(() => setState('earth'), ENTER_DELAY)
 		}
 	})
 
