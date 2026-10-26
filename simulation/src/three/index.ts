@@ -6,8 +6,6 @@ import setup_controls from "./controls"
 import setup_satellites from "./satellites"
 import ctx from "./satellites/store"
 
-const FRAME_TIME = 1000 / 60 // 60fps
-
 export default async (parent: HTMLElement) => {
 	const scene = new Scene()
 	const await_parallel = await Promise.all([setup_scene(parent, scene), setup_world(scene)])
@@ -19,7 +17,7 @@ export default async (parent: HTMLElement) => {
 	ctrl.setTarget(earth)
 
 	//let last_time = 0
-	renderer.setAnimationLoop((t: number) => {
+	renderer.setAnimationLoop((_t: number) => {
 		// const delta = (t - last_time) / 1000 // seconds since last frame
 		//last_time = t
 
