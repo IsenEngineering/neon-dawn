@@ -45,7 +45,9 @@ export default ({ settings: [_settings, setSettings] }: { settings: Signal<boole
 					else localStorage.removeItem(NOTIFICATIONS_KEY)
 					refresh()
 				}
-			}
+			},
+			rendering_option(settings, 'iss_quality', "Qualité ISS", ['fidèle', 'low poly'], refresh),
+
 		]
 	})
 

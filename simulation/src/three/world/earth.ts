@@ -1,4 +1,5 @@
-import { CanvasTexture, Mesh, MeshBasicMaterial, SphereGeometry, SRGBColorSpace, TextureLoader } from "three/webgpu"
+import { CanvasTexture, Mesh, MeshBasicMaterial, SphereGeometry, SRGBColorSpace, Texture } from "three/webgpu"
+import { download } from "~/three/loading"
 
 export type EarthTexture = "svg" | "webp"
 
@@ -6,23 +7,30 @@ const WATER_COLOR = 0x123FA2
 const SVG_SIZE = { width: 4039 * 2, height: 2664 * 2 }
 
 const load_webp = async () => {
-	const world_map = await new TextureLoader().loadAsync("/textures/world.webp")
+	const bytes = await download("/textures/world.webp")
+	const world_map = new Texture(await createImageBitmap(new Blob([bytes], { type: "image/webp" })))
 	world_map.colorSpace = SRGBColorSpace
 	world_map.needsUpdate = true
 	return world_map
 }
 
 // svg for more details; deferred loading since the image decodes asynchronously
-const apply_svg = (material: MeshBasicMaterial) => {
+const apply_svg = (material: MeshBasicMaterial) => new Promise<void>((resolve, reject) => {
 	const img = new Image()
-	img.src = '/textures/world.svg'
 
-	const fallback = async () => material.map = await load_webp()
+	const fallback = () => load_webp().then(world_map => {
+		material.map = world_map
+		resolve()
+	}, reject)
 	img.onabort = fallback
 	img.oncancel = fallback
 	img.onerror = fallback
 	img.oninvalid = fallback
+	download('/textures/world.svg').then(bytes => {
+		img.src = URL.createObjectURL(new Blob([bytes], { type: "image/svg+xml" }))
+	}, fallback)
 	img.onload = () => {
+		URL.revokeObjectURL(img.src)
 		const canvas = document.createElement('canvas')
 		canvas.width = SVG_SIZE.width
 		canvas.height = SVG_SIZE.height
@@ -35,12 +43,13 @@ const apply_svg = (material: MeshBasicMaterial) => {
 
 		material.map = world_map
 		material.needsUpdate = true
+		resolve()
 	}
-}
+})
 
 const apply_texture = async (material: MeshBasicMaterial, texture: EarthTexture) => {
 	if (texture === "webp") material.map = await load_webp()
-	else apply_svg(material)
+	else await apply_svg(material)
 }
 
 export default async () => {

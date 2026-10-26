@@ -1,14 +1,20 @@
-import { Mesh, Vector3 } from "three"
+import { Vector3 } from "three"
 import { GLTFLoader } from "three/examples/jsm/Addons.js"
+import { download } from "~/three/loading"
+
+export type IssQuality = 'low poly' | 'fidèle'
+
+export const iss_quality = {
+	get: () => localStorage.getItem('iss-quality') as IssQuality || 'low poly',
+	set: (quality: IssQuality) => localStorage.setItem('iss-quality', quality)
+}
 
 export const load_iss = async () => {
-	const collection = await new GLTFLoader().loadAsync("/models/iss.glb")
+	const local = localStorage.getItem('iss-quality') as IssQuality
+	const collection = local === 'fidèle'
+		? await new GLTFLoader().parseAsync(await download("/models/iss.glb"), "/models/")
+		: await new GLTFLoader().parseAsync(await download("/models/iss-low-poly.glb"), "/models/")
 
-	collection.scene.traverse(e => {
-		if (e instanceof Mesh) {
-			console.info(e.material)
-		}
-	})
 	collection.scene.name = "ISS"
 	return collection.scene
 }
