@@ -18,13 +18,12 @@ export default async (parent: HTMLElement) => {
 
 	ctrl.setTarget(earth)
 
-	let last_time = 0
+	//let last_time = 0
 	renderer.setAnimationLoop((t: number) => {
-		if (t - last_time < FRAME_TIME) return
-		const delta = (t - last_time) / 1000 // seconds since last frame
-		last_time = t
+		// const delta = (t - last_time) / 1000 // seconds since last frame
+		//last_time = t
 
-		update_world(delta)
+		update_world()
 		ctrl.update()
 		pipeline().render()
 	})
