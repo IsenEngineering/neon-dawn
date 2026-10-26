@@ -25,13 +25,17 @@ async fn main() -> Result<()> {
         satellites_pool: satellites::SatellitePool::load(10).await?,
     };
 
-    let web = ServeDir::new("../simulation/dist/client")
+    let docs = ServeDir::new("../simulation-docs/dist")
+        .fallback(ServeFile::new("../simulation-docs/dist/index.html"))
+        .append_index_html_on_directories(true);
+    let client = ServeDir::new("../simulation/dist/client")
         .fallback(ServeFile::new("../simulation/dist/client/index.html"))
         .append_index_html_on_directories(true);
 
     let app = Router::new()
         .nest("/api", routes::api().with_state(etat))
-        .fallback_service(web);
+        .nest_service("/docs", docs)
+        .fallback_service(client);
 
     server::serve(app).await
 }

@@ -1,0 +1,372 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "NEON-DAWN Simulation API",
+    "version": "0.1.0",
+    "description": "API of the NEON-DAWN simulation server. Every team-scoped route takes the team `token` in its path, which identifies the team. Error responses carry a plain-text message."
+  },
+  "servers": [
+    {
+      "url": "/api",
+      "description": "Routes are nested under /api"
+    }
+  ],
+  "tags": [
+    { "name": "events", "description": "Real-time satellite updates" },
+    { "name": "satellites", "description": "Satellite management for a team" },
+    { "name": "controllers", "description": "Satellite position and rotation control" }
+  ],
+  "paths": {
+    "/events": {
+      "get": {
+        "tags": ["events"],
+        "operationId": "streamEvents",
+        "summary": "Stream satellite events (SSE)",
+        "description": "Server-Sent Events stream. The first event is a `sync` snapshot of all teams, followed by one event per change. Each event's `data` field is a JSON-encoded `SatelliteEvent`. Keep-alive comments are sent periodically.",
+        "responses": {
+          "200": {
+            "description": "SSE stream of satellite events",
+            "content": {
+              "text/event-stream": {
+                "schema": { "$ref": "#/components/schemas/SatelliteEvent" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/{token}": {
+      "parameters": [{ "$ref": "#/components/parameters/Token" }],
+      "get": {
+        "tags": ["satellites"],
+        "operationId": "listSatellites",
+        "summary": "List a team's satellites",
+        "responses": {
+          "200": {
+            "description": "Satellites of the team (empty array if the team has none)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Satellite" }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/InvalidTeam" }
+        }
+      }
+    },
+    "/{token}/{name}": {
+      "parameters": [
+        { "$ref": "#/components/parameters/Token" },
+        { "$ref": "#/components/parameters/SatelliteName" }
+      ],
+      "post": {
+        "tags": ["satellites"],
+        "operationId": "registerSatellite",
+        "summary": "Register a new satellite",
+        "description": "Creates a satellite at the origin with white color. Fails if the name is invalid or already taken, or if the team has reached its satellite limit.",
+        "responses": {
+          "201": { "description": "Satellite created" },
+          "400": {
+            "description": "Invalid name, name already taken or team full",
+            "content": { "text/plain": { "schema": { "type": "string" } } }
+          },
+          "401": { "$ref": "#/components/responses/InvalidTeam" }
+        }
+      },
+      "delete": {
+        "tags": ["satellites"],
+        "operationId": "deleteSatellite",
+        "summary": "Delete a satellite",
+        "responses": {
+          "200": {
+            "description": "Satellite deleted; body is its name",
+            "content": { "text/plain": { "schema": { "type": "string" } } }
+          },
+          "401": { "$ref": "#/components/responses/InvalidTeam" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/{token}/{name}/customize": {
+      "parameters": [
+        { "$ref": "#/components/parameters/Token" },
+        { "$ref": "#/components/parameters/SatelliteName" }
+      ],
+      "patch": {
+        "tags": ["satellites"],
+        "operationId": "customizeSatellite",
+        "summary": "Update a satellite's appearance",
+        "description": "Renames and/or recolors a satellite. Rate-limited by a 1 s cooldown (not yet enforced by the server).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AppearanceUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Satellite updated" },
+          "400": {
+            "description": "Invalid request",
+            "content": { "text/plain": { "schema": { "type": "string" } } }
+          },
+          "401": { "$ref": "#/components/responses/InvalidTeam" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": {
+            "description": "The new name is already used by another satellite of the team",
+            "content": { "text/plain": { "schema": { "type": "string" } } }
+          }
+        }
+      }
+    },
+    "/{token}/{name}/controller": {
+      "parameters": [
+        { "$ref": "#/components/parameters/Token" },
+        { "$ref": "#/components/parameters/SatelliteName" }
+      ],
+      "patch": {
+        "tags": ["controllers"],
+        "operationId": "updateSatelliteTransform",
+        "summary": "Update a satellite's position and rotation",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TransformUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Satellite transform updated" },
+          "400": {
+            "description": "Invalid request",
+            "content": { "text/plain": { "schema": { "type": "string" } } }
+          },
+          "401": { "$ref": "#/components/responses/InvalidTeam" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/{token}/{name}/ping": {
+      "parameters": [
+        { "$ref": "#/components/parameters/Token" },
+        { "$ref": "#/components/parameters/SatelliteName" }
+      ],
+      "get": {
+        "tags": ["satellites"],
+        "operationId": "pingSatellite",
+        "summary": "Ping a satellite",
+        "description": "Broadcasts a `ping` event so clients can make the satellite's LED pulse. Rate-limited by a 500 ms cooldown (not yet enforced by the server).",
+        "responses": {
+          "200": { "description": "Ping broadcast" },
+          "401": { "$ref": "#/components/responses/InvalidTeam" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/{token}/{name}/laser": {
+      "parameters": [
+        { "$ref": "#/components/parameters/Token" },
+        { "$ref": "#/components/parameters/SatelliteName" }
+      ],
+      "post": {
+        "tags": ["satellites"],
+        "operationId": "fireLaser",
+        "summary": "Fire a laser from a satellite",
+        "description": "Broadcasts a `laser` event. Rate-limited by a 500 ms cooldown (not yet enforced by the server).",
+        "responses": {
+          "200": { "description": "Laser broadcast" },
+          "401": { "$ref": "#/components/responses/InvalidTeam" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/{token}/controller": {
+      "parameters": [{ "$ref": "#/components/parameters/Token" }],
+      "patch": {
+        "tags": ["controllers"],
+        "operationId": "updateSatelliteTransforms",
+        "summary": "Update several satellites at once",
+        "description": "All-or-nothing: if any satellite named in the body does not exist, no satellite is modified.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TransformUpdateMap" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Satellites updated" },
+          "401": { "$ref": "#/components/responses/InvalidTeam" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "Token": {
+        "name": "token",
+        "in": "path",
+        "required": true,
+        "description": "Team token",
+        "schema": { "type": "string" }
+      },
+      "SatelliteName": {
+        "name": "name",
+        "in": "path",
+        "required": true,
+        "description": "Satellite name: up to 4 uppercase letters and 6 digits",
+        "schema": { "type": "string" }
+      }
+    },
+    "responses": {
+      "InvalidTeam": {
+        "description": "The team token is not valid",
+        "content": {
+          "text/plain": { "schema": { "type": "string", "example": "L'équipe n'est pas valide" } }
+        }
+      },
+      "NotFound": {
+        "description": "The satellite or team was not found",
+        "content": {
+          "text/plain": { "schema": { "type": "string", "example": "satellite ou équipe introuvable" } }
+        }
+      }
+    },
+    "schemas": {
+      "Vector3": {
+        "type": "array",
+        "items": { "type": "number" },
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "Rgb": {
+        "type": "array",
+        "items": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "Satellite": {
+        "type": "object",
+        "required": ["name", "position", "rotation", "color"],
+        "properties": {
+          "name": { "type": "string" },
+          "position": { "$ref": "#/components/schemas/Vector3" },
+          "rotation": { "$ref": "#/components/schemas/Vector3" },
+          "color": { "$ref": "#/components/schemas/Rgb" }
+        }
+      },
+      "AppearanceUpdate": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "description": "New satellite name" },
+          "color": { "$ref": "#/components/schemas/Rgb" }
+        }
+      },
+      "TransformUpdate": {
+        "type": "object",
+        "properties": {
+          "position": { "$ref": "#/components/schemas/Vector3" },
+          "rotation": { "$ref": "#/components/schemas/Vector3" }
+        }
+      },
+      "TransformUpdateMap": {
+        "type": "object",
+        "description": "Transform updates keyed by satellite name",
+        "additionalProperties": { "$ref": "#/components/schemas/TransformUpdate" }
+      },
+      "SatelliteEvent": {
+        "description": "Event broadcast on the /events stream. Discriminated by `type`.",
+        "oneOf": [
+          { "$ref": "#/components/schemas/SyncEvent" },
+          { "$ref": "#/components/schemas/AddedEvent" },
+          { "$ref": "#/components/schemas/RemovedEvent" },
+          { "$ref": "#/components/schemas/PingEvent" },
+          { "$ref": "#/components/schemas/LaserEvent" },
+          { "$ref": "#/components/schemas/UpdatedEvent" }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "sync": "#/components/schemas/SyncEvent",
+            "added": "#/components/schemas/AddedEvent",
+            "removed": "#/components/schemas/RemovedEvent",
+            "ping": "#/components/schemas/PingEvent",
+            "laser": "#/components/schemas/LaserEvent",
+            "updated": "#/components/schemas/UpdatedEvent"
+          }
+        }
+      },
+      "SyncEvent": {
+        "type": "object",
+        "description": "Full state of all teams, sent first on connection and on resync",
+        "required": ["type", "teams"],
+        "properties": {
+          "type": { "type": "string", "const": "sync" },
+          "teams": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/Satellite" }
+            }
+          }
+        }
+      },
+      "AddedEvent": {
+        "type": "object",
+        "required": ["type", "team", "satellite"],
+        "properties": {
+          "type": { "type": "string", "const": "added" },
+          "team": { "type": "string" },
+          "satellite": { "$ref": "#/components/schemas/Satellite" }
+        }
+      },
+      "RemovedEvent": {
+        "type": "object",
+        "required": ["type", "team", "name"],
+        "properties": {
+          "type": { "type": "string", "const": "removed" },
+          "team": { "type": "string" },
+          "name": { "type": "string" }
+        }
+      },
+      "PingEvent": {
+        "type": "object",
+        "required": ["type", "team", "name"],
+        "properties": {
+          "type": { "type": "string", "const": "ping" },
+          "team": { "type": "string" },
+          "name": { "type": "string" }
+        }
+      },
+      "LaserEvent": {
+        "type": "object",
+        "required": ["type", "team", "name"],
+        "properties": {
+          "type": { "type": "string", "const": "laser" },
+          "team": { "type": "string" },
+          "name": { "type": "string" }
+        }
+      },
+      "UpdatedEvent": {
+        "type": "object",
+        "required": ["type", "team", "name"],
+        "properties": {
+          "type": { "type": "string", "const": "updated" },
+          "team": { "type": "string" },
+          "name": { "type": "string", "description": "Name before the update" },
+          "new_name": { "type": "string" },
+          "color": { "$ref": "#/components/schemas/Rgb" },
+          "position": { "$ref": "#/components/schemas/Vector3" },
+          "rotation": { "$ref": "#/components/schemas/Vector3" }
+        }
+      }
+    }
+  }
+}
