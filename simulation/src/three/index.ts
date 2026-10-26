@@ -1,4 +1,4 @@
-import { Mesh } from "three/webgpu"
+import { Mesh, Scene } from "three/webgpu"
 import { createEffect, createRoot } from "solid-js"
 import setup_scene from "./scene"
 import setup_world from "./world"
@@ -9,8 +9,11 @@ import ctx from "./satellites/store"
 const FRAME_TIME = 1000 / 60 // 60fps
 
 export default async (parent: HTMLElement) => {
-	const { scene, camera, renderer, pipeline, shader, quality, fov } = await setup_scene(parent)
-	const { earth, texture, update: update_world } = await setup_world(scene)
+	const scene = new Scene()
+	const await_parallel = await Promise.all([setup_scene(parent, scene), setup_world(scene)])
+
+	const { camera, renderer, pipeline, shader, quality, fov } = await_parallel[0]
+	const { earth, texture, iss, update: update_world } = await_parallel[1]
 	const ctrl = setup_controls(camera, renderer)
 
 	ctrl.setTarget(earth)
@@ -42,7 +45,8 @@ export default async (parent: HTMLElement) => {
 			createRoot(() => createEffect(
 				() => ctx.satellites.selected_satellite,
 				satellite => {
-					if (satellite === null) return ctrl.setTarget(earth)
+					if (satellite === 'earth') return ctrl.setTarget(earth)
+					if (satellite === 'iss') return ctrl.setTarget(iss)
 					ctrl.focus(() => satellites.position(satellite))
 				}
 			))

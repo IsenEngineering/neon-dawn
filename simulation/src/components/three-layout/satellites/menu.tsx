@@ -1,6 +1,6 @@
 import { createMemo, For, onSettled } from "solid-js"
 
-import { All, Focus, Trace, Earth } from "./icons"
+import { All, Focus, Trace, Earth, Iss } from "./icons"
 import ctx from "~/three/satellites/store"
 
 export default () => {
@@ -67,8 +67,13 @@ export default () => {
 
 				<div class="p-2 h-10 aspect-square border-r border-white/25 cursor-pointer select-none snap-start
 					hover:bg-white/25 hover:border-transparent transition-colors"
-					onClick={() => ctx.set.unselect()}>
-					<Earth full={ctx.satellites.selected_satellite === null} />
+					onClick={() => ctx.set.select_earth()}>
+						<Earth full={ctx.satellites.selected_satellite === "earth"} />
+				</div>
+				<div class="p-2 h-10 aspect-square border-r border-white/25 cursor-pointer select-none snap-start
+					hover:bg-white/25 hover:border-transparent transition-colors"
+					onClick={() => ctx.set.select_iss()}>
+					<Iss full={ctx.satellites.selected_satellite === "iss"} />
 				</div>
 				<For each={satellites()}>
 					{

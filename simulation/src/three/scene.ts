@@ -14,9 +14,8 @@ const initial_fov = () => {
 	return fov < MIN_FOV ? DEFAULT_FOV : fov
 }
 
-export default async (parent: HTMLElement) => {
-	const scene = new Scene()
-	const ambient = new AmbientLight(0xFFF, 2000)
+export default async (parent: HTMLElement, scene: Scene) => {
+	const ambient = new AmbientLight(0xFFFFFF, 1)
 	ambient.layers.enable(SATELLITE_LAYER)
 	scene.add(ambient)
 

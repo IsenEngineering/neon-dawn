@@ -6,8 +6,8 @@ export const [satellites, set_satellites] = createStore<{
 	teams: Map<string, Set<string>>,
 	traced: string[],
 	selected_team: string | null,
-	selected_satellite: [string, string] | null,
-}>({ teams: new Map<string, Set<string>>(), traced: [], selected_team: null, selected_satellite: null })
+	selected_satellite: [string, string] | 'earth' | 'iss',
+}>({ teams: new Map<string, Set<string>>(), traced: [], selected_team: null, selected_satellite: 'earth' })
 
 // Objets three.js : gardés hors du store réactif pour ne pas être proxifiés par Solid.
 const trails = new Map<string, Trail>()
@@ -42,9 +42,13 @@ export const set = {
 
 		return s
 	}),
-	unselect: () => set_satellites(s => ({
+	select_earth: () => set_satellites(s => ({
 		...s,
-		selected_satellite: null
+		selected_satellite: 'earth'
+	})),
+	select_iss: () => set_satellites(s => ({
+		...s,
+		selected_satellite: 'iss'
 	})),
 	select: (team: string, satellite: string) => set_satellites(s => ({
 		...s,

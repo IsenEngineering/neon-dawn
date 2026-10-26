@@ -4,8 +4,8 @@ import { Camera, RenderPipeline, Scene, WebGPURenderer } from "three/webgpu";
 import { SATELLITE_LAYER } from "../layers";
 
 const BLOOM_PARAMS = {
-	threshold: 0,
-	strength: 0.05,
+	threshold: 0.5,
+	strength: 0.2,
 	radius: 0.2,
 	exposure: 1
 }
