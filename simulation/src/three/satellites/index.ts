@@ -1,14 +1,18 @@
+import { Object3D } from "three/webgpu"
 import create_instances from "./instances"
 import { listen, start_event_stream } from "./events"
 
-export default async () => {
-	const { instance, lights, trails, ...handle } = await create_instances()
+export default async (obstacles: Object3D[]) => {
+	const { instance, lights, trails, lasers, ...handle } = await create_instances()
 	start_event_stream()
 
 	const channel = listen(({ data }) => {
 		switch (data.type) {
 			case 'ping':
 				handle.ping([data.team, data.name])
+				break
+			case 'laser':
+				handle.laser([data.team, data.name], obstacles)
 				break
 			case 'added': {
 				const id: [string, string] = [data.team, data.satellite.name]
@@ -46,6 +50,7 @@ export default async () => {
 		instance,
 		lights,
 		trails,
+		lasers,
 		position: handle.position
 	}
 }

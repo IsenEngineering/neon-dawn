@@ -33,4 +33,17 @@ impl SatellitePool {
 
         Ok(self.emit(event))
     }
+
+    pub async fn laser(&self, team_id: &str, name: String) -> Result<(), SatelliteError> {
+        self.get_satellite(team_id, &name)
+            .await
+            .ok_or(SatelliteError::NotFound)?;
+
+        let event = SatelliteEvent::Laser {
+            team: team_id.to_string(),
+            name,
+        };
+
+        Ok(self.emit(event))
+    }
 }

@@ -9,14 +9,10 @@ mod controllers;
 mod customize; // cooldown to do (1s)
 mod delete;
 mod events;
+mod laser; // cooldown (500ms)
 mod list;
-mod ping; // cooldown to do (250ms)
+mod ping; // cooldown to do (500ms)
 mod register; // cooldown to do (1s)
-
-// POST /{token}/{name}/laser
-// send a laser and ask for data (1s cooldown)
-
-// objectives register
 
 pub fn api() -> Router<Etat> {
     Router::new()
@@ -29,5 +25,6 @@ pub fn api() -> Router<Etat> {
         .route("/{token}/{name}/customize", patch(customize::handle))
         .route("/{token}/{name}/controller", patch(controller::handle))
         .route("/{token}/{name}/ping", get(ping::handle))
+        .route("/{token}/{name}/laser", post(laser::handle))
         .route("/{token}/controller", patch(controllers::handle))
 }

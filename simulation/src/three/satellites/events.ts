@@ -13,6 +13,7 @@ type EventSync = { type: "sync", teams: Record<string, Satellite[]> }
 type EventAdded = { type: "added", team: string, satellite: Satellite }
 type EventRemoved = { type: "removed", team: string, name: string }
 type EventPing = { type: "ping", team: string, name: string }
+type EventLaser = { type: "laser", team: string, name: string }
 type EventUpdated = {
 	type: "updated",
 	team: string,
@@ -23,7 +24,7 @@ type EventUpdated = {
 	rotation?: Vec3
 }
 
-export type SatelliteEvent = EventSync | EventAdded | EventRemoved | EventPing | EventUpdated
+export type SatelliteEvent = EventSync | EventAdded | EventRemoved | EventPing | EventUpdated | EventLaser
 
 /** Forward the server-sent events stream to a BroadcastChannel. */
 export const start_event_stream = () => {

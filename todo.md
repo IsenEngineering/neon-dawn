@@ -1,10 +1,10 @@
 Simulation
- - tirer un laser
  - sync earth rotation
 
 Simulation backend
- - send a laser and ask for data
+ - laser logic
  - objectives register
  - ws
  - client stream
  - sync earth rotation
+ - vérifier le nom des satellites

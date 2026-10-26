@@ -24,6 +24,10 @@ pub enum SatelliteEvent {
         team: String,
         name: String,
     },
+    Laser {
+        team: String,
+        name: String,
+    },
     Updated {
         team: String,
         name: String,

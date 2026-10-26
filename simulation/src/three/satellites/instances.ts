@@ -1,17 +1,29 @@
-import { Color, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, PointLight, SRGBColorSpace, Vector3 } from "three/webgpu"
+import { Color, Group, InstancedBufferAttribute, InstancedMesh, Line, Matrix4, Mesh, Object3D, PointLight, SRGBColorSpace, Vector3 } from "three/webgpu"
 import { GLTFLoader } from "three/examples/jsm/Addons.js"
 import { matrixFromPosition } from "./math"
 import ctx from "./store"
 import { SATELLITE_LAYER } from "../layers"
+import ping from "./actions/ping"
+import laser, { release } from "./actions/laser"
 
 export type SatelliteId = [team: string, name: string]
 export type Vec3 = [number, number, number]
 
-type Entry = { index: number, rotation: Vector3, position: Vector3, color: Vec3, light: PointLight }
+export type Entry = {
+	index: number,
+	rotation: Vector3,
+	position: Vector3,
+	color: Vec3,
+	light: PointLight,
+	laser?: {
+		line: Line,
+		compute_points: () => ([Vector3, Vector3])
+	}
+}
 
 const MAX_SATELLITE = 1000
 const LIGHT_OFFSET: Vec3 = [-2.5, 2, -1.625]
-const LIGHT_INTENSITY = 1
+export const LIGHT_INTENSITY = 1
 const LIGHT_DISTANCE = 1000
 
 const key = ([team, name]: SatelliteId) => team + '|' + name
@@ -45,12 +57,17 @@ export default async () => {
 	lights.name = "satellite-lights"
 	const trails = new Group()
 	trails.name = "satellite-trails"
+	const lasers = new Group()
+	lasers.name = "satellite-lasers"
 
-	const write_matrix = ({ index, position, rotation, light }: Entry) => {
+	const write_matrix = ({ index, position, rotation, light, laser }: Entry) => {
 		matrixFromPosition(position, rotation, matrix)
 		instance.setMatrixAt(index, matrix)
 		instance.instanceMatrix.needsUpdate = true
 		light.position.set(...LIGHT_OFFSET).applyMatrix4(matrix)
+		if (laser) {
+			laser.line.geometry.setFromPoints(laser.compute_points())
+		}
 	}
 
 	const update_transform = (id: SatelliteId, change: (entry: Entry) => void): boolean => {
@@ -66,6 +83,7 @@ export default async () => {
 		instance,
 		lights,
 		trails,
+		lasers,
 		instanciate(id: SatelliteId): boolean {
 			if (count >= MAX_SATELLITE || entries.has(key(id))) return false
 
@@ -112,6 +130,7 @@ export default async () => {
 			instance.count = count
 			if (instance.instanceColor) instance.instanceColor.needsUpdate = true
 
+			if (entry.laser) release(entry.laser.line, lasers)
 			lights.remove(entry.light)
 			entries.delete(k)
 			ctx.set.remove(...id)
@@ -130,30 +149,18 @@ export default async () => {
 			if (instance.instanceColor) instance.instanceColor.needsUpdate = true
 			return true
 		},
-		ping: (id: SatelliteId) => {
+		ping: (id: SatelliteId): boolean => {
 			const entry = entries.get(key(id))
 			if (!entry) return false
 
-			const steps = 25
-			const duration = 500
-			const interval_duration = Math.ceil(duration / steps)
-			let i = 0
+			return ping(entry)
+		},
+		laser: (id: SatelliteId, targets: Object3D[]) => {
+			const entry = entries.get(key(id))
+			if (!entry) return false
 
-			// LED goes from 1 to 0 to 1 in 500ms
-			// cos(0) = 1 -> cos(PI) = -1 -> cos(PI * 2) = 1
-			// cos(0) + 1 = 2 -> cos(PI) + 1 = 0 -> cos(PI * 2) + 1 = 2
-			// (cos(0)+1)/2... d'où (1 + Math.cos(x * Math.PI * 2)) / 2 pour x dans [0;1]
-			//
-			const interval = setInterval(() => {
-				i++
-				entry.light.intensity = LIGHT_INTENSITY * (1 + Math.cos(i / steps * Math.PI * 2)) / 2
-			}, interval_duration)
-
-			setTimeout(() => {
-				clearInterval(interval)
-				entry.light.intensity = LIGHT_INTENSITY
-			}, duration)
-			return true
+			ping(entry)
+			return laser(entry, lasers, [instance, ...targets])
 		},
 		update_position: (id: SatelliteId, position: Vec3) =>
 			update_transform(id, entry => entry.position = new Vector3(...position)),
