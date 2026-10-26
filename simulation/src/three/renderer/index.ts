@@ -1,13 +1,13 @@
 import { NeutralToneMapping, PerspectiveCamera, Scene, WebGPURenderer, type Camera, type RenderPipeline } from "three/webgpu";
 
-export type Shader = 'dither' | 'bloom'
+export type Shader = 'dither' | 'bloom' | 'shift'
 export type Quality = 1 | 2 | 3
 
 const create_pipeline = async (shader: Shader, renderer: WebGPURenderer, scene: Scene, camera: Camera): Promise<RenderPipeline> => {
-	const { default: create } = shader === "bloom"
-		? await import("./bloom")
-		: await import("./dither")
-	return create(renderer, scene, camera)
+	if (shader === "dither") return (await import("./dither")).default(renderer, scene, camera)
+	if (shader === "shift") return (await import("./shift")).default(renderer, scene, camera)
+
+	return (await import("./bloom")).default(renderer, scene, camera)
 }
 
 const initial_quality = (): Quality => {

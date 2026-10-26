@@ -32,7 +32,7 @@ export default ({ settings: [_settings, setSettings] }: { settings: Signal<boole
 		const refresh = () => setNeedToUpdate(true)
 
 		return [
-			rendering_option(settings, 'shader', "Shader", ['dither', 'bloom'], refresh),
+			rendering_option(settings, 'shader', "Shader", ['dither', 'bloom', 'shift'], refresh),
 			rendering_option(settings, 'texture', "Format des textures", ['svg', 'webp'], refresh),
 			rendering_option(settings, 'fov', "FOV", [65, 80, 95], refresh),
 			rendering_option(settings, 'quality', "Qualité", [1, 2, 3], refresh),
