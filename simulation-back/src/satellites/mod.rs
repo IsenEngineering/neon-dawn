@@ -15,6 +15,22 @@ pub use update::{AppearanceUpdate, TransformUpdate};
 pub type Vector3 = [f64; 3];
 pub type Rgb = [u8; 3];
 
+const MAX_NAME_LETTERS: usize = 4;
+const MAX_NAME_DIGITS: usize = 6;
+
+fn is_valid_name(name: &str) -> bool {
+    let mut letters = 0;
+    let mut digits = 0;
+    for c in name.chars() {
+        match c {
+            'A'..='Z' => letters += 1,
+            '0'..='9' => digits += 1,
+            _ => return false,
+        }
+    }
+    (letters + digits) > 0 && letters <= MAX_NAME_LETTERS && digits <= MAX_NAME_DIGITS
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Satellite {
     pub name: String,
@@ -74,11 +90,15 @@ impl SatellitePool {
         team_id: String,
         satellite: Satellite,
     ) -> Result<(), SatelliteError> {
-        let mut writer = self.teams.write().await;
+        if !is_valid_name(&satellite.name) {
+            return Err(SatelliteError::InvalidName);
+        }
+
         let event = SatelliteEvent::Added {
             team: team_id.clone(),
             satellite: satellite.clone(),
         };
+        let mut writer = self.teams.write().await;
         let satellites = writer.entry(team_id).or_default();
 
         if satellites.len() >= self.max_per_team {

@@ -7,4 +7,3 @@ Simulation backend
  - ws
  - client stream
  - sync earth rotation
- - vérifier le nom des satellites
