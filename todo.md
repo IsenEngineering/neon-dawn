@@ -1,13 +1,10 @@
 Simulation backend
- - laser logic
-	 - toucher Toulon
-	 - chasse au trésor
-	 - iss
  - objectives register
  - ws
  - client stream
  - ctrl c handler that saves satellites
  - periodicly saves satellites
+ - server stream is sending too much data (too big, stripping data)
 
 Simulation docs
  - écrire une introduction

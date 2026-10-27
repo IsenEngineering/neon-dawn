@@ -75,6 +75,17 @@ impl SatellitePool {
 
         reader.get(team_id).and_then(|s| Some(s.clone()))
     }
+    pub async fn all_satellites(&self) -> Vec<(String, Satellite)> {
+        let reader = self.teams.read().await;
+
+        reader
+            .iter()
+            .flat_map(|(team, satellites)| {
+                satellites.iter().map(move |s| (team.clone(), s.clone()))
+            })
+            .collect()
+    }
+
     pub async fn get_satellite(&self, team_id: &str, name: &str) -> Option<Satellite> {
         let reader = self.teams.read().await;
 
