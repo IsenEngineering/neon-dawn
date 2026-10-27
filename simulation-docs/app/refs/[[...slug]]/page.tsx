@@ -12,7 +12,7 @@ export default async function Page(props: PageProps<'/refs/[[...slug]]'>) {
 		Test
 	</>
 
-	return <DocsPage full>
+	return <DocsPage full footer={{ enabled: false }}>
 		<h1 className="text-[1.75em] font-semibold">{page.data.title}</h1>
 		<DocsBody>
 			<OpenAPIPage {...page.data.getOpenAPIPageProps()} />
