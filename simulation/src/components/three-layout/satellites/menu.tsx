@@ -1,4 +1,4 @@
-import { createMemo, For, onSettled } from "solid-js"
+import { createMemo, For, onSettled, Show } from "solid-js"
 
 import { All, Focus, Trace, Earth, Iss } from "./icons"
 import ctx from "~/three/satellites/store"
@@ -58,7 +58,6 @@ export default () => {
 						</div>
 					}
 				</For>
-
 			</div>
 
 			<div ref={el => satelliteDiv = el} class="relative w-full h-full flex flex-row items-center uppercase
@@ -70,11 +69,13 @@ export default () => {
 					onClick={() => ctx.set.select_earth()}>
 						<Earth full={ctx.satellites.selected_satellite === "earth"} />
 				</div>
-				<div class="p-2 h-10 aspect-square border-r border-white/25 cursor-pointer select-none snap-start
-					hover:bg-white/25 hover:border-transparent transition-colors"
-					onClick={() => ctx.set.select_iss()}>
-					<Iss full={ctx.satellites.selected_satellite === "iss"} />
-				</div>
+				<Show when={ctx.satellites.selected_team === null}>
+					<div class="p-2 h-10 aspect-square border-r border-white/25 cursor-pointer select-none snap-start
+						hover:bg-white/25 hover:border-transparent transition-colors"
+						onClick={() => ctx.set.select_iss()}>
+						<Iss full={ctx.satellites.selected_satellite === "iss"} />
+					</div>
+				</Show>
 				<For each={satellites()}>
 					{
 						([team, satellite]) => <div

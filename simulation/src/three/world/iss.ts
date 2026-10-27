@@ -19,19 +19,14 @@ export const load_iss = async () => {
 	return collection.scene
 }
 
-const angularSpeed = 0.01
+const ISS_RADIUS = 5
+const ISS_ANGULAR_SPEED = 0.01 // rad/s
+
 export default {
 	create_iss: load_iss,
-	new_position: (old: Vector3, dt: number) => {
-		const angle = angularSpeed * dt
-		const cos = Math.cos(angle)
-		const sin = Math.sin(angle)
-
-		const x = old.x * cos - old.y * sin
-		const y = old.x * sin + old.y * cos
-		return {
-			position: new Vector3(x, y, 0),
-			rotation: new Vector3(0, 0, 0)
-		}
+	/** Position de l'ISS à l'instant `t_s` (secondes), calculée sans état : orbite circulaire dans le plan XY. */
+	position_at: (t_s: number) => {
+		const angle = (ISS_ANGULAR_SPEED * t_s) % (Math.PI * 2)
+		return new Vector3(ISS_RADIUS * Math.cos(angle), ISS_RADIUS * Math.sin(angle), 0)
 	}
 }

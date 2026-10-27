@@ -1,9 +1,17 @@
-Simulation
- - sync earth rotation
-
 Simulation backend
- - laser logic
  - objectives register
  - ws
  - client stream
- - sync earth rotation
+
+Simulation docs
+ - écrire une introduction
+ - des explications des systèmes
+ - écrire correctement les références
+ - écrire une interface pour intéragir avec les satellites
+
+Système d'objectif
+ - tracker les utilisateurs
+ - une interface objectifs avec le nombre de points
+
+ Ecrire une librairie python pour intéragir avec la plateforme
+ Ecrire une librairie nodejs pour intéragir avec la plateforme

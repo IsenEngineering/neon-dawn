@@ -1,7 +1,13 @@
-use crate::{events::SatelliteEvent, satellites::events::EVENT_CAPACITY};
+use crate::{
+    events::{SatelliteEvent, WireSatellite},
+    satellites::events::{EVENT_CAPACITY, Pending},
+};
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
-use std::{collections::HashMap, sync::Arc};
+use std::{
+    collections::HashMap,
+    sync::{Arc, Mutex},
+};
 use tokio::sync::{RwLock, broadcast};
 
 mod errors;
@@ -55,7 +61,8 @@ impl Satellite {
 pub struct SatellitePool {
     teams: Arc<RwLock<HashMap<String, Vec<Satellite>>>>,
     max_per_team: usize,
-    events: broadcast::Sender<SatelliteEvent>,
+    events: broadcast::Sender<Arc<str>>,
+    pending: Arc<Mutex<Pending>>,
 }
 
 #[allow(unused)]
@@ -67,6 +74,7 @@ impl SatellitePool {
             teams,
             max_per_team,
             events,
+            pending: Arc::default(),
         }
     }
 
@@ -75,6 +83,17 @@ impl SatellitePool {
 
         reader.get(team_id).and_then(|s| Some(s.clone()))
     }
+    pub async fn all_satellites(&self) -> Vec<(String, Satellite)> {
+        let reader = self.teams.read().await;
+
+        reader
+            .iter()
+            .flat_map(|(team, satellites)| {
+                satellites.iter().map(move |s| (team.clone(), s.clone()))
+            })
+            .collect()
+    }
+
     pub async fn get_satellite(&self, team_id: &str, name: &str) -> Option<Satellite> {
         let reader = self.teams.read().await;
 
@@ -96,7 +115,7 @@ impl SatellitePool {
 
         let event = SatelliteEvent::Added {
             team: team_id.clone(),
-            satellite: satellite.clone(),
+            satellite: WireSatellite::from(&satellite),
         };
         let mut writer = self.teams.write().await;
         let satellites = writer.entry(team_id).or_default();

@@ -4,8 +4,7 @@ import { SATELLITE_LAYER } from "../../layers";
 
 const DURATION = 500
 const RANGE = 1000
-// axe avant du satellite : -Z local, comme dans comm/src/three/mesh/satellite.ts
-const FORWARD = new Vector3(-1, -0.45, 0)
+const FORWARD = new Vector3(-1, 0, 0)
 
 const _euler = new Euler()
 const _quat = new Quaternion()
