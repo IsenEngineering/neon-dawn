@@ -8,7 +8,10 @@ const config: NextConfig = {
 	output: 'export',
 	basePath: "/docs",
 	distDir: "./dist",
-	skipTrailingSlashRedirect: true
+	skipTrailingSlashRedirect: true,
+	images: {
+		unoptimized: true
+	}
 };
 
 export default withMDX(config);

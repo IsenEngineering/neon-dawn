@@ -4,9 +4,7 @@ Simulation backend
  - client stream
 
 Simulation docs
- - écrire une introduction
  - des explications des systèmes
- - écrire correctement les références
  - écrire une interface pour intéragir avec les satellites
 
 Système d'objectif

@@ -35,7 +35,9 @@ export const source = loader({
 
 export const source_api = loader({
 	docs: api.toFumadocsSource(),
-	openapi: await openapi.staticSource(),
+	openapi: await openapi.staticSource({
+		groupBy: "tag"
+	}),
 }, {
 	baseUrl: "/refs",
 	plugins: [openapi.loaderPlugin()]

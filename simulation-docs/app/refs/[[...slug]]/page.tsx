@@ -30,9 +30,7 @@ export async function generateStaticParams() {
 export async function generateMetadata(props: PageProps<'/refs/[[...slug]]'>): Promise<Metadata> {
 	const params = await props.params;
 	const page = source_api.getPage(params.slug);
-	if (!page || page.type !== "openapi") return {
-
-	}
+	if (!page || page.type !== "openapi") return {}
 
 	return {
 		title: page.data.title,

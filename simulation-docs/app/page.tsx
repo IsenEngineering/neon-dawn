@@ -2,13 +2,14 @@ import { baseOptions } from "@/lib/layout.shared"
 import { Card, Cards } from "fumadocs-ui/components/card"
 import { HomeLayout } from "fumadocs-ui/layouts/home"
 import { LucideBinary, LucideBookOpen, LucideSatellite } from "lucide-react"
+import Image from "next/image"
 
 export default () => {
 	return <HomeLayout {...baseOptions()}
 		className="h-svh"
 		links={[
 			{
-				url: "#todo",
+				url: "/",
 				text: "Simulation"
 			},
 			{
@@ -22,7 +23,12 @@ export default () => {
 		]}>
 		<div className="h-full flex-1 flex flex-col gap-8 justify-center place-items-center
 			px-4 md:px-32 lg:px-64 xl:px-96 2xl:px-112 ">
-			<h2 className="font-black text-4xl md:text-6xl xl:text-7xl 2xl:text-9xl">NEON-DAWN</h2>
+			<div className="font-black text-4xl md:text-6xl xl:text-7xl 2xl:text-9xl
+				flex flex-row items-start">
+				NEON-DAWN
+				<Image width={64} height={64} className="w-8 h-8 xl:w-16 xl:h-16"
+					src="/docs/ie.png" alt="IsenEngineering"/>
+			</div>
 			<Cards className="w-full">
 				<Card href="/text"
 					icon={<LucideBookOpen/>}
