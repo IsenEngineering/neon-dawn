@@ -30,8 +30,8 @@ async fn main() -> Result<()> {
         .append_index_html_on_directories(true);
 
     let app = Router::new()
-        .nest("/api", routes::api().with_state(etat))
+        .nest("/api", routes::api().with_state(etat.clone()))
         .fallback_service(web);
 
-    server::serve(app).await
+    server::serve(app, etat.satellites_pool).await
 }

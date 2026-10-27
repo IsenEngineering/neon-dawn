@@ -21,6 +21,7 @@ impl SatellitePool {
             teams,
             max_per_team,
             events,
+            pending: Arc::default(),
         };
         Ok(pool)
     }
