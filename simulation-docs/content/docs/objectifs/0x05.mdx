@@ -1,0 +1,22 @@
+---
+title: "Envoyer SOS en morse"
+---
+
+import { BadgeAuto, BadgeManual } from "@/components/badge";
+import { Step, Steps } from 'fumadocs-ui/components/steps';
+import { Card } from 'fumadocs-ui/components/card';
+import { LucideMove3d } from 'lucide-react';
+
+
+{/* ===== EN-TÊTE ===== */}
+<Card title="Informations">
+	**Catégorie :** Découverte<br/>
+  **Validation :** <BadgeAuto/><br/>
+  **Récompense :** 2 XP
+</Card>
+
+## Conditions de validation
+Tous les critères suivants doivent être remplis :
+
+- [ ] Le satellite envoie des signaux en utilisant la fonctionnalité "ping"
+- [ ] Le satellite envoie la séquence de ping correcte pour envoyer le signal "SOS" en morse
