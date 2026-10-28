@@ -1,0 +1,345 @@
+---
+title: "Python - Guide"
+description: Intéragissez avec la simulation de satellites en utilisant la librairie python.
+---
+
+import { Callout } from "fumadocs-ui/components/callout";
+import { Step, Steps } from "fumadocs-ui/components/steps";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import { TypeTable } from "fumadocs-ui/components/type-table";
+
+La librairie **NeonDawn** permet de piloter les satellites de votre équipe : les créer, les déplacer, changer leur couleur, tirer des lasers et réagir en direct aux évènements de la simulation.
+
+## Démarrage rapide
+
+<Steps>
+
+<Step>
+
+### Créer le client
+
+Instanciez `NeonDawn` avec le **token secret** de votre équipe.
+
+```py
+import neondawn
+
+nd = neondawn.NeonDawn("VOTRE_TOKEN_SECRET", "http://localhost/api")
+```
+
+<Callout type="warn" title="Gardez votre token secret">
+	Ne publiez jamais votre token dans un dépôt public. Il donne un accès
+	complet à vos satellites.
+</Callout>
+
+</Step>
+
+<Step>
+
+### Créer un satellite
+
+```py
+sat = nd.create("ND0511")
+```
+
+Le satellite est créé en position `[0, 0, 0]`, de couleur blanche. Vous pouvez avoir **10 satellites maximum** par équipe.
+
+</Step>
+
+<Step>
+
+### Le piloter
+
+```py
+sat.set_color((255, 0, 0));
+sat.set((10, 5, 0), (0, 3.14 / 2, 0)) // 1 appel
+# ou (en 2 appels)
+# sat.set_position((10, 5, 0)); // 1 appel
+# sat.set_rotation((0, 3.14 / 2, 0)); // 1 appel
+
+result = sat.fire()
+print(result["hit"])
+```
+
+</Step>
+
+</Steps>
+
+## Gérer les satellites
+
+### Créer un satellite
+
+```py
+sat = nd.create("ND0511")
+```
+
+`create` renvoie une class `Satellite`, qui est votre « télécommande » pour ce satellite.
+
+### Récupérer un satellite existant
+
+```py
+# Sans appel réseau : crée simplement un handle à partir du nom
+sat = nd.satellite("ND0511")
+
+# Tous vos satellites sous forme de handles
+satellites = nd.satellites()
+
+# Les données brutes (nom, position, rotation, couleur)
+data = nd.list()
+```
+
+<Callout type="info">
+	`nd.satellite(name)` ne vérifie pas que le satellite existe. Si ce n'est pas
+	le cas, l'erreur apparaîtra lors de la première action (erreur 404).
+</Callout>
+
+### Modifier un satellite
+
+<Tabs items={["Position", "Rotation", "Les deux", "Couleur", "Nom"]}>
+<Tab value="Position">
+```py
+sat.set_position((10, 0, -5))
+```
+</Tab>
+<Tab value="Rotation">
+```py
+sat.set_rotation((0, 3.14, 0))
+```
+</Tab>
+<Tab value="Les deux">
+```py
+# Une seule requête pour la position et la rotation
+sat.set((10, 0, -5), (0, 3.14, 0))
+```
+</Tab>
+<Tab value="Couleur">
+```py
+sat.set_color((255, 32, 64))
+```
+</Tab>
+<Tab value="Nom">
+```py
+sat.set_name("ND0511")
+print(sat.name) # "ND0511" (mis à jour automatiquement)
+```
+</Tab>
+</Tabs>
+
+### Ping
+
+Fait pulser la LED du satellite, pratique pour le repérer visuellement.
+
+```py
+sat.ping()
+```
+
+### Tirer un laser
+
+Le satellite tire un laser **droit devant lui** (selon sa rotation). La méthode renvoie le point d'arrivée et ce qui a été touché.
+
+```py
+result = satellite.fire()
+hit = result["hit"]
+end = result["end"]
+
+match hit:
+    case "earth":
+        print(f"Terre touchée en lat {hit['lat']}, lng {hit['lng']}")
+    case "iss":
+        print("L'ISS a été touchée !")
+    case "satellite":
+        print(f"Satellite touché : {hit['team']}/{hit['name']}")
+    case _:
+        print("Rien touché")
+```
+
+**Valeur de retour**
+
+<TypeTable
+	type={{
+		end: {
+			required: true,
+			description: "Point d'arrivée du laser",
+			type: "[number, number, number]",
+		},
+		hit: {
+			required: true,
+			description: "Ce qui a été touché",
+			type: "LaserHit",
+		},
+	}}
+/>
+
+**`LaserHit`**
+
+<Tabs items={["none", "iss", "earth", "satellite"]}>
+	<Tab value="none">
+		<TypeTable
+			type={{
+				kind: {
+					description: "Type de cible touchée",
+					type: '"none"',
+				},
+			}}
+		/>
+	</Tab>
+	<Tab value="iss">
+		<TypeTable
+			type={{
+				kind: {
+					description: "Type de cible touchée",
+					type: '"iss"',
+				}
+			}}
+		/>
+	</Tab>
+	<Tab value="earth">
+		<TypeTable
+			type={{
+				kind: {
+					description: "Type de cible touchée",
+					type: '"earth"',
+				},
+				lat: {
+					description: 'Latitude (uniquement si kind = "earth")',
+					type: "number",
+				},
+				lng: {
+					description: 'Longitude (uniquement si kind = "earth")',
+					type: "number",
+				},
+			}}
+		/>
+	</Tab>
+	<Tab value="satellite">
+		<TypeTable
+			type={{
+				kind: {
+					description: "Type de cible touchée",
+					type: '"satellite"',
+				},
+				team: {
+					description: 'Équipe touchée (uniquement si kind = "satellite")',
+					type: "string",
+				},
+				name: {
+					description: 'Satellite touché (uniquement si kind = "satellite")',
+					type: "string",
+				},
+			}}
+		/>
+	</Tab>
+</Tabs>
+
+### Supprimer un satellite
+
+```py
+sat.delete()
+```
+
+<Callout type="error">La suppression est **définitive**.</Callout>
+
+## Modifier plusieurs satellites à la fois
+
+`bulk_set` déplace et/ou oriente plusieurs satellites en une seule requête, idéal pour des animations fluides.
+
+```py
+nd.bulk_set({
+	"SAT1": neondawn.TransformUpdate({ "position": (10, 10, 10) }),
+	"SAT2": neondawn.TransformUpdate({ "position": (0, 10, 0), "rotation": (0, 3.14 / 4, 0) }),
+})
+```
+
+<Callout type="warn" title="Tout ou rien">
+	Si un des satellites n'existe pas, **aucun** n'est modifié et une erreur est
+	levée.
+</Callout>
+
+## Écouter les évènements en temps réel
+
+La librairie se connecte au serveur via SSE pour vous notifier de tout ce qui se passe dans la simulation, y compris les actions des autres équipes.
+
+<Callout type="info">
+	La connexion s'ouvre au **premier abonnement** et se ferme automatiquement
+	quand il n'y a plus d'abonné.
+</Callout>
+
+### S'abonner
+
+`addEventListener` renvoie une fonction pour se désabonner.
+
+```py
+off = nd.add_event_listener("laser", lambda e: print(f"💥 {e.team}/{e.name} a tiré !"))
+
+# plus tard
+off()
+```
+
+### Une seule fois
+
+```py
+nd.add_once_event("ping", lambda e: print(f"Premier ping reçu de {e.team}/{e.name}"))
+```
+
+### Se désabonner manuellement
+
+```py
+handler = lambda e: print(e)
+
+nd.add_event_listener("ping", handler)
+nd.remove_event_listener("ping", handler)
+```
+
+### Liste des évènements
+
+| Évènement | Payload Type                                             | Description                                                       |
+| --------- | -------------------------------------------------------- | ----------------------------------------------------------------- |
+| `sync`    | `{"teams": dict[str, list[LiveSatellite]]}`              | État complet, envoyé à la connexion et en cas de retard du client |
+| `add`     | `{"team": str, "name": str, "position": Vector3, "rotation": Vector3, "color": Rgb }` | Un satellite a été créé                                           |
+| `remove`  | `{"team": str, "name": str}`                             | Un satellite a été supprimé                                       |
+| `ping`    | `{"team": str, "name": str}`                             | Un satellite a été pingué                                         |
+| `laser`   | `{"team": str, "name": str}`                             | Un satellite a tiré un laser                                      |
+| `update`  | `UpdateEvent`                                            | Un satellite a changé (seuls les champs modifiés sont définis)    |
+| `open`    | `None`                                                   | Connexion SSE établie ou rétablie                                 |
+| `error`   | `NeonDawnError`                                          | Erreur de connexion                                               |
+
+<Callout type="info" title="Évènement update">
+	Dans `update`, `name` est l'**ancien** nom du satellite. `newName` n'est
+	défini que s'il a été renommé.
+</Callout>
+
+### Arrêter l'écoute
+
+```py
+# Ferme la connexion SSE et supprime tous les abonnements
+nd.stop_listening()
+
+# Ferme tout (à appeler quand vous avez terminé)
+nd.dispose()
+```
+
+## Gestion des erreurs
+
+Toutes les erreurs du serveur sont levées sous forme de `NeonDawnError`, avec le code HTTP (`status`) et le message du serveur (en français).
+
+```py
+import { NeonDawnError } from "neondawn";
+
+try:
+	nd.create("ND0511")
+except neondawn.NeonDawnError as err:
+	if err.is_name_taken:
+		print("Ce nom est déjà pris")
+	elif err.is_team_full:
+		print("Votre équipe a déjà 10 satellites")
+	elif err.is_invalid_team:
+		print("Token invalide")
+	else:
+		print(f"Erreur {err.status} : {err.message}")
+```
+
+| Propriété       | Condition                                           |
+| --------------- | --------------------------------------------------- |
+| `is_invalid_team` | Token d'équipe inconnu (401)                        |
+| `is_not_found`    | Satellite introuvable (404)                         |
+| `is_name_taken`   | Nom déjà pris (400 à la création, 409 au renommage) |
+| `is_team_full`    | Équipe pleine (10 satellites max)                   |

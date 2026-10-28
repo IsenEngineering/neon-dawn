@@ -1,0 +1,105 @@
+---
+title: Satellite
+description: Piloter un de vos satellites avec Python.
+---
+
+Obtenu via `nd.create()`, `nd.satellite()` ou `nd.satellites()`. Le `name` est mis à jour automatiquement après un appel à `set_name()`.
+
+## `Satellite.set_position(position)`
+
+Déplace le satellite à la position donnée.
+
+```python
+# Satellite.set_position(position: Vector3) -> None
+sat.set_position((10, 0, 5))
+```
+
+## `Satellite.set_rotation(rotation)`
+
+Oriente le satellite. Les angles sont exprimés en radians.
+
+```python
+# Satellite.set_rotation(rotation: Vector3) -> None
+sat.set_rotation((0, 1.5708, 0))
+```
+
+## `Satellite.set(position=None, rotation=None)`
+
+Définit la position, la rotation, ou les deux en une seule requête.
+
+```python
+# Satellite.set(
+#     position: Vector3 | None = None,
+#     rotation: Vector3 | None = None
+# ) -> None
+
+sat.set(position=(10, 0, 5), rotation=(0, 3.14159, 0))
+
+# Modifie uniquement la rotation
+sat.set(rotation=(0, 3.14159, 0))
+```
+
+## `Satellite.set_color(color)`
+
+Change la couleur du satellite. La couleur peut être un tuple ou une liste RGB, une chaîne hexadécimale ou un entier.
+
+```python
+# Satellite.set_color(color: ColorInput) -> None
+sat.set_color("#ff0000")
+sat.set_color((255, 0, 0))
+sat.set_color([255, 0, 0])
+sat.set_color(0xff0000)
+```
+
+## `Satellite.set_name(new_name)`
+
+Renomme le satellite. Lève une erreur si le nom est déjà pris.
+
+```python
+# Satellite.set_name(new_name: str) -> None
+sat.set_name("ND0511")
+print(sat.name)  # "ND0511"
+```
+
+## `Satellite.ping()`
+
+Fait pulser la LED du satellite.
+
+```python
+# Satellite.ping() -> None
+sat.ping()
+```
+
+## `Satellite.fire()`
+
+Tire un laser droit devant et renvoie le point d’arrivée ainsi que la cible touchée.
+
+`fire()` renvoie un dictionnaire contenant :
+
+- `end` : un tuple `(x, y, z)` indiquant le point d’arrivée du laser.
+- `hit` : un dictionnaire dont le champ `kind` indique le type de cible :
+  - `{"kind": "none"}` : aucune cible touchée.
+  - `{"kind": "iss"}` : la station spatiale internationale touchée.
+  - `{"kind": "earth", "lat": ..., "lng": ...}` : la Terre touchée, avec sa latitude et sa longitude.
+  - `{"kind": "satellite", "team": ..., "name": ...}` : un satellite touché, avec son équipe et son nom.
+
+```python
+# Satellite.fire() -> LaserResult
+result = sat.fire()
+end = result["end"]
+hit = result["hit"]
+
+if hit["kind"] == "earth":
+    print(f"Terre touchée : {hit['lat']}, {hit['lng']}")
+elif hit["kind"] == "satellite":
+    print(f"Touché : {hit['team']}/{hit['name']}")
+```
+
+## `Satellite.delete()`
+
+Supprime définitivement le satellite.
+
+```python
+# Satellite.delete() -> None
+sat.delete()
+```

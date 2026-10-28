@@ -1,0 +1,75 @@
+---
+title: Client
+description: Créer le client et gérer vos satellites avec Python.
+---
+
+## Constructeur
+
+```python
+from neondawn import NeonDawn
+
+nd = NeonDawn(
+    token="VOTRE_TOKEN",
+    base_url="https://neondawn.isenengineering.fr/api",
+)
+```
+
+## `NeonDawn.create(name)`
+
+Crée un satellite (10 maximum par équipe) et renvoie un objet `Satellite`.
+
+```python
+# NeonDawn.create(name: str) -> Satellite
+sat = nd.create("ND0511")
+```
+
+## `NeonDawn.satellite(name)`
+
+Crée un objet `Satellite` pour un satellite existant, sans appel réseau.
+
+```python
+# NeonDawn.satellite(name: str) -> Satellite
+sat = nd.satellite("alpha")
+```
+
+## `NeonDawn.satellites()`
+
+Renvoie les satellites de votre équipe sous forme d’objets `Satellite`.
+
+```python
+# NeonDawn.satellites() -> list[Satellite]
+for sat in nd.satellites():
+    sat.ping()
+```
+
+## `NeonDawn.list()`
+
+Renvoie les données de tous les satellites de votre équipe : nom, position, rotation et couleur.
+
+```python
+# NeonDawn.list() -> list[SatelliteData]
+data = nd.list()
+print(data[0]["position"])
+```
+
+Les positions et rotations sont des tuples de trois nombres. Les couleurs sont renvoyées sous forme de tuples RGB.
+
+## `NeonDawn.bulk_set(updates)`
+
+Déplace ou oriente plusieurs satellites en une seule requête. L’opération est tout ou rien : si un satellite n’existe pas, aucun n’est modifié.
+
+```python
+# NeonDawn.bulk_set(updates: dict[str, TransformUpdate]) -> None
+nd.bulk_set({
+    "ND0512": {"position": (10, 0, 0), "rotation": (0, 0, 0)},
+    "ND1211": {"rotation": (0, 3.14159, 0)},
+})
+```
+
+## `NeonDawn.dispose()`
+
+Ferme les abonnements aux évènements et la session HTTP. À appeler à la fin du programme si vous n’utilisez pas le gestionnaire de contexte.
+
+```python
+nd.dispose()
+```

@@ -7,7 +7,7 @@ use tracing::{Level, event, subscriber};
 
 use crate::satellites::SatellitePool;
 
-const SAVE_INTERVAL: Duration = Duration::from_secs(120);
+const SAVE_INTERVAL: Duration = Duration::from_secs(60 * 5);
 
 /// écoute sur le port 80 et sert le router donné.
 /// Sauvegarde les satellites toutes les 120s et à l'arrêt (Ctrl+C / SIGTERM).

@@ -1,13 +1,96 @@
 ---
 title: Simulation
-description: todo
+description: Comprendre la simulation 3D, son système de coordonnées, ses paramètres et le suivi en direct.
 icon: Move3d
 ---
 
-Une explication de la simulation
-- système de coordonnées
-- paramètres
-- taille de la Terre
-- rotation ...
+La **simulation** est la vue 3D : la Terre, l'ISS et les satellites de toutes les équipes, mis à jour en direct.\
+Cette page explique comment elle est construite pour que tu saches ce que tu vois et pourquoi.
 
-expliquer aussi que tout le monde peut suivre la simulation en direct, ça peut motiver les équipes
+## Suivre la simulation en direct
+
+Tout le monde peut suivre la simulation en direct, sans compte ni token. Chaque mouvement, changement de couleur, ping ou tir laser envoyé par une équipe apparaît immédiatement à l'écran.
+
+Concrètement, la page reçoit un flux d'évènements du serveur (`/api/events`). Au moment de la connexion, elle reçoit un instantané complet de la flotte, puis seulement les changements au fil du temps. Tu peux donc **voir l'effet de ton code tout de suite** : c'est une bonne motivation pour l'équipe, et un excellent moyen de repérer un satellite qui part dans la mauvaise direction.
+
+## Système de coordonnées
+
+La scène est en **3 dimensions** et utilise les axes X (Horizontal), Y (Vertical) et Z (profondeur).
+
+- L'entièreté du système ne corresponds pas à la réalité, il s'agit d'une simulation **très très** simplifiée.
+- Le **centre du repère `(0, 0, 0)`** est le centre de la Terre.
+- Une **position** est un triplet `[x, y, z]` et une **rotation** est un triplet d'angles `[x, y, z]` **en radians**.
+- Les satellites sont mis à l'échelle à `0.005` par rapport à la Terre : leurs coordonnées sont donc exprimées dans les unités de la scène, pas en mètres.
+
+
+## Les paramètres de la simulation
+
+Les valeurs ci-dessous sont celles du code actuel. Elles peuvent évoluer, mais elles donnent l'ordre de grandeur de ce que tu observes.
+
+| Élément | Valeur | Remarque |
+|---------|--------|----------|
+| Rayon de la Terre | `1` unité | Référence de l'échelle de la scène. |
+| Rotation de la Terre | `0.01` rad/s | Une rotation complète en environ **10,5 min**. |
+| Vitesse angulaire de l'ISS | `0.01` rad/s | Un tour complet en environ **10,5 min**. |
+| Taille du modèle de l'ISS | `0.001` | Mise à l'échelle du modèle 3D. |
+
+### La Terre
+
+- Elle est modélisée par une **sphère** de rayon `1` posée au centre de la scène.
+- Elle est recouverte d'une **texture de carte du monde**, au format `webp` par défaut ou `svg` (plus détaillé mais plus lourd à charger et moins compatible).
+- Elle tourne en continu autour de son axe Y, à partir de l'orientation initiale de `π/2`.
+
+```ts
+// calcule de la rotation de la Terre
+// EARTH_SPIN_SPEED = 0.01 rad/s
+// pi = 3.1415
+// t_s = temps système en secondes 
+// (secondes écoulées depuis le 1er janvier 1970 00:00:00 UTC)
+earth.rotation.y = (pi/2 + EARTH_SPIN_SPEED * t_s) % (2*pi)
+```
+
+### L'ISS
+
+- L'ISS suit une **orbite circulaire dans le plan XY**.
+- Sa position ne dépend que du temps système en secondes : elle n'est pas stockée. **Tous les spectateurs voient donc l'ISS au même endroit au même instant.**
+- Son orbite passe par l'axe Y, c'est-à-dire par l'axe de rotation de la Terre. Autrement dit, elle passe au-dessus des pôles.
+
+```ts
+// calcule de l'angle de rotation de l'ISS
+// ISS_ANGULAR_SPEED = 0.01 rad/s
+const angle = (ISS_ANGULAR_SPEED * t_s) % (2*pi)
+```
+
+<Callout type="info">
+  L'échelle n'est **pas réaliste**. Dans la réalité, l'ISS orbite à environ 400 km d'altitude, soit à peu près `1,07` rayon terrestre depuis le centre de la Terre. Ici, la distance n'est pas bonne, et l'inclinaison de son orbite (90°) n'est pas celle de l'ISS réelle (environ 51,6°). La simulation illustre le mouvement, pas une trajectoire exacte.
+</Callout>
+
+### Les satellites
+
+- Chaque satellite est défini par un **nom**, une **position**, une **rotation** et une **couleur**.
+- Un satellite a une **lumière** qui prend sa couleur, et une **trace** qui retrace sa trajectoire.
+- Les satellites sont affichés en une seule opération de rendu, ce qui permet d'en afficher un grand nombre sans ralentir la page.
+
+## Régler l'affichage
+
+Le menu **Paramètres** permet de changer l'apparence. Ces réglages sont enregistrés dans ton navigateur, pas pour toute l'équipe.
+
+| Réglage | Options | Effet |
+|---------|---------|-------|
+| Shader | `dither`, `bloom`, `shift` | Effet visuel appliqué à la scène. |
+| Format des textures | `svg`, `webp` | Détail de la carte de la Terre et temps de chargement. |
+| FOV | `65`, `80`, `95` | Largeur du champ de vision de la caméra. |
+| Qualité | `1`, `2`, `3` | Niveau de qualité du rendu. |
+| Qualité ISS | `low poly`, `fidèle` | Modèle 3D de l'ISS (léger ou détaillé). |
+| Notifications | Activées, Désactivées | Messages d'information affichés dans l'interface. La touche `N` les masque temporairement. |
+
+<Callout type="info">
+  Si la page se comporte mal (texture figée, ISS absente…), essaie d'abord **Recharger la page**. Le bouton **Reset** efface tous tes réglages locaux.
+</Callout>
+
+## Naviguer dans la scène
+
+- Par défaut, la caméra est centrée sur la **Terre**.
+- Tu peux **suivre** la Terre, l'ISS ou un satellite précis depuis le menu des satellites : la caméra reste centrée sur la cible pendant qu'elle se déplace.
+- La caméra tourne autour de la cible sélectionnée grâce à la souris (`OrbitControls`).
+- Raccourcis clavier : la touche `Espace` ouvre/ferme le panneau des satellites, et `R` agrandit/réduit l'interface (comme le bouton d'agrandissement).
