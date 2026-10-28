@@ -12,10 +12,10 @@ const SAVE_INTERVAL: Duration = Duration::from_secs(60 * 5);
 /// écoute sur le port 80 et sert le router donné.
 /// Sauvegarde les satellites toutes les 120s et à l'arrêt (Ctrl+C / SIGTERM).
 pub async fn serve(app: Router, satellites: SatellitePool) -> Result<()> {
-    let listener = TcpListener::bind("0.0.0.0:80").await?;
+    let listener = TcpListener::bind("0.0.0.0:5173").await?;
     let app_with_connect_info = app.into_make_service_with_connect_info::<SocketAddr>();
 
-    event!(Level::INFO, "Listening on localhost:80");
+    event!(Level::INFO, "Listening on localhost:5173");
 
     let autosave = tokio::spawn(autosave(satellites.clone()));
 

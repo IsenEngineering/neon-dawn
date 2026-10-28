@@ -1,7 +1,5 @@
 Simulation backend
  - objectives register
- - ws
- - client stream
 
 Simulation docs
  - écrire une interface pour intéragir avec les satellites

@@ -4,10 +4,12 @@ use tower_http::services::{ServeDir, ServeFile};
 use tracing::{Level, event};
 
 mod events;
+mod operations;
 mod routes;
 mod satellites;
 mod server;
 mod team;
+mod websocket;
 
 #[derive(Clone)]
 pub struct Etat {

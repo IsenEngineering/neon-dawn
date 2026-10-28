@@ -3,8 +3,8 @@
 	"info": {
 		"title": "NEON-DAWN Simulation API",
 		"version": "0.1.0",
-		"description": "API du serveur de simulation NEON-DAWN.\n\nCette API permet de **créer, déplacer, personnaliser et supprimer des satellites** (jusqu'à 10 par équipe), et de **suivre en direct** tout ce qui se passe dans la simulation.\n\n### Comment ça marche ?\n- Chaque équipe possède un **token** secret (une sorte de mot de passe). Il se place dans l'URL, juste après `/api/`. Exemple : `/api/MON_TOKEN/ABCD1234`.\n- Le serveur retient les satellites de chaque équipe et les sauvegarde automatiquement toutes les 2 minutes (et à l'arrêt du serveur).\n- Quand quelque chose change (un satellite est créé, déplacé, etc.), tous les clients connectés à `/api/events` sont prévenus en temps réel.\n\n### Les erreurs\nQuand une requête échoue, le serveur renvoie un **code HTTP** (400, 401, 404...) et un **message en texte brut** (pas du JSON) qui explique le problème, en français.\n\n### Où trouver quoi ?\n- `/api/...` : cette API.\n- `/docs` : la documentation.\n- `/` : l'application de simulation (client).",
-		"x-notes": "Les cooldowns (délais minimum entre deux appels) de customize, ping et laser sont prévus mais ne sont pas encore appliqués par le serveur."
+		"description": "API du serveur de simulation NEON-DAWN.\n\nCette API permet de **créer, déplacer, personnaliser et supprimer des satellites** (jusqu'à 10 par équipe), et de **suivre en direct** tout ce qui se passe dans la simulation.\n\n### Comment ça marche ?\n- Chaque équipe possède un **token** secret (une sorte de mot de passe). Il se place dans l'URL, juste après `/api/`. Exemple : `/api/MON_TOKEN/ABCD1234`.\n- Le serveur retient les satellites de chaque équipe et les sauvegarde automatiquement toutes les 5 minutes (et à l'arrêt du serveur).\n- Quand quelque chose change (un satellite est créé, déplacé, etc.), tous les clients connectés à `/api/events` (ou `/api/ws`) sont prévenus en temps réel.\n\n### Les erreurs\nQuand une requête échoue, le serveur renvoie un **code HTTP** (400, 401, 404...) et un **message en texte brut** (pas du JSON) qui explique le problème, en français.\n\n### Où trouver quoi ?\n- `/api/...` : cette API.\n- `/docs` : la documentation.\n- `/` : l'application de simulation (client).",
+		"x-notes": "Les cooldowns (délais minimum entre deux appels) de la création de satellite (register), de customize, de ping et de laser sont prévus mais ne sont pas encore appliqués par le serveur."
 	},
 	"servers": [
 		{
@@ -32,7 +32,7 @@
 				"tags": ["evenements"],
 				"operationId": "events",
 				"summary": "Suivre les évènements en direct (SSE)",
-				"description": "Ouvre une connexion qui reste ouverte, et par laquelle le serveur **t'envoie des nouvelles dès qu'il y en a**, sans que tu aies besoin de redemander. On appelle cela le **SSE** (*Server-Sent Events*). Dans un navigateur, on l'utilise avec [`EventSource`](https://developer.mozilla.org/fr/docs/Web/API/EventSource).\n\nCette route **ne demande pas de token** : tout le monde peut observer la simulation.\n\n### Ce que tu reçois\n1. **Tout de suite** : un message de synchronisation (type `s`) qui contient l'état complet de tous les satellites de toutes les équipes. Cela te permet de partir d'une base à jour.\n2. **Ensuite** : un message à chaque changement.\n\n### Le format d'un message\nLe champ `data` de chaque message SSE est un **texte JSON** à décoder. Ce JSON est un **tableau d'évènements** (un « lot »). Les changements très rapprochés du même satellite (position, rotation, couleur) sont regroupés pour alléger le trafic.\n\nChaque évènement est lui-même un **petit tableau** dont la **première valeur indique le type** :\n\n| Type | Signification | Contenu du tableau |\n|------|---------------|--------------------|\n| `s` | Synchronisation complète | `[\"s\", [[équipe, [satellite, ...]], ...]]` |\n| `a` | Satellite ajouté | `[\"a\", équipe, nom, position, rotation, couleur]` |\n| `r` | Satellite supprimé | `[\"r\", équipe, nom]` |\n| `p` | Ping | `[\"p\", équipe, nom]` |\n| `l` | Laser tiré | `[\"l\", équipe, nom]` |\n| `u` | Mise à jour | `[\"u\", équipe, nom, nouveau_nom, couleur, position, rotation]` |\n\nUn `satellite` dans un message `s` a la forme `[nom, position, rotation, couleur]`.\n\n### Bon à savoir\n- Dans l'évènement `u`, les valeurs qui n'ont pas changé valent `null`. `nom` est l'**ancien** nom du satellite ; `nouveau_nom` n'est renseigné que s'il a été renommé.\n- Les couleurs sont envoyées en **hexadécimal sans `#`** (ex. `ff0000` pour rouge).\n- Les positions et rotations sont arrondies à **4 décimales**.\n- Le serveur envoie aussi régulièrement des messages « je suis toujours là » (*keep-alive*). `EventSource` les ignore tout seul.\n- Si ton client est trop lent et rate des messages, le serveur lui renvoie automatiquement un message de synchronisation `s` pour qu'il se remette à jour.",
+				"description": "Ouvre une connexion qui reste ouverte, et par laquelle le serveur **t'envoie des nouvelles dès qu'il y en a**, sans que tu aies besoin de redemander. On appelle cela le **SSE** (*Server-Sent Events*). Dans un navigateur, on l'utilise avec [`EventSource`](https://developer.mozilla.org/fr/docs/Web/API/EventSource).\n\nCette route **ne demande pas de token** : tout le monde peut observer la simulation. Le même flux est aussi disponible en WebSocket sur `/api/ws` (voir cette route).\n\n### Ce que tu reçois\n1. **Tout de suite** : un message de synchronisation (type `s`) qui contient l'état complet de tous les satellites de toutes les équipes. Cela te permet de partir d'une base à jour.\n2. **Ensuite** : un message à chaque changement.\n\n### Le format d'un message\nLe champ `data` de chaque message SSE est un **texte JSON** à décoder. Ce JSON est un **tableau d'évènements** (un « lot »). Les changements très rapprochés du même satellite (position, rotation, couleur) sont regroupés pour alléger le trafic.\n\nChaque évènement est lui-même un **petit tableau** dont la **première valeur indique le type** :\n\n| Type | Signification | Contenu du tableau |\n|------|---------------|--------------------|\n| `s` | Synchronisation complète | `[\"s\", [[équipe, [satellite, ...]], ...]]` |\n| `a` | Satellite ajouté | `[\"a\", équipe, nom, position, rotation, couleur]` |\n| `r` | Satellite supprimé | `[\"r\", équipe, nom]` |\n| `p` | Ping | `[\"p\", équipe, nom]` |\n| `l` | Laser tiré | `[\"l\", équipe, nom]` |\n| `u` | Mise à jour | `[\"u\", équipe, nom, nouveau_nom, couleur, position, rotation]` |\n\nUn `satellite` dans un message `s` a la forme `[nom, position, rotation, couleur]`.\n\n### Bon à savoir\n- Dans l'évènement `u`, les valeurs qui n'ont pas changé valent `null`. `nom` est l'**ancien** nom du satellite ; `nouveau_nom` n'est renseigné que s'il a été renommé.\n- Les couleurs sont envoyées en **hexadécimal sans `#`** (ex. `ff0000` pour rouge).\n- Les positions et rotations sont arrondies à **4 décimales**.\n- Le serveur envoie aussi régulièrement des messages « je suis toujours là » (*keep-alive*). `EventSource` les ignore tout seul.\n- Si ton client est trop lent et rate des messages, le serveur lui renvoie automatiquement un message de synchronisation `s` pour qu'il se remette à jour.",
 				"responses": {
 					"200": {
 						"description": "Flux SSE ouvert. Chaque message contient un lot d'évènements en JSON.",
@@ -70,7 +70,20 @@
 				}
 			}
 		},
-		"/{token}": {
+		"/ws": {
+					"get": {
+						"tags": ["evenements"],
+						"operationId": "websocket",
+						"summary": "Suivre les évènements et envoyer des commandes (WebSocket)",
+						"description": "Ouvre une connexion **WebSocket** bidirectionnelle sur `/api/ws`. C'est une alternative à `/events` : elle transmet les **mêmes évènements**, et permet en plus d'envoyer des **commandes** sur la même connexion, sans nouvelle requête HTTP.\n\nComme `/events`, cette route **ne demande pas de token** pour observer la simulation. Chaque commande, en revanche, contient le token de l'équipe.\n\n### Serveur vers client\nChaque message texte est un **lot d'évènements**, au même format que le champ `data` du SSE (voir `/events`). Le premier message est toujours le snapshot `sync` (type `s`).\n\n### Client vers serveur\nChaque message texte est une **commande** au format JSON, identifiée par son champ `action` (voir les schémas `WsRequest`, `WsController`, `WsControllers` et `WsPing`). Par exemple, une commande `controller` contient `action`, `token`, `name` et `data`, où `data` est la mise à jour à appliquer.\n\n| `action` | Champs | Équivalent HTTP |\n|---|---|---|\n| `controller` | `token`, `name`, `data` | `PATCH /{token}/{name}/controller` |\n| `controllers` | `token`, `data` | `PATCH /{token}/controller` |\n| `ping` | `token`, `name` | `GET /{token}/{name}/ping` |\n\nLes autres actions (création, suppression, personnalisation, laser) ne sont disponibles que sur les routes HTTP.\n\n**Aucune réponse n'est renvoyée** à une commande : le résultat se lit dans les évènements reçus. Une commande illisible ou refusée (token inconnu, satellite introuvable...) est seulement journalisée côté serveur, et la connexion reste ouverte.",
+						"responses": {
+							"101": {
+								"description": "Connexion WebSocket ouverte. Les messages suivent le format décrit ci-dessus."
+							}
+						}
+					}
+				},
+				"/{token}": {
 			"parameters": [{ "$ref": "#/components/parameters/Token" }],
 			"get": {
 				"tags": ["satellites"],
@@ -322,7 +335,11 @@
 											"hit": { "kind": "earth", "lat": 48.85, "lng": 2.35 }
 										}
 									},
-									"satellite": {
+									"iss": {
+																			"summary": "L'ISS est touchée",
+																			"value": { "end": [-4.9, 0, 0], "hit": { "kind": "iss" } }
+																		},
+																		"satellite": {
 										"summary": "Un autre satellite est touché",
 										"value": {
 											"end": [-3, 0, 0],
@@ -521,7 +538,47 @@
 					}
 				}
 			},
-			"EventBatch": {
+			"WsRequest": {
+							"description": "Une commande envoyée sur la connexion WebSocket. Le champ `action` indique son type.",
+							"oneOf": [
+								{ "$ref": "#/components/schemas/WsController" },
+								{ "$ref": "#/components/schemas/WsControllers" },
+								{ "$ref": "#/components/schemas/WsPing" }
+							],
+							"discriminator": { "propertyName": "action" }
+						},
+						"WsController": {
+							"type": "object",
+							"description": "Déplace ou oriente un satellite (même effet que `PATCH /{token}/{name}/controller`).",
+							"required": ["action", "token", "name", "data"],
+							"properties": {
+								"action": { "type": "string", "const": "controller" },
+								"token": { "type": "string", "description": "Token secret de l'équipe." },
+								"name": { "type": "string", "description": "Nom du satellite." },
+								"data": { "$ref": "#/components/schemas/TransformUpdate" }
+							}
+						},
+						"WsControllers": {
+							"type": "object",
+							"description": "Déplace ou oriente plusieurs satellites (même effet que `PATCH /{token}/controller`).",
+							"required": ["action", "token", "data"],
+							"properties": {
+								"action": { "type": "string", "const": "controllers" },
+								"token": { "type": "string", "description": "Token secret de l'équipe." },
+								"data": { "$ref": "#/components/schemas/TransformUpdateMap" }
+							}
+						},
+						"WsPing": {
+							"type": "object",
+							"description": "Fait pulser la LED d'un satellite (même effet que `GET /{token}/{name}/ping`).",
+							"required": ["action", "token", "name"],
+							"properties": {
+								"action": { "type": "string", "const": "ping" },
+								"token": { "type": "string", "description": "Token secret de l'équipe." },
+								"name": { "type": "string", "description": "Nom du satellite." }
+							}
+						},
+						"EventBatch": {
 				"type": "array",
 				"description": "Le contenu (`data`) d'un message SSE, une fois décodé depuis le JSON : un **lot** d'évènements. Le lot contient au moins un évènement, et plusieurs si des changements ont été regroupés.",
 				"items": { "$ref": "#/components/schemas/SatelliteEvent" }

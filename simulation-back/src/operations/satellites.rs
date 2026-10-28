@@ -1,0 +1,109 @@
+use super::{OpResult, resolve_team};
+use crate::{
+    Etat,
+    satellites::{AppearanceUpdate, Satellite, SatelliteError, TransformUpdate},
+};
+use axum::http::StatusCode;
+use std::collections::HashMap;
+
+pub async fn list(etat: &Etat, token: &String) -> OpResult<Vec<Satellite>> {
+    let team_id = resolve_team(etat, token)?;
+
+    Ok(etat
+        .satellites_pool
+        .list_satellites(team_id)
+        .await
+        .unwrap_or_default())
+}
+
+/// Register a new satellite for a given team
+pub async fn register(etat: &Etat, token: &String, name: String) -> OpResult<()> {
+    let team_id = resolve_team(etat, token)?;
+
+    let satellite = Satellite {
+        name,
+        position: [0f64, 0f64, 0f64],
+        rotation: [0f64, 0f64, 0f64],
+        color: [255u8, 255u8, 255u8],
+    };
+
+    etat.satellites_pool
+        .register(team_id.to_string(), satellite)
+        .await
+        .map_err(|e| (StatusCode::BAD_REQUEST, e.to_string()))
+}
+
+/// Delete satellite for a given team
+pub async fn delete(etat: &Etat, token: &String, name: &String) -> OpResult<String> {
+    let team_id = resolve_team(etat, token)?;
+
+    etat.satellites_pool
+        .remove(team_id, name)
+        .await
+        .map(|s| s.name)
+        .map_err(|e| (StatusCode::NOT_FOUND, e.to_string()))
+}
+
+/// Update a given satellite's apperance (name, color)
+pub async fn customize(
+    etat: &Etat,
+    token: &String,
+    name: &String,
+    update: AppearanceUpdate,
+) -> OpResult<()> {
+    let team_id = resolve_team(etat, token)?;
+
+    etat.satellites_pool
+        .update_appearance(team_id, name, update)
+        .await
+        .map_err(|e| match e {
+            SatelliteError::NotFound => (StatusCode::NOT_FOUND, e.to_string()),
+            SatelliteError::NameTaken => (StatusCode::CONFLICT, e.to_string()),
+            _ => (StatusCode::BAD_REQUEST, e.to_string()),
+        })
+}
+
+/// Update a given satellite's position and rotation
+pub async fn controller(
+    etat: &Etat,
+    token: &String,
+    name: &String,
+    update: TransformUpdate,
+) -> OpResult<()> {
+    let team_id = resolve_team(etat, token)?;
+
+    etat.satellites_pool
+        .update_transform(team_id, name, update)
+        .await
+        .map_err(|e| match e {
+            SatelliteError::NotFound => (StatusCode::NOT_FOUND, e.to_string()),
+            _ => (StatusCode::BAD_REQUEST, e.to_string()),
+        })
+}
+
+/// Update multiple given satellite's position and rotation
+pub async fn controllers(
+    etat: &Etat,
+    token: &String,
+    updates: HashMap<String, TransformUpdate>,
+) -> OpResult<()> {
+    let team_id = resolve_team(etat, token)?;
+
+    etat.satellites_pool
+        .update_transforms(team_id, updates)
+        .await
+        .map_err(|e| match e {
+            SatelliteError::NotFound => (StatusCode::NOT_FOUND, e.to_string()),
+            _ => (StatusCode::BAD_REQUEST, e.to_string()),
+        })
+}
+
+/// Make a given satellite ping via increasing the brigness of its LED
+pub async fn ping(etat: &Etat, token: &String, name: String) -> OpResult<()> {
+    let team_id = resolve_team(etat, token)?;
+
+    etat.satellites_pool
+        .ping(team_id, name)
+        .await
+        .map_err(|e| (StatusCode::NOT_FOUND, e.to_string()))
+}

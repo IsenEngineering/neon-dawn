@@ -1,4 +1,4 @@
-use crate::Etat;
+use crate::{Etat, websocket};
 use axum::{
     Router,
     routing::{get, patch, post},
@@ -17,6 +17,7 @@ mod register; // cooldown to do (1s)
 pub fn api() -> Router<Etat> {
     Router::new()
         .route("/events", get(events::handle))
+        .route("/ws", get(websocket::handle))
         .route("/{token}", get(list::handle))
         .route(
             "/{token}/{name}",

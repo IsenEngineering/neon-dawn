@@ -1,12 +1,9 @@
+use super::{OpResult, resolve_team};
 use crate::{
     Etat,
     satellites::{SatelliteError, Vector3},
 };
-use axum::{
-    Json,
-    extract::{Path, State},
-    http::StatusCode,
-};
+use axum::http::StatusCode;
 use serde::Serialize;
 use std::{
     f64::consts::{FRAC_PI_2, TAU},
@@ -41,14 +38,8 @@ pub struct LaserResponse {
 }
 
 /// Draw a laser beam from a given satellite and report what it touched
-pub async fn handle(
-    Path((token, name)): Path<(String, String)>,
-    State(etat): State<Etat>,
-) -> Result<Json<LaserResponse>, (StatusCode, String)> {
-    let team_id = etat.team_pool.id_from_token(&token).ok_or((
-        StatusCode::UNAUTHORIZED,
-        "L'équipe n'est pas valide".to_string(),
-    ))?;
+pub async fn fire(etat: &Etat, token: &String, name: String) -> OpResult<LaserResponse> {
+    let team_id = resolve_team(etat, token)?;
 
     let origin = etat
         .satellites_pool
@@ -115,6 +106,5 @@ pub async fn handle(
         .await
         .map_err(|e| (StatusCode::NOT_FOUND, e.to_string()))?;
 
-    let response = LaserResponse { end, hit };
-    Ok(Json(response))
+    Ok(LaserResponse { end, hit })
 }
