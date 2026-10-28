@@ -1,0 +1,16 @@
+{
+	"name": "neon-dawn-helper",
+	"module": "index.ts",
+	"type": "module",
+	"scripts": {
+		"typecheck": "bun check",
+		"bundle": "bun tsdown"
+	},
+	"devDependencies": {},
+	"peerDependencies": {
+		"typescript": "^7"
+	},
+	"dependencies": {
+		"tsdown": "^0.23.3"
+	}
+}

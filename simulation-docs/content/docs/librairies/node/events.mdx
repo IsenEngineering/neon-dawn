@@ -1,0 +1,211 @@
+---
+title: Évènements
+description: Écouter ce qui se passe en direct dans la simulation.
+---
+
+import { TypeTable } from "fumadocs-ui/components/type-table";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+
+La connexion aux évènements s'ouvre au premier abonnement et se ferme quand il n'y en a plus.
+
+## Liste des évènements
+
+<Tabs items={["sync", "add", "remove", "ping", "laser", "update", "open", "error"]}>
+  <Tab value="sync">
+    Envoyé à la connexion, et en cas de retard du client.
+
+    <TypeTable
+      type={{
+        teams: {
+          description: "Satellites de chaque équipe, indexés par nom d'équipe",
+          type: "Record<string, LiveSatellite[]>",
+        },
+      }}
+    />
+
+    ```ts
+    nd.addEventListener("sync", ({ teams }) => {
+      console.log(Object.keys(teams));
+    });
+    ```
+  </Tab>
+
+  <Tab value="add">
+    Un satellite a été créé. Le payload est un `LiveSatellite`.
+
+    <TypeTable
+      type={{
+        team: { description: "Équipe propriétaire", type: "string" },
+        name: { description: "Nom du satellite", type: "string" },
+        position: { description: "Position [x, y, z]", type: "[number, number, number]" },
+        rotation: { description: "Rotation [x, y, z] en radians", type: "[number, number, number]" },
+        color: { description: "Couleur [r, g, b] (0-255)", type: "[number, number, number]" },
+      }}
+    />
+
+    ```ts
+    nd.addEventListener("add", (sat) => {
+      console.log(`Nouveau : ${sat.team}/${sat.name}`);
+    });
+    ```
+  </Tab>
+
+  <Tab value="remove">
+    Un satellite a été supprimé.
+
+    <TypeTable
+      type={{
+        team: { description: "Équipe propriétaire", type: "string" },
+        name: { description: "Nom du satellite supprimé", type: "string" },
+      }}
+    />
+
+    ```ts
+    nd.addEventListener("remove", ({ team, name }) => {
+      console.log(`Supprimé : ${team}/${name}`);
+    });
+    ```
+  </Tab>
+
+  <Tab value="ping">
+    Un satellite a été pingué.
+
+    <TypeTable
+      type={{
+        team: { description: "Équipe propriétaire", type: "string" },
+        name: { description: "Nom du satellite", type: "string" },
+      }}
+    />
+
+    ```ts
+    nd.addEventListener("ping", ({ team, name }) => {
+      console.log(`Ping : ${team}/${name}`);
+    });
+    ```
+  </Tab>
+
+  <Tab value="laser">
+    Un satellite a tiré un laser.
+
+    <TypeTable
+      type={{
+        team: { description: "Équipe propriétaire", type: "string" },
+        name: { description: "Nom du satellite", type: "string" },
+      }}
+    />
+
+    ```ts
+    nd.addEventListener("laser", ({ team, name }) => {
+      console.log(`Laser : ${team}/${name}`);
+    });
+    ```
+  </Tab>
+
+  <Tab value="update">
+    Un satellite a changé. Seuls les champs modifiés sont définis.
+
+    <TypeTable
+      type={{
+        team: { description: "Équipe propriétaire", type: "string" },
+        name: { description: "Ancien nom du satellite", type: "string" },
+        newName: { description: "Nouveau nom (uniquement si renommé)", type: "string" },
+        color: { description: "Nouvelle couleur [r, g, b]", type: "[number, number, number]" },
+        position: { description: "Nouvelle position [x, y, z]", type: "[number, number, number]" },
+        rotation: { description: "Nouvelle rotation [x, y, z] en radians", type: "[number, number, number]" },
+      }}
+    />
+
+    ```ts
+    nd.addEventListener("update", ({ team, name, newName, position }) => {
+      if (newName) console.log(`${name} renommé en ${newName}`);
+      if (position) console.log(`${team}/${name} déplacé`, position);
+    });
+    ```
+  </Tab>
+
+  <Tab value="open">
+    Connexion établie ou rétablie. Pas de payload.
+
+    ```ts
+    nd.addEventListener("open", () => {
+      console.log("Connecté");
+    });
+    ```
+  </Tab>
+
+  <Tab value="error">
+    Erreur de connexion. Le navigateur tente de se reconnecter seul.
+
+    <TypeTable
+      type={{
+        payload: { description: "Évènement d'erreur natif", type: "Event" },
+      }}
+    />
+
+    ```ts
+    nd.addEventListener("error", () => {
+      console.warn("Connexion perdue, reconnexion...");
+    });
+    ```
+  </Tab>
+</Tabs>
+
+## `NeonDawn.addEventListener(event, handler)`
+
+Écoute un évènement. Renvoie une fonction pour se désabonner.
+
+<TypeTable
+  type={{
+    event: {
+      description: "Nom de l'évènement (voir la liste ci-dessus)",
+      type: "EventName",
+      required: true,
+    },
+    handler: {
+      description: "Fonction appelée avec le payload de l'évènement",
+      type: "(payload) => void",
+      required: true,
+    },
+  }}
+/>
+
+```ts
+// NeonDawn.addEventListener<K extends EventName>(event: K, handler: (payload: NeonDawnEvents[K]) => void): () => void
+const off = nd.addEventListener("laser", (e) => {
+  console.log(`${e.team}/${e.name} a tiré`);
+});
+
+off(); // se désabonner
+```
+
+## `NeonDawn.addOnceEvent(event, handler)`
+
+Comme `addEventListener`, mais ne se déclenche qu'une seule fois.
+
+```ts
+// NeonDawn.addOnceEvent<K extends EventName>(event: K, handler: (payload: NeonDawnEvents[K]) => void): () => void
+nd.addOnceEvent("sync", (e) => {
+  console.log("Équipes :", Object.keys(e.teams));
+});
+```
+
+## `NeonDawn.removeEventListener(event, handler)`
+
+Se désabonne à partir du handler d'origine.
+
+```ts
+// NeonDawn.removeEventListener<K extends EventName>(event: K, handler: (payload: NeonDawnEvents[K]) => void): void
+const onPing = (e) => console.log(e.name);
+
+nd.addEventListener("ping", onPing);
+nd.removeEventListener("ping", onPing);
+```
+
+## `NeonDawn.stop_listening()`
+
+Ferme la connexion aux évènements et supprime tous les abonnements.
+
+```ts
+// NeonDawn.stop_listening(): void
+nd.stop_listening();
+```

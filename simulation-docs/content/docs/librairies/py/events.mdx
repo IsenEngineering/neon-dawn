@@ -1,0 +1,158 @@
+---
+title: Évènements
+description: Écouter ce qui se passe en direct dans la simulation avec Python.
+---
+
+La connexion aux évènements SSE s’ouvre au premier abonnement. Elle est arrêtée quand il n’y a plus d’abonnés ou lorsque vous appelez `stop_listening()`.
+
+Les handlers reçoivent leur payload sous forme de dictionnaire. Les positions, rotations et couleurs sont représentées par des tuples.
+
+## Liste des évènements
+
+### `sync`
+
+Envoyé à la connexion et en cas de resynchronisation. Le payload contient les satellites de chaque équipe, indexés par nom d’équipe. Chaque satellite comprend `team`, `name`, `position`, `rotation` et `color`.
+
+```python
+def on_sync(event):
+    teams = event["teams"]
+    print(list(teams.keys()))
+
+nd.on("sync", on_sync)
+```
+
+### `add`
+
+Un satellite a été créé. Le payload contient `team`, `name`, `position`, `rotation` et `color`.
+
+```python
+def on_add(sat):
+    print(f"Nouveau : {sat['team']}/{sat['name']}")
+
+nd.on("add", on_add)
+```
+
+### `remove`
+
+Un satellite a été supprimé. Le payload contient `team` et `name`.
+
+```python
+def on_remove(event):
+    print(f"Supprimé : {event['team']}/{event['name']}")
+
+nd.on("remove", on_remove)
+```
+
+### `ping`
+
+Un satellite a été pingé. Le payload contient `team` et `name`.
+
+```python
+def on_ping(event):
+    print(f"Ping : {event['team']}/{event['name']}")
+
+nd.on("ping", on_ping)
+```
+
+### `laser`
+
+Un satellite a tiré un laser. Le payload contient `team` et `name`.
+
+```python
+def on_laser(event):
+    print(f"Laser : {event['team']}/{event['name']}")
+
+nd.on("laser", on_laser)
+```
+
+### `update`
+
+Un satellite a changé. Le payload contient `team` et `name` — son nom avant la modification — ainsi que les champs modifiés, s’il y en a : `newName`, `color`, `position` ou `rotation`.
+
+```python
+def on_update(event):
+    if "newName" in event:
+        print(f"{event['name']} renommé en {event['newName']}")
+    if "position" in event:
+        print(f"{event['team']}/{event['name']} déplacé", event["position"])
+
+nd.on("update", on_update)
+```
+
+### `open`
+
+La connexion aux évènements est établie ou rétablie. Le handler reçoit `None`.
+
+```python
+def on_open(_):
+    print("Connecté")
+
+nd.on("open", on_open)
+```
+
+### `error`
+
+Une erreur de connexion est survenue. Le handler reçoit l’erreur, qui peut être une `NeonDawnError` ou une autre exception. Le client réessaie de se connecter après une erreur.
+
+```python
+def on_error(error):
+    print(f"Erreur de connexion : {error}")
+
+nd.on("error", on_error)
+```
+
+## `NeonDawn.add_event_listener(event, handler)`
+
+Abonne un handler à un évènement et renvoie une fonction qui permet de se désabonner.
+
+```python
+# NeonDawn.add_event_listener(event: EventName, handler: Handler) -> Callable[[], None]
+def on_laser(event):
+    print(f"{event['team']}/{event['name']} a tiré")
+
+off = nd.add_event_listener("laser", on_laser)
+
+off()  # Se désabonner
+```
+
+Vous pouvez aussi utiliser son alias `nd.on(...)`.
+
+## `NeonDawn.add_once_event(event, handler)`
+
+Comme `add_event_listener()`, mais le handler est appelé une seule fois.
+
+```python
+# NeonDawn.add_once_event(event: EventName, handler: Handler) -> Callable[[], None]
+def on_first_sync(event):
+    print("Équipes :", list(event["teams"].keys()))
+
+nd.add_once_event("sync", on_first_sync)
+```
+
+Son alias est `nd.once(...)`.
+
+## `NeonDawn.remove_event_listener(event, handler)`
+
+Désabonne le handler indiqué. Passez le même objet fonction que lors de l’abonnement.
+
+```python
+# NeonDawn.remove_event_listener(event: EventName, handler: Handler) -> None
+def on_ping(event):
+    print(event["name"])
+
+nd.add_event_listener("ping", on_ping)
+nd.remove_event_listener("ping", on_ping)
+```
+
+Son alias est `nd.off(...)`.
+
+## `NeonDawn.stop_listening()`
+
+Arrête la connexion aux évènements.
+
+```python
+# NeonDawn.stop_listening() -> None
+nd.stop_listening()
+```
+
+Cette méthode arrête la connexion sans supprimer les handlers enregistrés. Pour supprimer tous les abonnements et fermer aussi la session HTTP, appelez `nd.dispose()`.

@@ -1,0 +1,668 @@
+{
+	"openapi": "3.1.0",
+	"info": {
+		"title": "NEON-DAWN Simulation API",
+		"version": "0.1.0",
+		"description": "API du serveur de simulation NEON-DAWN.\n\nCette API permet de **créer, déplacer, personnaliser et supprimer des satellites** (jusqu'à 10 par équipe), et de **suivre en direct** tout ce qui se passe dans la simulation.\n\n### Comment ça marche ?\n- Chaque équipe possède un **token** secret (une sorte de mot de passe). Il se place dans l'URL, juste après `/api/`. Exemple : `/api/MON_TOKEN/ABCD1234`.\n- Le serveur retient les satellites de chaque équipe et les sauvegarde automatiquement toutes les 2 minutes (et à l'arrêt du serveur).\n- Quand quelque chose change (un satellite est créé, déplacé, etc.), tous les clients connectés à `/api/events` sont prévenus en temps réel.\n\n### Les erreurs\nQuand une requête échoue, le serveur renvoie un **code HTTP** (400, 401, 404...) et un **message en texte brut** (pas du JSON) qui explique le problème, en français.\n\n### Où trouver quoi ?\n- `/api/...` : cette API.\n- `/docs` : la documentation.\n- `/` : l'application de simulation (client).",
+		"x-notes": "Les cooldowns (délais minimum entre deux appels) de customize, ping et laser sont prévus mais ne sont pas encore appliqués par le serveur."
+	},
+	"servers": [
+		{
+			"url": "/api",
+			"description": "Toutes les routes de l'API commencent par /api"
+		}
+	],
+	"tags": [
+		{
+			"name": "evenements",
+			"description": "Suivre la simulation en temps réel."
+		},
+		{
+			"name": "satellites",
+			"description": "Créer, lister, personnaliser et supprimer les satellites d'une équipe, et leur faire faire des actions (ping, laser)."
+		},
+		{
+			"name": "controles",
+			"description": "Déplacer et orienter les satellites (position et rotation)."
+		}
+	],
+	"paths": {
+		"/events": {
+			"get": {
+				"tags": ["evenements"],
+				"operationId": "events",
+				"summary": "Suivre les évènements en direct (SSE)",
+				"description": "Ouvre une connexion qui reste ouverte, et par laquelle le serveur **t'envoie des nouvelles dès qu'il y en a**, sans que tu aies besoin de redemander. On appelle cela le **SSE** (*Server-Sent Events*). Dans un navigateur, on l'utilise avec [`EventSource`](https://developer.mozilla.org/fr/docs/Web/API/EventSource).\n\nCette route **ne demande pas de token** : tout le monde peut observer la simulation.\n\n### Ce que tu reçois\n1. **Tout de suite** : un message de synchronisation (type `s`) qui contient l'état complet de tous les satellites de toutes les équipes. Cela te permet de partir d'une base à jour.\n2. **Ensuite** : un message à chaque changement.\n\n### Le format d'un message\nLe champ `data` de chaque message SSE est un **texte JSON** à décoder. Ce JSON est un **tableau d'évènements** (un « lot »). Les changements très rapprochés du même satellite (position, rotation, couleur) sont regroupés pour alléger le trafic.\n\nChaque évènement est lui-même un **petit tableau** dont la **première valeur indique le type** :\n\n| Type | Signification | Contenu du tableau |\n|------|---------------|--------------------|\n| `s` | Synchronisation complète | `[\"s\", [[équipe, [satellite, ...]], ...]]` |\n| `a` | Satellite ajouté | `[\"a\", équipe, nom, position, rotation, couleur]` |\n| `r` | Satellite supprimé | `[\"r\", équipe, nom]` |\n| `p` | Ping | `[\"p\", équipe, nom]` |\n| `l` | Laser tiré | `[\"l\", équipe, nom]` |\n| `u` | Mise à jour | `[\"u\", équipe, nom, nouveau_nom, couleur, position, rotation]` |\n\nUn `satellite` dans un message `s` a la forme `[nom, position, rotation, couleur]`.\n\n### Bon à savoir\n- Dans l'évènement `u`, les valeurs qui n'ont pas changé valent `null`. `nom` est l'**ancien** nom du satellite ; `nouveau_nom` n'est renseigné que s'il a été renommé.\n- Les couleurs sont envoyées en **hexadécimal sans `#`** (ex. `ff0000` pour rouge).\n- Les positions et rotations sont arrondies à **4 décimales**.\n- Le serveur envoie aussi régulièrement des messages « je suis toujours là » (*keep-alive*). `EventSource` les ignore tout seul.\n- Si ton client est trop lent et rate des messages, le serveur lui renvoie automatiquement un message de synchronisation `s` pour qu'il se remette à jour.",
+				"responses": {
+					"200": {
+						"description": "Flux SSE ouvert. Chaque message contient un lot d'évènements en JSON.",
+						"content": {
+							"text/event-stream": {
+								"schema": {
+									"$ref": "#/components/schemas/EventBatch"
+								},
+								"examples": {
+									"sync": {
+										"summary": "Premier message : synchronisation",
+										"value": [
+											[
+												"s",
+												[
+													[
+														"id-equipe-1",
+														[["ABCD1234", [1.5, 0, 0], [0, 0, 0], "ffffff"]]
+													]
+												]
+											]
+										]
+									},
+									"lot": {
+										"summary": "Un lot avec un déplacement et un ping",
+										"value": [
+											["u", "id-equipe-1", "ABCD1234", null, null, [2, 0, 0], null],
+											["p", "id-equipe-1", "ABCD1234"]
+										]
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/{token}": {
+			"parameters": [{ "$ref": "#/components/parameters/Token" }],
+			"get": {
+				"tags": ["satellites"],
+				"operationId": "listSatellites",
+				"summary": "Lister les satellites d'une équipe",
+				"description": "Renvoie tous les satellites de l'équipe. Si l'équipe n'a encore aucun satellite, la réponse est une liste vide `[]` (ce n'est pas une erreur).",
+				"responses": {
+					"200": {
+						"description": "Liste des satellites de l'équipe (vide si l'équipe n'en a pas).",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "array",
+									"items": {
+										"$ref": "#/components/schemas/Satellite"
+									}
+								}
+							}
+						}
+					},
+					"401": { "$ref": "#/components/responses/InvalidTeam" }
+				}
+			}
+		},
+		"/{token}/{name}": {
+			"parameters": [
+				{ "$ref": "#/components/parameters/Token" },
+				{ "$ref": "#/components/parameters/SatelliteName" }
+			],
+			"post": {
+				"tags": ["satellites"],
+				"operationId": "registerSatellite",
+				"summary": "Créer un satellite",
+				"description": "Crée un satellite pour l'équipe. Il apparaît **au centre** (position `[0, 0, 0]`), **sans rotation** (`[0, 0, 0]`) et de couleur **blanche** (`[255, 255, 255]`). Il n'y a pas de corps de requête : le nom est dans l'URL.\n\nLa création échoue (erreur `400`) si :\n- le nom est invalide (voir les règles sur le paramètre `name`) ;\n- l'équipe a déjà atteint la limite de **10 satellites** ;\n- un satellite de l'équipe porte déjà ce nom.\n\nUn évènement `a` est envoyé à tous les clients connectés à `/events`.",
+				"responses": {
+					"201": { "description": "Satellite créé." },
+					"400": {
+						"description": "Nom invalide, nom déjà utilisé dans l'équipe, ou équipe pleine (10 satellites maximum). Le corps de la réponse explique laquelle de ces erreurs s'est produite.",
+						"content": {
+							"text/plain": {
+								"schema": { "type": "string" },
+								"examples": {
+									"nomInvalide": {
+										"summary": "Nom invalide",
+										"value": "le nom doit contenir au maximum 4 lettres majuscules et 6 chiffres"
+									},
+									"nomPris": {
+										"summary": "Nom déjà pris",
+										"value": "un satellite porte déjà ce nom de code dans l'équipe"
+									},
+									"equipePleine": {
+										"summary": "Équipe pleine",
+										"value": "l'équipe a déjà atteint la limite de 10 satellites"
+									}
+								}
+							}
+						}
+					},
+					"401": { "$ref": "#/components/responses/InvalidTeam" }
+				}
+			},
+			"delete": {
+				"tags": ["satellites"],
+				"operationId": "deleteSatellite",
+				"summary": "Supprimer un satellite",
+				"description": "Supprime définitivement le satellite de l'équipe. Un évènement `r` est envoyé à tous les clients connectés à `/events`.",
+				"responses": {
+					"200": {
+						"description": "Satellite supprimé. Le corps de la réponse est le nom du satellite supprimé.",
+						"content": {
+							"text/plain": {
+								"schema": { "type": "string" },
+								"example": "ABCD1234"
+							}
+						}
+					},
+					"401": { "$ref": "#/components/responses/InvalidTeam" },
+					"404": { "$ref": "#/components/responses/NotFound" }
+				}
+			}
+		},
+		"/{token}/{name}/customize": {
+			"parameters": [
+				{ "$ref": "#/components/parameters/Token" },
+				{ "$ref": "#/components/parameters/SatelliteName" }
+			],
+			"patch": {
+				"tags": ["satellites"],
+				"operationId": "customizeSatellite",
+				"summary": "Changer le nom et/ou la couleur d'un satellite",
+				"description": "Modifie l'apparence d'un satellite. Tous les champs du corps sont **facultatifs** : n'envoie que ce que tu veux changer.\n\nUn évènement `u` est envoyé à tous les clients connectés à `/events`.\n\n**À noter :** un délai minimum de 1 seconde entre deux appels est prévu, mais **n'est pas encore appliqué** par le serveur.",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/AppearanceUpdate"
+							},
+							"examples": {
+								"couleur": {
+									"summary": "Passer le satellite en rouge",
+									"value": { "color": [255, 0, 0] }
+								},
+								"renommer": {
+									"summary": "Renommer le satellite",
+									"value": { "name": "NEWS01" }
+								}
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": { "description": "Satellite mis à jour." },
+					"400": {
+						"description": "Requête invalide.",
+						"content": {
+							"text/plain": { "schema": { "type": "string" } }
+						}
+					},
+					"401": { "$ref": "#/components/responses/InvalidTeam" },
+					"404": { "$ref": "#/components/responses/NotFound" },
+					"409": {
+						"description": "Conflit : le nouveau nom est refusé car il est déjà pris.",
+						"content": {
+							"text/plain": {
+								"schema": { "type": "string" },
+								"example": "un satellite porte déjà ce nom de code dans l'équipe"
+							}
+						}
+					},
+					"415": { "$ref": "#/components/responses/BadContentType" },
+					"422": { "$ref": "#/components/responses/BadBody" }
+				}
+			}
+		},
+		"/{token}/{name}/controller": {
+			"parameters": [
+				{ "$ref": "#/components/parameters/Token" },
+				{ "$ref": "#/components/parameters/SatelliteName" }
+			],
+			"patch": {
+				"tags": ["controles"],
+				"operationId": "updateSatelliteTransform",
+				"summary": "Déplacer / orienter un satellite",
+				"description": "Change la position et/ou la rotation d'un satellite. Tous les champs sont **facultatifs** : ce que tu n'envoies pas reste inchangé.\n\nUn évènement `u` est envoyé à tous les clients connectés à `/events`.",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TransformUpdate"
+							},
+							"example": {
+								"position": [2, 0.5, 0],
+								"rotation": [0, 1.57, 0]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": { "description": "Position et/ou rotation mises à jour." },
+					"400": {
+						"description": "Requête invalide.",
+						"content": {
+							"text/plain": { "schema": { "type": "string" } }
+						}
+					},
+					"401": { "$ref": "#/components/responses/InvalidTeam" },
+					"404": { "$ref": "#/components/responses/NotFound" },
+					"415": { "$ref": "#/components/responses/BadContentType" },
+					"422": { "$ref": "#/components/responses/BadBody" }
+				}
+			}
+		},
+		"/{token}/controller": {
+			"parameters": [{ "$ref": "#/components/parameters/Token" }],
+			"patch": {
+				"tags": ["controles"],
+				"operationId": "updateSatelliteTransforms",
+				"summary": "Déplacer / orienter plusieurs satellites d'un coup",
+				"description": "Comme la route de contrôle d'un seul satellite, mais pour **plusieurs satellites en une seule requête**. Le corps est un objet dont chaque clé est le **nom d'un satellite**, et la valeur est sa mise à jour.\n\n**Tout ou rien :** si un seul des satellites cités n'existe pas, la réponse est `404` et **aucun** satellite n'est modifié.",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TransformUpdateMap"
+							},
+							"example": {
+								"ABCD1234": { "position": [1, 0, 0] },
+								"EFGH5678": { "rotation": [0, 3.14, 0] }
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": { "description": "Tous les satellites ont été mis à jour." },
+					"401": { "$ref": "#/components/responses/InvalidTeam" },
+					"404": { "$ref": "#/components/responses/NotFound" },
+					"415": { "$ref": "#/components/responses/BadContentType" },
+					"422": { "$ref": "#/components/responses/BadBody" }
+				}
+			}
+		},
+		"/{token}/{name}/ping": {
+			"parameters": [
+				{ "$ref": "#/components/parameters/Token" },
+				{ "$ref": "#/components/parameters/SatelliteName" }
+			],
+			"get": {
+				"tags": ["satellites"],
+				"operationId": "pingSatellite",
+				"summary": "Faire clignoter un satellite (ping)",
+				"description": "Envoie un évènement `p` à tous les clients connectés à `/events`. L'application s'en sert pour faire **pulser la LED** du satellite (elle devient plus lumineuse un instant), ce qui permet de le repérer à l'écran.\n\n**À noter :** un délai minimum de 500 ms entre deux appels est prévu, mais **n'est pas encore appliqué** par le serveur.",
+				"responses": {
+					"200": { "description": "Ping envoyé." },
+					"401": { "$ref": "#/components/responses/InvalidTeam" },
+					"404": { "$ref": "#/components/responses/NotFound" }
+				}
+			}
+		},
+		"/{token}/{name}/laser": {
+			"parameters": [
+				{ "$ref": "#/components/parameters/Token" },
+				{ "$ref": "#/components/parameters/SatelliteName" }
+			],
+			"post": {
+				"tags": ["satellites"],
+				"operationId": "fireLaser",
+				"summary": "Tirer un laser depuis un satellite",
+				"description": "Le satellite tire un laser **droit devant lui**. La direction dépend de sa rotation : sans rotation, le laser part vers l'axe X négatif (`[-1, 0, 0]`).\n\nLe serveur calcule **ce que le laser touche en premier** parmi : les autres satellites (de toutes les équipes), la Terre et l'ISS (la station spatiale). Si rien n'est touché, le laser s'arrête à sa portée maximale (100 unités).\n\nLa réponse contient le point d'arrivée du laser et la cible touchée. Un évènement `l` est aussi envoyé à tous les clients connectés à `/events` pour afficher le tir.\n\n**À noter :** un délai minimum de 500 ms entre deux tirs est prévu, mais **n'est pas encore appliqué** par le serveur.",
+				"responses": {
+					"200": {
+						"description": "Laser tiré. Le corps indique où il s'arrête et ce qu'il a touché.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/LaserResponse"
+								},
+								"examples": {
+									"rien": {
+										"summary": "Rien touché",
+										"value": { "end": [-100, 0, 0], "hit": { "kind": "none" } }
+									},
+									"terre": {
+										"summary": "La Terre est touchée",
+										"value": {
+											"end": [-1, 0, 0],
+											"hit": { "kind": "earth", "lat": 48.85, "lng": 2.35 }
+										}
+									},
+									"satellite": {
+										"summary": "Un autre satellite est touché",
+										"value": {
+											"end": [-3, 0, 0],
+											"hit": {
+												"kind": "satellite",
+												"team": "id-equipe-2",
+												"name": "EFGH5678"
+											}
+										}
+									}
+								}
+							}
+						}
+					},
+					"401": { "$ref": "#/components/responses/InvalidTeam" },
+					"404": { "$ref": "#/components/responses/NotFound" }
+				}
+			}
+		}
+	},
+	"components": {
+		"parameters": {
+			"Token": {
+				"name": "token",
+				"in": "path",
+				"required": true,
+				"description": "Le token (identifiant secret) de ton équipe. Il sert à savoir de quelle équipe il s'agit. Si le token est inconnu, la réponse est `401`.",
+				"schema": { "type": "string" }
+			},
+			"SatelliteName": {
+				"name": "name",
+				"in": "path",
+				"required": true,
+				"description": "Le nom du satellite. Règles : uniquement des **lettres MAJUSCULES (A-Z)** et des **chiffres (0-9)**, avec **au maximum 4 lettres** et **6 chiffres**, et au moins 1 caractère. Exemples valides : `ABCD`, `AB12`, `123456`, `ABCD123456`. Exemples invalides : `abc` (minuscules), `ABCDE` (5 lettres), `SAT-1` (tiret).",
+				"schema": { "type": "string" },
+				"example": "ABCD1234"
+			}
+		},
+		"responses": {
+			"InvalidTeam": {
+				"description": "Le token de l'équipe n'existe pas.",
+				"content": {
+					"text/plain": {
+						"schema": {
+							"type": "string",
+							"example": "L'équipe n'est pas valide"
+						}
+					}
+				}
+			},
+			"NotFound": {
+				"description": "Le satellite (ou l'équipe) n'a pas été trouvé.",
+				"content": {
+					"text/plain": {
+						"schema": {
+							"type": "string",
+							"example": "satellite ou équipe introuvable"
+						}
+					}
+				}
+			},
+			"BadContentType": {
+				"description": "Le corps de la requête n'est pas déclaré comme du JSON. Ajoute l'en-tête `Content-Type: application/json`.",
+				"content": {
+					"text/plain": { "schema": { "type": "string" } }
+				}
+			},
+			"BadBody": {
+				"description": "Le JSON envoyé est lisible mais ne correspond pas au format attendu (par exemple une couleur avec une valeur supérieure à 255, ou une position qui n'a pas exactement 3 nombres). Un JSON mal écrit donne quant à lui une erreur `400`.",
+				"content": {
+					"text/plain": { "schema": { "type": "string" } }
+				}
+			}
+		},
+		"schemas": {
+			"Vector3": {
+				"type": "array",
+				"description": "Trois nombres `[x, y, z]`. Sert à décrire une position ou une rotation (en radians).",
+				"items": { "type": "number" },
+				"minItems": 3,
+				"maxItems": 3,
+				"example": [1.5, 0, -2]
+			},
+			"Rgb": {
+				"type": "array",
+				"description": "Une couleur sous forme de trois entiers `[rouge, vert, bleu]`, chacun entre 0 et 255. Exemples : `[255, 0, 0]` = rouge, `[255, 255, 255]` = blanc.",
+				"items": { "type": "integer", "minimum": 0, "maximum": 255 },
+				"minItems": 3,
+				"maxItems": 3,
+				"example": [255, 0, 0]
+			},
+			"HexColor": {
+				"type": "string",
+				"description": "Une couleur en hexadécimal, sur 6 caractères et **sans `#`**. Exemple : `ff0000` = rouge. Utilisée uniquement dans les évènements SSE.",
+				"pattern": "^[0-9a-f]{6}$",
+				"example": "ff0000"
+			},
+			"Satellite": {
+				"type": "object",
+				"description": "Un satellite tel que renvoyé par la liste (`GET /{token}`).",
+				"required": ["name", "position", "rotation", "color"],
+				"properties": {
+					"name": { "type": "string", "example": "ABCD1234" },
+					"position": { "$ref": "#/components/schemas/Vector3" },
+					"rotation": { "$ref": "#/components/schemas/Vector3" },
+					"color": { "$ref": "#/components/schemas/Rgb" }
+				}
+			},
+			"AppearanceUpdate": {
+				"type": "object",
+				"description": "Changements d'apparence. Tous les champs sont facultatifs.",
+				"properties": {
+					"name": {
+						"type": "string",
+						"description": "Nouveau nom du satellite."
+					},
+					"color": { "$ref": "#/components/schemas/Rgb" }
+				}
+			},
+			"TransformUpdate": {
+				"type": "object",
+				"description": "Changements de position et/ou de rotation. Tous les champs sont facultatifs : ce qui est absent reste inchangé.",
+				"properties": {
+					"position": { "$ref": "#/components/schemas/Vector3" },
+					"rotation": { "$ref": "#/components/schemas/Vector3" }
+				}
+			},
+			"TransformUpdateMap": {
+				"type": "object",
+				"description": "Plusieurs mises à jour, rangées par nom de satellite : la clé est le nom du satellite, la valeur est sa mise à jour.",
+				"additionalProperties": {
+					"$ref": "#/components/schemas/TransformUpdate"
+				}
+			},
+			"LaserResponse": {
+				"type": "object",
+				"description": "Résultat d'un tir de laser.",
+				"required": ["end", "hit"],
+				"properties": {
+					"end": {
+						"$ref": "#/components/schemas/Vector3",
+						"description": "Le point où le laser s'arrête (là où il touche quelque chose, ou sa portée maximale de 100 unités)."
+					},
+					"hit": { "$ref": "#/components/schemas/LaserHit" }
+				}
+			},
+			"LaserHit": {
+				"description": "Ce que le laser a touché. Le champ `kind` indique de quoi il s'agit, et les autres champs dépendent de sa valeur.",
+				"oneOf": [
+					{ "$ref": "#/components/schemas/LaserHitNone" },
+					{ "$ref": "#/components/schemas/LaserHitIss" },
+					{ "$ref": "#/components/schemas/LaserHitEarth" },
+					{ "$ref": "#/components/schemas/LaserHitSatellite" }
+				],
+				"discriminator": { "propertyName": "kind" }
+			},
+			"LaserHitNone": {
+				"type": "object",
+				"description": "Le laser n'a rien touché.",
+				"required": ["kind"],
+				"properties": {
+					"kind": { "type": "string", "const": "none" }
+				}
+			},
+			"LaserHitIss": {
+				"type": "object",
+				"description": "Le laser a touché l'ISS (la station spatiale).",
+				"required": ["kind"],
+				"properties": {
+					"kind": { "type": "string", "const": "iss" }
+				}
+			},
+			"LaserHitEarth": {
+				"type": "object",
+				"description": "Le laser a touché la Terre, à cette latitude et longitude (en degrés ; la Terre tourne, donc le point change avec le temps).",
+				"required": ["kind", "lat", "lng"],
+				"properties": {
+					"kind": { "type": "string", "const": "earth" },
+					"lat": { "type": "number", "description": "Latitude" },
+					"lng": { "type": "number", "description": "Longitude" }
+				}
+			},
+			"LaserHitSatellite": {
+				"type": "object",
+				"description": "Le laser a touché un autre satellite.",
+				"required": ["kind", "team", "name"],
+				"properties": {
+					"kind": { "type": "string", "const": "satellite" },
+					"team": {
+						"type": "string",
+						"description": "Identifiant de l'équipe propriétaire du satellite touché."
+					},
+					"name": {
+						"type": "string",
+						"description": "Nom du satellite touché."
+					}
+				}
+			},
+			"EventBatch": {
+				"type": "array",
+				"description": "Le contenu (`data`) d'un message SSE, une fois décodé depuis le JSON : un **lot** d'évènements. Le lot contient au moins un évènement, et plusieurs si des changements ont été regroupés.",
+				"items": { "$ref": "#/components/schemas/SatelliteEvent" }
+			},
+			"SatelliteEvent": {
+				"description": "Un évènement. C'est un tableau dont la première valeur (`s`, `a`, `r`, `p`, `l` ou `u`) donne le type.",
+				"oneOf": [
+					{ "$ref": "#/components/schemas/SyncEvent" },
+					{ "$ref": "#/components/schemas/AddedEvent" },
+					{ "$ref": "#/components/schemas/RemovedEvent" },
+					{ "$ref": "#/components/schemas/PingEvent" },
+					{ "$ref": "#/components/schemas/LaserEvent" },
+					{ "$ref": "#/components/schemas/UpdatedEvent" }
+				]
+			},
+			"WireSatellite": {
+				"type": "array",
+				"description": "Un satellite dans le format compact des évènements : `[nom, position, rotation, couleur]`.",
+				"prefixItems": [
+					{ "type": "string", "description": "Nom du satellite" },
+					{ "$ref": "#/components/schemas/Vector3" },
+					{ "$ref": "#/components/schemas/Vector3" },
+					{ "$ref": "#/components/schemas/HexColor" }
+				],
+				"minItems": 4,
+				"maxItems": 4
+			},
+			"SyncEvent": {
+				"type": "array",
+				"description": "Type `s` : état complet de toutes les équipes. Toujours le premier message reçu après la connexion (et renvoyé si le client a pris du retard). Format : `[\"s\", [[équipe, [satellite, ...]], ...]]`.",
+				"prefixItems": [
+					{ "type": "string", "const": "s" },
+					{
+						"type": "array",
+						"description": "Liste de paires `[équipe, satellites]`.",
+						"items": {
+							"type": "array",
+							"prefixItems": [
+								{
+									"type": "string",
+									"description": "Identifiant de l'équipe"
+								},
+								{
+									"type": "array",
+									"items": { "$ref": "#/components/schemas/WireSatellite" }
+								}
+							],
+							"minItems": 2,
+							"maxItems": 2
+						}
+					}
+				],
+				"minItems": 2,
+				"maxItems": 2
+			},
+			"AddedEvent": {
+				"type": "array",
+				"description": "Type `a` : un satellite vient d'être créé. Format : `[\"a\", équipe, nom, position, rotation, couleur]`.",
+				"prefixItems": [
+					{ "type": "string", "const": "a" },
+					{ "type": "string", "description": "Identifiant de l'équipe" },
+					{ "type": "string", "description": "Nom du satellite" },
+					{ "$ref": "#/components/schemas/Vector3" },
+					{ "$ref": "#/components/schemas/Vector3" },
+					{ "$ref": "#/components/schemas/HexColor" }
+				],
+				"minItems": 6,
+				"maxItems": 6
+			},
+			"RemovedEvent": {
+				"type": "array",
+				"description": "Type `r` : un satellite vient d'être supprimé. Format : `[\"r\", équipe, nom]`.",
+				"prefixItems": [
+					{ "type": "string", "const": "r" },
+					{ "type": "string", "description": "Identifiant de l'équipe" },
+					{ "type": "string", "description": "Nom du satellite" }
+				],
+				"minItems": 3,
+				"maxItems": 3
+			},
+			"PingEvent": {
+				"type": "array",
+				"description": "Type `p` : un satellite a reçu un ping (sa LED doit pulser). Format : `[\"p\", équipe, nom]`.",
+				"prefixItems": [
+					{ "type": "string", "const": "p" },
+					{ "type": "string", "description": "Identifiant de l'équipe" },
+					{ "type": "string", "description": "Nom du satellite" }
+				],
+				"minItems": 3,
+				"maxItems": 3
+			},
+			"LaserEvent": {
+				"type": "array",
+				"description": "Type `l` : un satellite tire un laser. Format : `[\"l\", équipe, nom]`. Pour savoir où le laser arrive, utilise la réponse de la route de tir.",
+				"prefixItems": [
+					{ "type": "string", "const": "l" },
+					{ "type": "string", "description": "Identifiant de l'équipe" },
+					{ "type": "string", "description": "Nom du satellite" }
+				],
+				"minItems": 3,
+				"maxItems": 3
+			},
+			"UpdatedEvent": {
+				"type": "array",
+				"description": "Type `u` : un satellite a changé de nom, de couleur, de position ou de rotation. Format : `[\"u\", équipe, nom, nouveau_nom, couleur, position, rotation]`. Les valeurs qui n'ont pas changé valent `null`.",
+				"prefixItems": [
+					{ "type": "string", "const": "u" },
+					{ "type": "string", "description": "Identifiant de l'équipe" },
+					{
+						"type": "string",
+						"description": "Nom du satellite **avant** la mise à jour"
+					},
+					{
+						"type": ["string", "null"],
+						"description": "Nouveau nom, ou `null` s'il n'a pas changé"
+					},
+					{
+						"oneOf": [
+							{ "$ref": "#/components/schemas/HexColor" },
+							{ "type": "null" }
+						],
+						"description": "Nouvelle couleur, ou `null`"
+					},
+					{
+						"oneOf": [
+							{ "$ref": "#/components/schemas/Vector3" },
+							{ "type": "null" }
+						],
+						"description": "Nouvelle position, ou `null`"
+					},
+					{
+						"oneOf": [
+							{ "$ref": "#/components/schemas/Vector3" },
+							{ "type": "null" }
+						],
+						"description": "Nouvelle rotation, ou `null`"
+					}
+				],
+				"minItems": 7,
+				"maxItems": 7
+			}
+		}
+	}
+}

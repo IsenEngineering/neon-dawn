@@ -1,0 +1,169 @@
+---
+title: Satellite
+description: Piloter un de vos satellites.
+---
+
+import { TypeTable } from "fumadocs-ui/components/type-table";
+import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
+
+Obtenu via `nd.create()`, `nd.satellite()` ou `nd.satellites()`. Le `name` est mis à jour automatiquement après un `setName()`.
+
+## `Satellite.setPosition(position)`
+
+Déplace le satellite à la position donnée.
+
+```ts
+// Satellite.setPosition(position: [number, number, number]): Promise<void>
+await sat.setPosition([10, 0, 5]);
+```
+
+## `Satellite.setRotation(rotation)`
+
+Oriente le satellite.
+
+```ts
+// Satellite.setRotation(rotation: [number, number, number]): Promise<void>
+await sat.setRotation([0, Math.PI / 2, 0]);
+```
+
+## `Satellite.set(position?, rotation?)`
+
+Position et/ou rotation en une seule requête.
+
+```ts
+// Satellite.set(position?: [number, number, number], rotation?: [number, number, number]): Promise<void>
+await sat.set([10, 0, 5], [0, Math.PI, 0]);
+
+// Rotation seule
+await sat.set(undefined, [0, Math.PI, 0]);
+```
+
+## `Satellite.setColor(color)`
+
+Change la couleur du satellite.
+
+```ts
+// Satellite.setColor(color: [number, number, number] | string | number): Promise<void>
+await sat.setColor("#ff0000");
+await sat.setColor([255, 0, 0]);
+await sat.setColor(0xff0000);
+```
+
+## `Satellite.setName(newName)`
+
+Renomme le satellite. Lève une erreur si le nom est déjà pris.
+
+```ts
+// Satellite.setName(newName: string): Promise<void>
+await sat.setName("ND0511");
+console.log(sat.name); // "ND0511"
+```
+
+## `Satellite.ping()`
+
+Fait pulser la LED du satellite.
+
+```ts
+// Satellite.ping(): Promise<void>
+await sat.ping();
+```
+
+## `Satellite.fire()`
+
+Tire un laser droit devant et renvoie ce qui a été touché.
+
+**Valeur de retour**
+
+<TypeTable
+	type={{
+		end: {
+			description: "Point d'arrivée du laser",
+			type: "[number, number, number]",
+		},
+		hit: {
+			description: "Ce qui a été touché",
+			type: "LaserHit",
+		},
+	}}
+/>
+
+**`LaserHit`**
+
+<Tabs items={["none", "iss", "earth", "satellite"]}>
+	<Tab value="none">
+		<TypeTable
+			type={{
+				kind: {
+					description: "Type de cible touchée",
+					type: '"none"',
+				},
+			}}
+		/>
+	</Tab>
+	<Tab value="iss">
+		<TypeTable
+			type={{
+				kind: {
+					description: "Type de cible touchée",
+					type: '"iss"',
+				}
+			}}
+		/>
+	</Tab>
+	<Tab value="earth">
+		<TypeTable
+			type={{
+				kind: {
+					description: "Type de cible touchée",
+					type: '"earth"',
+				},
+				lat: {
+					description: 'Latitude (uniquement si kind = "earth")',
+					type: "number",
+				},
+				lng: {
+					description: 'Longitude (uniquement si kind = "earth")',
+					type: "number",
+				},
+			}}
+		/>
+	</Tab>
+	<Tab value="satellite">
+		<TypeTable
+			type={{
+				kind: {
+					description: "Type de cible touchée",
+					type: '"satellite"',
+				},
+				team: {
+					description: 'Équipe touchée (uniquement si kind = "satellite")',
+					type: "string",
+				},
+				name: {
+					description: 'Satellite touché (uniquement si kind = "satellite")',
+					type: "string",
+				},
+			}}
+		/>
+	</Tab>
+</Tabs>
+
+```ts
+// Satellite.fire(): Promise<{ end: [number, number, number], hit: LaserHit }>
+const { end, hit } = await sat.fire();
+
+if (hit.kind === "earth") {
+	console.log(`Terre touchée : ${hit.lat}, ${hit.lng}`);
+} else if (hit.kind === "satellite") {
+	console.log(`Touché : ${hit.team}/${hit.name}`);
+}
+```
+
+## `Satellite.delete()`
+
+Supprime définitivement le satellite.
+
+```ts
+// Satellite.delete(): Promise<void>
+await sat.delete();
+```

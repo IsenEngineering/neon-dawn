@@ -1,0 +1,69 @@
+---
+title: Erreurs
+description: Gérer les erreurs renvoyées par le serveur avec Python.
+---
+
+Toute requête échouée lève une `NeonDawnError`. Elle contient le code HTTP et le message du serveur, en français.
+
+## `NeonDawnError`
+
+La classe `NeonDawnError` expose les attributs `status` et `message`.
+
+```python
+from neondawn import NeonDawnError
+
+try:
+    nd.create("ND0511")
+except NeonDawnError as error:
+    print(error.status, error.message)
+```
+
+## Propriétés utilitaires
+
+### `is_invalid_team`
+
+Vaut `True` si le token d’équipe est inconnu (401).
+
+```python
+try:
+    nd.list()
+except NeonDawnError as error:
+    if error.is_invalid_team:
+        print("Vérifiez votre token")
+```
+
+### `is_not_found`
+
+Vaut `True` si le satellite est introuvable (404).
+
+```python
+try:
+    nd.satellite("inconnu").ping()
+except NeonDawnError as error:
+    if error.is_not_found:
+        print("Ce satellite n'existe pas")
+```
+
+### `is_name_taken`
+
+Vaut `True` si le nom est déjà utilisé. Cela correspond à une erreur 400 à la création ou 409 au renommage.
+
+```python
+try:
+    nd.create("ND0511")
+except NeonDawnError as error:
+    if error.is_name_taken:
+        print("Choisissez un autre nom")
+```
+
+### `is_team_full`
+
+Vaut `True` si l’équipe a atteint la limite de 10 satellites.
+
+```python
+try:
+    nd.create("ND9999")
+except NeonDawnError as error:
+    if error.is_team_full:
+        print("Supprimez d'abord un satellite")
+```

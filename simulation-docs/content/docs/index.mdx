@@ -1,0 +1,108 @@
+---
+icon: PartyPopper
+title: Bienvenue sur NEON-DAWN
+description: Mets tes satellites en orbite, accomplis des objectifs et gagne de l'XP.
+---
+
+
+Bienvenue dans le **NEON-DAWN**, le hackathon spatial de l'ISEN Engineering !
+
+En équipe de **3 à 6 personnes**, vous allez piloter une flotte de **10 satellites** autour de la Terre. Que tu n'aies jamais écrit une ligne de code ou que tu sois un expert, il y a un moyen de jouer : choisis simplement ton niveau.
+
+![Bannière Neon-Dawn](/banner-thin.png)
+## Le but du hackathon
+
+Faire décoler vos satellites, les placer en orbite et **accomplir des objectifs en échange d'XP**. Plus votre équipe en accomplit, plus elle grimpe au classement et débloque des récompenses.
+
+Chaque équipe possède :
+
+- un **token secret**, qui sert de mot de passe et identifie votre équipe ;
+- **10 satellites maximum**, à créer, déplacer et personnaliser ;
+- une **simulation en direct**, visible par tout le monde, où l'on voit les satellites de toutes les équipes.
+
+<Callout title="Garde ton token secret" type="warn">
+	Ton token donne le contrôle de **tous** les satellites de ton équipe. Ne le partage pas en dehors de ton équipe et ne le publie jamais sur un dépôt Git public.
+</Callout>
+
+### S'organiser en équipe
+
+Avant de vous lancer, prenez quelques minutes pour vous répartir le travail :
+
+- **Qui fait quoi ?** Chacun peut se charger d'un objectif ou d'un groupe de satellites.
+- **Quels objectifs demandent de la coordination ?** Certains objectifs ne sont réalisables qu'en combinant plusieurs satellites, voire plusieurs équipes.
+- **Qui est à l'aise avec quel niveau ?** Un débutant peut utiliser le centre de contrôle pendant qu'un expert automatise les actions par script.
+
+### Exemples d'objectifs
+
+<Callout type="info">
+  Cette liste est un aperçu. La liste complète et à jour se trouve dans la section **Objectifs**.
+</Callout>
+
+- 🚀 **Décollage** : créer son premier satellite et le sortir du centre.
+- 🛰️ **Constellation** : placer les 10 satellites de l'équipe en formation.
+- 🎨 **Signature** : donner une couleur et un nom à chacun de vos satellites.
+- 💡 **Signal** : faire clignoter un satellite pour le repérer à l'écran.
+- 🎯 **Tir de précision** : toucher la Terre, l'ISS ou le satellite d'une autre équipe avec un laser.
+- 🤝 **Coordination** : réaliser une figure à plusieurs satellites, ou à plusieurs équipes.
+
+### Ce que peut faire un satellite
+
+| Interaction | Description |
+|-------------|-------------|
+| **Créer** | Un satellite apparaît au centre, sans rotation, de couleur blanche. Son nom suit un format précis (4 lettres majuscules et 6 chiffres maximum, ex. `ABCD1234`). |
+| **Supprimer** | Retire définitivement un satellite de la flotte. |
+| **Lister** | Récupère l'état de tous les satellites de ton équipe. |
+| **Déplacer / orienter** | Modifie la position et la rotation d'un satellite, ou de plusieurs satellites en une seule requête. |
+| **Personnaliser** | Change le nom et/ou la couleur d'un satellite. |
+| **Ping** | Fait pulser la LED du satellite pour le repérer. |
+| **Laser** | Tire droit devant le satellite et indique ce qui est touché : rien, la Terre (avec latitude et longitude), l'ISS ou un autre satellite. |
+| **Observer** | Suit en direct tout ce qui se passe dans la simulation (flux d'évènements). |
+| **Tracer** | La trajectoire de ton satellite peut être visualiser sur la simulation  |
+
+## La documentation
+
+Selon ton niveau, tu n'auras pas besoin de tout lire. Choisis ton point d'entrée :
+
+<Cards>
+  <Card title="🟢 Découverte : l'interface" href="/docs/interface">
+    Un centre de contrôle pour piloter ton satellite **sans code**, avec des prompts prêts à l'emploi.
+  </Card>
+  <Card title="🟡 Intermédiaire : les librairies" href="/text/librairies/node-guide">
+    Des librairies **Python** et **Node** pour interagir avec tes satellites sans te prendre la tête.
+  </Card>
+  <Card title="🔴 Expert : la référence de l'API" href="/refs">
+    Toutes les routes, formats et codes d'erreur de l'endpoint de ton équipe.
+  </Card>
+  <Card title="🏆 Les objectifs" href="/text/objectifs">
+    La liste complète des objectifs.
+  </Card>
+</Cards>
+
+## Déroulé
+
+Le hackathon se déroule en deux phases.
+
+### Phase SPRINT
+
+*Le 05 NOV, de 14h à 18h.*\
+Une phase à rythme soutenu : vous devez accomplir plusieurs objectifs dans un temps imparti. C'est le moment de prendre en main vos outils et de lancer vos premiers satellites. Une fois la fin du Sprint déclaré, la phase extended commence.
+
+### Phase EXTENDED
+
+*Du 05 NOV à 14h jusqu'au 12 NOV à 14h.*\
+Une phase d'approfondissement étalée sur une semaine : des objectifs plus poussés et des **récompenses exclusives** à débloquer.
+
+## Récompenses
+
+Pour cette première édition, des récompenses exclusives sont à gagner : **pins**, **trophées gagnants** et **trophées uniques**.
+
+!!!todo mettre image pins, trophées gagnants et trophées uniques
+
+## Par où commencer ?
+
+1. Rassemblez votre équipe et récupérez votre **token**.
+2. Choisissez votre niveau et ouvrez la section correspondante.
+3. Créez votre premier satellite et faites-le **pinguer** pour le voir apparaître.
+4. Consultez la liste des **objectifs** et répartissez-vous le travail.
+
+Bonne mission, et que la créativité soit illimitée ! 🌍✨

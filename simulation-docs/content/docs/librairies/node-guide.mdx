@@ -1,0 +1,436 @@
+---
+title: "Node - Guide"
+description: Intéragissez avec la simulation de satellites en utilisant la librairie node (js / ts).
+---
+
+import { Callout } from "fumadocs-ui/components/callout";
+import { Step, Steps } from "fumadocs-ui/components/steps";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import { TypeTable } from "fumadocs-ui/components/type-table";
+
+La librairie **NeonDawn** permet de piloter les satellites de votre équipe : les créer, les déplacer, changer leur couleur, tirer des lasers et réagir en direct aux évènements de la simulation.
+
+## Démarrage rapide
+
+<Steps>
+
+<Step>
+
+### Créer le client
+
+Instanciez `NeonDawn` avec le **token secret** de votre équipe.
+
+```ts
+import NeonDawn from "neondawn";
+
+const nd = new NeonDawn({
+	token: "VOTRE_TOKEN_SECRET",
+});
+```
+
+<Callout type="warn" title="Gardez votre token secret">
+	Ne publiez jamais votre token dans un dépôt public. Il donne un accès
+	complet à vos satellites.
+</Callout>
+
+</Step>
+
+<Step>
+
+### Créer un satellite
+
+```ts
+const sat = await nd.create("ND0511");
+```
+
+Le satellite est créé en position `[0, 0, 0]`, de couleur blanche. Vous pouvez avoir **10 satellites maximum** par équipe.
+
+</Step>
+
+<Step>
+
+### Le piloter
+
+```ts
+await sat.setColor("#ff0000");
+await sat.set([10, 5, 0], [0, Math.PI / 2, 0]); // 1 appel
+// ou (en 2 appels)
+// await sat.setPosition([10, 5, 0]); // 1 appel
+// await sat.setRotation([0, Math.PI / 2, 0]); // 1 appel
+
+const result = await sat.fire();
+console.log(result.hit);
+```
+
+</Step>
+
+</Steps>
+
+## Configuration du client
+
+Le constructeur accepte les options suivantes :
+
+<TypeTable
+	type={{
+		token: {
+			description: "Token secret de votre équipe.",
+			type: "string",
+			required: true,
+		},
+		baseUrl: {
+			description:
+				"URL de base du serveur. Par défaut, même origine (routes sous /api).",
+			type: "string",
+			default: '""',
+		},
+		fetch: {
+			description:
+				"Compatibilité : Implémentation de fetch personnalisée (tests, vieux Node...).",
+			type: "typeof fetch",
+		},
+		EventSource: {
+			description:
+				"Compatibilité : Constructeur EventSource personnalisé (ex. package eventsource sur Node < 22).",
+			type: "typeof EventSource",
+		},
+	}}
+/>
+
+```ts
+const nd = new NeonDawn({
+	token: "VOTRE_TOKEN_SECRET",
+	baseUrl: "https://neondawn.example.com",
+});
+```
+
+<Callout type="info" title="Node.js < 22">
+  Les évènements temps réel utilisent `EventSource`. Sur Node < 22, installez le package `eventsource` et passez-le via l'option `EventSource`.
+
+```ts
+import { EventSource } from "eventsource";
+
+const nd = new NeonDawn({ token, baseUrl, EventSource });
+```
+
+</Callout>
+
+## Types de base
+
+### Vecteurs
+
+Une position ou une rotation est un tableau de trois nombres `[x, y, z]`. Les rotations sont exprimées en **radians**.
+
+```ts
+type Vector3 = [number, number, number];
+```
+
+### Couleurs
+
+Partout dans la librairie, une couleur peut être donnée sous plusieurs formes :
+
+```ts
+sat.setColor([255, 0, 0]); // tableau RGB (0 à 255)
+sat.setColor("#ff0000"); // hexadécimal
+sat.setColor("ff0000"); // hexadécimal sans #
+sat.setColor("#f00"); // hexadécimal court
+sat.setColor(0xff0000); // nombre
+```
+
+Les données renvoyées par le serveur utilisent toujours le format `Rgb` (`[r, g, b]`).
+
+## Gérer les satellites
+
+### Créer un satellite
+
+```ts
+const sat = await nd.create("ND0511");
+```
+
+`create` renvoie un objet `Satellite`, qui est votre « télécommande » pour ce satellite.
+
+### Récupérer un satellite existant
+
+```ts
+// Sans appel réseau : crée simplement un handle à partir du nom
+const sat = nd.satellite("ND0511");
+
+// Tous vos satellites sous forme de handles
+const all = await nd.satellites();
+
+// Les données brutes (nom, position, rotation, couleur)
+const data = await nd.list();
+```
+
+<Callout type="info">
+	`nd.satellite(name)` ne vérifie pas que le satellite existe. Si ce n'est pas
+	le cas, l'erreur apparaîtra lors de la première action (erreur 404).
+</Callout>
+
+### Modifier un satellite
+
+<Tabs items={["Position", "Rotation", "Les deux", "Couleur", "Nom"]}>
+<Tab value="Position">
+```ts 
+await sat.setPosition([10, 0, -5])
+```
+</Tab>
+<Tab value="Rotation">
+```ts 
+await sat.setRotation([0, Math.PI, 0])
+```
+</Tab>
+<Tab value="Les deux">
+```ts 
+// Une seule requête pour la position et la rotation await
+sat.set([10, 0, -5], [0, Math.PI, 0])
+```
+</Tab>
+<Tab value="Couleur">
+```ts
+await sat.setColor("#00ffcc")
+```
+</Tab>
+<Tab value="Nom">
+```ts 
+await sat.setName("ND0511")
+console.log(sat.name) // "ND0511" (mis à jour automatiquement)
+```
+</Tab>
+</Tabs>
+
+### Ping
+
+Fait pulser la LED du satellite, pratique pour le repérer visuellement.
+
+```ts
+await sat.ping();
+```
+
+### Tirer un laser
+
+Le satellite tire un laser **droit devant lui** (selon sa rotation). La méthode renvoie le point d'arrivée et ce qui a été touché.
+
+```ts
+const { end, hit } = await sat.fire();
+
+switch (hit.kind) {
+	case "none":
+		console.log("Rien touché");
+		break;
+	case "iss":
+		console.log("L'ISS a été touchée !");
+		break;
+	case "earth":
+		console.log(`Terre touchée en lat ${hit.lat}, lng ${hit.lng}`);
+		break;
+	case "satellite":
+		console.log(`Satellite touché : ${hit.team}/${hit.name}`);
+		break;
+}
+```
+
+**Valeur de retour**
+
+<TypeTable
+	type={{
+		end: {
+			required: true,
+			description: "Point d'arrivée du laser",
+			type: "[number, number, number]",
+		},
+		hit: {
+			required: true,
+			description: "Ce qui a été touché",
+			type: "LaserHit",
+		},
+	}}
+/>
+
+**`LaserHit`**
+
+<Tabs items={["none", "iss", "earth", "satellite"]}>
+	<Tab value="none">
+		<TypeTable
+			type={{
+				kind: {
+					description: "Type de cible touchée",
+					type: '"none"',
+					required: true,
+				},
+			}}
+		/>
+	</Tab>
+	<Tab value="iss">
+		<TypeTable
+			type={{
+				kind: {
+					description: "Type de cible touchée",
+					required: true,
+					type: '"iss"',
+				}
+			}}
+		/>
+	</Tab>
+	<Tab value="earth">
+		<TypeTable
+			type={{
+				kind: {
+					description: "Type de cible touchée",
+					type: '"earth"',
+					required: true,
+				},
+				lat: {
+					description: 'Latitude (uniquement si kind = "earth")',
+					type: "number",
+					required: true,
+				},
+				lng: {
+					description: 'Longitude (uniquement si kind = "earth")',
+					type: "number",
+					required: true,
+				},
+			}}
+		/>
+	</Tab>
+	<Tab value="satellite">
+		<TypeTable
+			type={{
+				kind: {
+					description: "Type de cible touchée",
+					type: '"satellite"',
+					required: true,
+				},
+				team: {
+					description: 'Équipe touchée (uniquement si kind = "satellite")',
+					type: "string",
+					required: true,
+				},
+				name: {
+					description: 'Satellite touché (uniquement si kind = "satellite")',
+					type: "string",
+					required: true,
+				},
+			}}
+		/>
+	</Tab>
+</Tabs>
+
+### Supprimer un satellite
+
+```ts
+await sat.delete();
+```
+
+<Callout type="error">La suppression est **définitive**.</Callout>
+
+## Modifier plusieurs satellites à la fois
+
+`bulkSet` déplace et/ou oriente plusieurs satellites en une seule requête, idéal pour des animations fluides.
+
+```ts
+await nd.bulkSet({
+	ND0511: { position: [10, 0, 0] },
+	ND1211: { position: [0, 10, 0], rotation: [0, Math.PI / 4, 0] },
+});
+```
+
+<Callout type="warn" title="Tout ou rien">
+	Si un des satellites n'existe pas, **aucun** n'est modifié et une erreur est
+	levée.
+</Callout>
+
+## Écouter les évènements en temps réel
+
+La librairie se connecte au serveur via SSE pour vous notifier de tout ce qui se passe dans la simulation, y compris les actions des autres équipes.
+
+<Callout type="info">
+	La connexion s'ouvre au **premier abonnement** et se ferme automatiquement
+	quand il n'y a plus d'abonné.
+</Callout>
+
+### S'abonner
+
+`addEventListener` renvoie une fonction pour se désabonner.
+
+```ts
+const off = nd.addEventListener("laser", (e) => {
+	console.log(`${e.team}/${e.name} a tiré un laser !`);
+});
+
+// Plus tard
+off();
+```
+
+### Une seule fois
+
+```ts
+nd.addOnceEvent("ping", (e) => {
+	console.log(`Premier ping reçu de ${e.team}/${e.name}`);
+});
+```
+
+### Se désabonner manuellement
+
+```ts
+const handler = (e: { team: string; name: string }) => console.log(e);
+
+nd.addEventListener("ping", handler);
+nd.removeEventListener("ping", handler);
+```
+
+### Liste des évènements
+
+| Évènement | Payload                                                  | Description                                                       |
+| --------- | -------------------------------------------------------- | ----------------------------------------------------------------- |
+| `sync`    | `{ teams: Record<string, LiveSatellite[]> }`             | État complet, envoyé à la connexion et en cas de retard du client |
+| `add`     | `LiveSatellite`                                          | Un satellite a été créé                                           |
+| `remove`  | `{ team, name }`                                         | Un satellite a été supprimé                                       |
+| `ping`    | `{ team, name }`                                         | Un satellite a été pingué                                         |
+| `laser`   | `{ team, name }`                                         | Un satellite a tiré un laser                                      |
+| `update`  | `{ team, name, newName?, color?, position?, rotation? }` | Un satellite a changé (seuls les champs modifiés sont définis)    |
+| `open`    | `undefined`                                              | Connexion SSE établie ou rétablie                                 |
+| `error`   | `Event`                                                  | Erreur de connexion (le navigateur tente de se reconnecter seul)  |
+
+<Callout type="info" title="Évènement update">
+	Dans `update`, `name` est l'**ancien** nom du satellite. `newName` n'est
+	défini que s'il a été renommé.
+</Callout>
+
+### Arrêter l'écoute
+
+```ts
+// Ferme la connexion SSE et supprime tous les abonnements
+nd.stop_listening();
+
+// Ferme tout (à appeler quand vous avez terminé)
+nd.dispose();
+```
+
+## Gestion des erreurs
+
+Toutes les erreurs du serveur sont levées sous forme de `NeonDawnError`, avec le code HTTP (`status`) et le message du serveur (en français).
+
+```ts
+import { NeonDawnError } from "neondawn";
+
+try {
+	await nd.create("ND0511");
+} catch (err) {
+	if (err instanceof NeonDawnError) {
+		if (err.isNameTaken) console.log("Ce nom est déjà pris");
+		else if (err.isTeamFull)
+			console.log("Votre équipe a déjà 10 satellites");
+		else if (err.isInvalidTeam) console.log("Token invalide");
+		else console.log(`Erreur ${err.status} : ${err.message}`);
+	} else {
+		throw err;
+	}
+}
+```
+
+| Propriété       | Condition                                           |
+| --------------- | --------------------------------------------------- |
+| `isInvalidTeam` | Token d'équipe inconnu (401)                        |
+| `isNotFound`    | Satellite introuvable (404)                         |
+| `isNameTaken`   | Nom déjà pris (400 à la création, 409 au renommage) |
+| `isTeamFull`    | Équipe pleine (10 satellites max)                   |

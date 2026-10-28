@@ -1,0 +1,148 @@
+---
+title: Erreurs
+description: Gérer les erreurs renvoyées par le serveur.
+---
+
+import { TypeTable } from "fumadocs-ui/components/type-table";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+
+Toute requête échouée lève une `NeonDawnError`. Elle contient le code HTTP et le message du serveur (en français).
+
+## `NeonDawnError`
+
+<TypeTable
+  type={{
+    status: {
+      description: "Code HTTP renvoyé par le serveur",
+      type: "number",
+    },
+    message: {
+      description: "Message du serveur (texte brut, en français)",
+      type: "string",
+    },
+  }}
+/>
+
+```ts
+import { NeonDawnError } from "neondawn";
+
+try {
+  await nd.create("ND0511");
+} catch (e) {
+  if (e instanceof NeonDawnError) {
+    console.error(e.status, e.message);
+  }
+}
+```
+
+## Propriétés utilitaires
+
+<Tabs items={["isInvalidTeam", "isNotFound", "isNameTaken", "isTeamFull"]}>
+  <Tab value="isInvalidTeam">
+    `true` si le token d'équipe est inconnu (401).
+
+    <TypeTable
+      type={{
+        isInvalidTeam: {
+          description: "Token d'équipe inconnu",
+          type: "boolean",
+        },
+      }}
+    />
+
+    ```ts
+    try {
+      await nd.list();
+    } catch (e) {
+      if (e instanceof NeonDawnError && e.isInvalidTeam) {
+        console.error("Vérifiez votre token");
+      }
+    }
+    ```
+  </Tab>
+
+  <Tab value="isNotFound">
+    `true` si le satellite est introuvable (404).
+
+    <TypeTable
+      type={{
+        isNotFound: {
+          description: "Satellite introuvable",
+          type: "boolean",
+        },
+      }}
+    />
+
+    ```ts
+    try {
+      await nd.satellite("inconnu").ping();
+    } catch (e) {
+      if (e instanceof NeonDawnError && e.isNotFound) {
+        console.error("Ce satellite n'existe pas");
+      }
+    }
+    ```
+  </Tab>
+
+  <Tab value="isNameTaken">
+    `true` si le nom est déjà pris (400 à la création, 409 au renommage).
+
+    <TypeTable
+      type={{
+        isNameTaken: {
+          description: "Nom déjà utilisé dans l'équipe",
+          type: "boolean",
+        },
+      }}
+    />
+
+    ```ts
+    try {
+      await nd.create("ND0511");
+    } catch (e) {
+      if (e instanceof NeonDawnError && e.isNameTaken) {
+        console.error("Choisissez un autre nom");
+      }
+    }
+    ```
+  </Tab>
+
+  <Tab value="isTeamFull">
+    `true` si l'équipe a atteint la limite de 10 satellites.
+
+    <TypeTable
+      type={{
+        isTeamFull: {
+          description: "Équipe pleine (10 satellites max)",
+          type: "boolean",
+        },
+      }}
+    />
+
+    ```ts
+    try {
+      await nd.create("ND9999");
+    } catch (e) {
+      if (e instanceof NeonDawnError && e.isTeamFull) {
+        console.error("Supprimez un satellite d'abord");
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## Exemple complet
+
+```ts
+try {
+  const sat = await nd.create("ND0511");
+  await sat.setPosition([10, 0, 0]);
+} catch (e) {
+  if (!(e instanceof NeonDawnError)) throw e;
+
+  if (e.isTeamFull) console.error("Équipe pleine");
+  else if (e.isNameTaken) console.error("Nom déjà pris");
+  else if (e.isInvalidTeam) console.error("Token invalide");
+  else console.error(`Erreur ${e.status} : ${e.message}`);
+}
+```

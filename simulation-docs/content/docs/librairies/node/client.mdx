@@ -1,0 +1,76 @@
+---
+title: Client
+description: Créer le client et gérer vos satellites.
+---
+
+## Constructeur
+  
+```ts
+import NeonDawn from "neondawn";
+
+const nd = new NeonDawn({
+	token: "VOTRE_TOKEN",
+	baseUrl: "https://neondawn.isenengineering.fr/api",
+});
+```
+
+## `NeonDawn.create(name)`
+
+Crée un satellite (10 max par équipe).
+
+```ts
+// NeonDawn.create(name: string): Promise<Satellite>
+const sat = await nd.create("ND0511");
+```
+
+## `NeonDawn.satellite(name)`
+
+Récupère un satellite existant, sans appel réseau.
+
+```ts
+// NeonDawn.satellite(name: string): Satellite
+const sat = nd.satellite("alpha");
+```
+
+## `NeonDawn.satellites()`
+
+Renvoie tous vos satellites sous forme d'objets `Satellite`.
+
+```ts
+// NeonDawn.satellites(): Promise<Satellite[]>
+for (const sat of await nd.satellites()) {
+  await sat.ping();
+}
+
+// await Promise.all((await nd.satellites()).map(sat => sat.ping()))
+```
+
+## `NeonDawn.list()`
+
+Renvoie les données brutes (nom, position, rotation, couleur).
+
+```ts
+// NeonDawn.list(): Promise<{ name: string, position: number[], rotation: number[], color: string }[]>
+const data = await nd.list();
+console.log(data[0].position);
+```
+
+## `NeonDawn.bulkSet(updates)`
+
+Déplace ou oriente plusieurs satellites en une requête (tout ou rien).
+
+```ts
+// NeonDawn.bulkSet(updates: Record<string, { position?: [number, number, number], rotation?: [number, number, number] }>): Promise<void>
+await nd.bulkSet({
+	ND0512: { position: [10, 0, 0], rotation: [0, 0, 0] },
+	ND1211: { rotation: [0, Math.PI, 0] },
+});
+```
+
+## `NeonDawn.dispose()`
+
+Ferme tout. À appeler en fin de programme.
+
+```ts
+nd.dispose();
+```
