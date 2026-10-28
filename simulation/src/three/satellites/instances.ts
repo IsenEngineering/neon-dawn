@@ -149,6 +149,17 @@ export default async () => {
 			if (instance.instanceColor) instance.instanceColor.needsUpdate = true
 			return true
 		},
+		update_name(id: SatelliteId, name: string): boolean {
+			const entry = entries.get(key(id))
+			if (!entry) return false
+			if (entries.has(name)) return false
+
+			entries.set(key([id[0], name]), entry)
+			entries.delete(key(id))
+			ctx.set.update_name(...id, name)
+
+			return true
+		},
 		ping: (id: SatelliteId): boolean => {
 			const entry = entries.get(key(id))
 			if (!entry) return false

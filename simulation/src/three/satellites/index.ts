@@ -29,7 +29,7 @@ export default async (obstacles: Object3D[]) => {
 				if (data.position) handle.update_position(id, data.position)
 				if (data.rotation) handle.update_rotation(id, data.rotation)
 				if (data.color) handle.update_color(id, data.color)
-				// new_name todo
+				if (data.new_name) handle.update_name(id, data.new_name)
 				break
 			}
 			case 'sync':

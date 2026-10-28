@@ -15,6 +15,13 @@ const trails = new Map<string, Trail>()
 const trail_key = (team: string, satellite: string) => team + '|' + satellite
 
 export const set = {
+	update_name: (team: string, satellite: string, name: string) => set_satellites(s => {
+		const satellites = s.teams.get(team)
+		if (!satellites) return s
+		satellites.delete(satellite)
+		satellites.add(name)
+		return s
+	}),
 	trace_toggle: (team: string, satellite: string) => {
 		const id = trail_key(team, satellite)
 		const traced = !satellites.traced.includes(id)

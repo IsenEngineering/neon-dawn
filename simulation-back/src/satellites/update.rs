@@ -26,12 +26,14 @@ impl SatellitePool {
         name: &String,
         update: AppearanceUpdate,
     ) -> Result<(), SatelliteError> {
-        if let Some(new_name) = &update.name {
+        if let Some(new_name) = &update.name
+            && new_name != name
+        {
             let reader = self.teams.read().await;
             let satellite = reader
                 .get(team_id)
-                .and_then(|s| s.iter().find(|s| &s.name == name));
-            if new_name != name && satellite.is_some() {
+                .and_then(|s| s.iter().find(|s| &s.name == new_name));
+            if satellite.is_some() {
                 return Err(SatelliteError::NameTaken);
             }
         }

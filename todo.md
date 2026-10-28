@@ -1,10 +1,7 @@
-Simulation
- - gérer le changement de nom des satellites
 Simulation backend
  - objectives register
  - ws
  - client stream
- - gerer l'endpoint pour changer un satellite de nom
 
 Simulation docs
  - écrire une interface pour intéragir avec les satellites
