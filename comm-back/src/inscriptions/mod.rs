@@ -38,6 +38,27 @@ pub struct Inscription {
 pub struct Equipe {
     pub id: String,
     pub nom: String,
+    /// Code optionnel (4 chiffres maximum) demandé pour rejoindre l'équipe.
+    #[serde(default)]
+    pub pin: Option<String>,
+}
+
+/// Vue publique d'une équipe : le PIN n'est jamais exposé, seulement s'il est requis.
+#[derive(Serialize, Debug, Clone)]
+pub struct EquipeResume {
+    pub id: String,
+    pub nom: String,
+    pub pin_requis: bool,
+}
+
+impl From<&Equipe> for EquipeResume {
+    fn from(equipe: &Equipe) -> Self {
+        Self {
+            id: equipe.id.clone(),
+            nom: equipe.nom.clone(),
+            pin_requis: equipe.pin.is_some(),
+        }
+    }
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Copy)]

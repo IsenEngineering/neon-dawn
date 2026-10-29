@@ -17,7 +17,7 @@ pub enum ErreurInscription {
     Sauvegarde(anyhow::Error),
 }
 
-fn normalise(texte: &str) -> String {
+pub(super) fn normalise(texte: &str) -> String {
     texte.trim().to_lowercase()
 }
 

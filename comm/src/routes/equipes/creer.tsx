@@ -2,9 +2,49 @@ import { useNavigate } from "@solidjs/router"
 import { innerNavigationDispatch } from "~/three/navigation/mod"
 import env from "@config"
 import ArrowRight from "~/components/icon/ArrowRight"
+import { createSignal, Show } from "solid-js"
 
 export default () => {
 	const nav = useNavigate()
+	const [enCours, setEnCours] = createSignal(false)
+	const [erreur, setErreur] = createSignal<string | null>(null)
+	const [succes, setSucces] = createSignal<string | null>(null)
+
+	const soumettre = async (e: SubmitEvent) => {
+		e.preventDefault()
+		if (enCours()) return
+
+		const formulaire = new FormData(e.currentTarget as HTMLFormElement)
+		const nom = String(formulaire.get("teamName") ?? "").trim()
+		const email = String(formulaire.get("email") ?? "").trim()
+		const pin = String(formulaire.get("pin") ?? "").trim()
+
+		setEnCours(true)
+		setErreur(null)
+		setSucces(null)
+		try {
+			const reponse = await fetch("/api/equipes", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ nom, email, pin: pin || null }),
+			})
+			if (reponse.status === 201) {
+				setSucces(`L'équipe « ${nom} » est créée. Vous en faites partie.`)
+				return
+			}
+			if (reponse.status === 400) setErreur("Nom d'équipe requis, et PIN limité à 4 chiffres.")
+			else if (reponse.status === 403) setErreur("La création d'équipes n'est pas ouverte pour le moment.")
+			else if (reponse.status === 404) setErreur("Aucune inscription trouvée avec cet e-mail.")
+						else if (reponse.status === 422) setErreur("Votre billet doit être validé pour créer une équipe.")
+			else if (reponse.status === 409) setErreur("Cette inscription est déjà rattachée à une équipe. Seul un administrateur peut la modifier.")
+			else setErreur(`Action impossible (HTTP ${reponse.status})`)
+		} catch (e) {
+			setErreur(`Action impossible (${e})`)
+		} finally {
+			setEnCours(false)
+		}
+	}
+
 	return <main data-animation={location.hash.includes("animation")} class="md:h-screen w-screen grid grid-rows-8 md:grid-rows-5 flex-col pl-5 pr-5 md:pl-20 md:pr-20 bg-black/50 backdrop-blur-xs">
 		<div class="flex flex-col md:flex-row justify-center md:justify-between row-span-1 border-b border-white md:pt-10">
 			<div class="text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-bold">NEON-DAWN</div>
@@ -28,25 +68,35 @@ export default () => {
 						border-white text-white bg-black/50 hover:bg-white/70 hover:text-black">Rejoindre</a>
 				</div>
 				<div class="text-white/70">Lancez votre propre escouade et invitez ensuite vos coéquipier à bord.</div>
+				<div class="border border-violet-500 p-4 text-sm text-white/80">
+					<p class="font-semibold text-violet-400 uppercase">Règle d'équipe</p>
+					<p>Vous ne pouvez être rattaché qu'à une seule équipe. Une fois inscrit, vous ne pouvez plus en changer ni la quitter : seul un administrateur peut vous désinscrire.</p>
+				</div>
 			</div>
 			<div class="md:col-span-2 items-center row-span-2 pt-20 md:pl-40 md:pt-15 md:pr-15">
-				<form class="flex flex-col gap-10 md:text-xl" onSubmit={(e) => {e.preventDefault()}}>
+				<form class="flex flex-col gap-10 md:text-xl" onSubmit={soumettre}>
 					<label class="flex w-full flex-col gap-5">
 						<div class="font-semibold">NOM DE L'ÉQUIPE</div>
-						<input name="teamName" type="text" placeholder="EX. LES PIONNIERS"
+						<input name="teamName" type="text" placeholder="EX. LES PIONNIERS" required
 							class="border-b border-white text-white placeholder:text-white/50 p-3 outline-none" />
 					</label>
 					<label class="flex w-full flex-col md:gap-5">
-						<div class="font-semibold">E-MAIL DU CAPITAINE</div>
-						<input name="EX. LES PIONNIERS" type="mail" placeholder="EX. prenom.nom@isen.yncrea.fr"
-							class="border-b border-white text-white placeholder:text-white/50 p-3 outline-none" />
-					</label>
-					<label class="flex w-full flex-col md:gap-5">
-						<div class="font-semibold">CRÉER UN MOT DE PASSE</div>
-						<input name="password" type="password" placeholder="••••••••" autocomplete="new-password"
+						<div class="font-semibold">E-MAIL D'INSCRIPTION</div>
+						<input name="email" type="email" placeholder="EX. prenom.nom@isen.yncrea.fr" autocomplete="email" required
 							class="border-b text-white placeholder:text-white/50 p-3 outline-none" />
 					</label>
-					<button type="submit" class="flex font-semibold items-center justify-between pl-10 pr-10 p-5 border border-white bg-white text-black transition hover:bg-black hover:text-white">CRÉER SON ÉQUIPE<ArrowRight/></button>
+					<label class="flex w-full flex-col md:gap-5">
+						<div class="font-semibold">PIN (FACULTATIF, 4 CHIFFRES MAX.)</div>
+						<input name="pin" type="text" inputmode="numeric" pattern="[0-9]{0,4}" maxlength="4" placeholder="EX. 1234"
+							class="border-b text-white placeholder:text-white/50 p-3 outline-none" />
+					</label>
+					<Show when={erreur()}>
+						<p class="text-rose-400 text-sm">{erreur()}</p>
+					</Show>
+					<Show when={succes()}>
+						<p class="text-emerald-400 text-sm">{succes()}</p>
+					</Show>
+					<button type="submit" disabled={enCours()} class="flex font-semibold items-center justify-between pl-10 pr-10 p-5 border border-white bg-white text-black transition hover:bg-black hover:text-white disabled:opacity-50">CRÉER SON ÉQUIPE<ArrowRight/></button>
 				</form>
 			</div>
 		</div>

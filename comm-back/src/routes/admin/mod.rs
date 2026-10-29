@@ -1,6 +1,6 @@
 use crate::{
     Etat,
-    inscriptions::{Equipe, Inscription, Parametres},
+    inscriptions::{EquipeResume, Inscription, Parametres},
 };
 use axum::{
     Json,
@@ -96,7 +96,7 @@ pub async fn definir_equipe(
     }
 }
 
-pub async fn lister_equipes(State(etat): State<Etat>) -> Json<Vec<Equipe>> {
+pub async fn lister_equipes(State(etat): State<Etat>) -> Json<Vec<EquipeResume>> {
     let inscriptions = etat.inscriptions.read().await;
 
     Json(inscriptions.equipes())
@@ -105,7 +105,7 @@ pub async fn lister_equipes(State(etat): State<Etat>) -> Json<Vec<Equipe>> {
 pub async fn creer_equipe(
     State(etat): State<Etat>,
     Json(payload): Json<NouvelleEquipe>,
-) -> Result<(StatusCode, Json<Equipe>), StatusCode> {
+) -> Result<(StatusCode, Json<EquipeResume>), StatusCode> {
     let nom = payload.nom.trim().to_string();
     if nom.is_empty() {
         return Err(StatusCode::BAD_REQUEST);

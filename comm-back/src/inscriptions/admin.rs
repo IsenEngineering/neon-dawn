@@ -1,17 +1,34 @@
 use anyhow::Result;
 
-use super::{Equipe, Inscriptions, Parametres, maintenant, new::random_string};
+use super::{
+    Equipe, EquipeResume, Inscriptions, Parametres, maintenant,
+    new::{normalise, random_string},
+};
 
 impl Inscriptions {
     /// Liste les équipes triées par nom
-    pub fn equipes(&self) -> Vec<Equipe> {
-        let mut equipes: Vec<Equipe> = self.equipes.values().cloned().collect();
+    pub fn equipes(&self) -> Vec<EquipeResume> {
+        let mut equipes: Vec<EquipeResume> =
+            self.equipes.values().map(EquipeResume::from).collect();
         equipes.sort_by(|a, b| a.nom.cmp(&b.nom));
         equipes
     }
 
+    pub fn equipe(&self, id: &str) -> Option<&Equipe> {
+        self.equipes.get(id)
+    }
+
     pub fn equipe_existe(&self, id: &str) -> bool {
         self.equipes.contains_key(id)
+    }
+
+    /// Renvoie l'identifiant de l'inscription associée à cet e-mail (insensible à la casse)
+    pub fn token_par_email(&self, email: &str) -> Option<String> {
+        let email = normalise(email);
+        self.inscriptions
+            .iter()
+            .find(|(_, inscription)| normalise(&inscription.email) == email)
+            .map(|(token, _)| token.clone())
     }
 
     pub async fn definir_parametres(&mut self, parametres: Parametres) -> Result<()> {
@@ -19,15 +36,37 @@ impl Inscriptions {
         self.save().await
     }
 
-    pub async fn creer_equipe(&mut self, nom: String) -> Result<Equipe> {
+    pub async fn creer_equipe(&mut self, nom: String) -> Result<EquipeResume> {
         let equipe = Equipe {
             id: random_string(8),
             nom,
+            pin: None,
         };
         self.equipes.insert(equipe.id.clone(), equipe.clone());
         self.save().await?;
 
-        Ok(equipe)
+        Ok(EquipeResume::from(&equipe))
+    }
+
+    /// Crée une équipe dont le participant `id` devient membre.
+    pub async fn creer_equipe_pour(
+        &mut self,
+        id: &str,
+        nom: String,
+        pin: Option<String>,
+    ) -> Result<EquipeResume> {
+        let equipe = Equipe {
+            id: random_string(32),
+            nom,
+            pin,
+        };
+        self.equipes.insert(equipe.id.clone(), equipe.clone());
+        if let Some(inscription) = self.inscriptions.get_mut(id) {
+            inscription.equipe_id = Some(equipe.id.clone());
+        }
+        self.save().await?;
+
+        Ok(EquipeResume::from(&equipe))
     }
 
     /// Valide ou invalide un billet. Renvoie `false` si l'inscription n'existe pas.

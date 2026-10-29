@@ -50,10 +50,11 @@ async fn main() -> Result<()> {
         oidc: auth::OidcClient::new(client_id, client_secret, &redirect_url).await?,
     };
 
+    let web = routes::web(etat.clone());
     let app = Router::new()
         .nest("/auth", routes::auth(etat.clone()))
         .nest("/api", routes::api(etat))
-        .merge(routes::web());
+        .merge(web);
 
     server::serve(app).await
 }

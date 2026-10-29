@@ -14,15 +14,16 @@ pub fn api(etat: Etat) -> Router {
         .layer(middleware::from_fn(rate_limit::middleware))
         .route("/ticket/{id}", routing::get(tickets::serve))
         .route("/ticket/{id}/ticket.svg", routing::get(tickets::serve_svg))
+        .route("/ticket/{id}/equipe", routing::get(equipes::du_participant))
         .route(
             "/ticket/{id}/ticket.pkpass",
             routing::get(tickets::serve_pkpass),
         )
-        .route("/ticket/{id}/equipe", routing::put(equipes::rejoindre))
         .route(
             "/equipes",
             routing::get(equipes::lister).post(equipes::creer),
-        );
+        )
+        .route("/equipes/rejoindre", routing::post(equipes::rejoindre));
 
     // toute session Google valide est administrateur
     let administration = Router::new()

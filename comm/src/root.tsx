@@ -46,6 +46,10 @@ const Router = createRouter({
 				{
 					path: "/equipes/espace",
 					component: lazy(() => import("./routes/equipes/espace"))
+				},
+				{
+					path: "/equipes/espace/:id",
+					component: lazy(() => import("./routes/equipes/espace"))
 				}
 			]
 		}
