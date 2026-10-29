@@ -10,6 +10,8 @@ mod web;
 
 pub fn api(etat: Etat) -> Router {
     let publique = Router::new()
+        .route("/register", routing::post(tickets::register))
+        .layer(middleware::from_fn(rate_limit::middleware))
         .route("/ticket/{id}", routing::get(tickets::serve))
         .route("/ticket/{id}/ticket.svg", routing::get(tickets::serve_svg))
         .route(
@@ -20,9 +22,7 @@ pub fn api(etat: Etat) -> Router {
         .route(
             "/equipes",
             routing::get(equipes::lister).post(equipes::creer),
-        )
-        .route("/register", routing::post(tickets::register))
-        .layer(middleware::from_fn(rate_limit::middleware));
+        );
 
     // toute session Google valide est administrateur
     let administration = Router::new()
@@ -48,6 +48,11 @@ pub fn api(etat: Etat) -> Router {
     Router::new()
         .merge(publique)
         .merge(administration)
+        .route(
+            "/manage/{id}/validate",
+            routing::post(tickets::validate)
+                .route_layer(middleware::from_fn(check_authentification)),
+        )
         .with_state(etat)
 }
 

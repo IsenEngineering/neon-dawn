@@ -1,16 +1,15 @@
-use std::{path::PathBuf, str::FromStr};
-
+use crate::auth::{self, redirect_ticket_to_manage};
 use axum::{
     Router,
     http::StatusCode,
+    middleware,
     response::{Html, IntoResponse, Redirect, Response},
     routing::get,
 };
 use axum_extra::extract::CookieJar;
+use std::{path::PathBuf, str::FromStr};
 use tower_http::services::{ServeDir, ServeFile};
 use tracing::{Level, event};
-
-use crate::auth;
 
 pub fn router() -> Router {
     let dist_var = std::env::var("DIST_PATH").unwrap_or("../comm/dist/client".to_string());
@@ -35,6 +34,7 @@ pub fn router() -> Router {
             get(move |cookies: CookieJar| admin_page(cookies, admin_index_path.clone())),
         )
         .fallback_service(web_directory)
+        .layer(middleware::from_fn(redirect_ticket_to_manage))
 }
 
 /// sert la page d'administration uniquement à une session Google valide,

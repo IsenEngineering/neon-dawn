@@ -15,7 +15,7 @@ mod server;
 
 // Routes
 //  [ ] / -> mount web app
-//  [ ] /ticket/{id} -> redirection vers /manage-ticket/{id} lorsque la requête est authentifiée
+//  [x] /ticket/{id} -> redirection vers /manage-ticket/{id} lorsque la requête est authentifiée
 // 	[x] /api -> mount rate-limit
 // 	[x] /api/register -> enregistre un ticket, renvoie un id_ticket
 // 		[x] envoie un email de confirmation avec ticket
@@ -25,7 +25,7 @@ mod server;
 //  [x] /api/ticket/{id} -> renvoie les informations d'un ticket
 //  [x] /api/ticket/{id}.svg -> renvoie le QRCode du ticket en svg
 //  [ ] /api/manage (authentificated) -> renvoies toutes les informations sur les tickets
-//  [ ] /api/manage/{id}/validate (authentificated) -> valide un ticket
+//  [x] /api/manage/{id}/validate (authentificated) -> inverse la validation d'un ticket
 
 #[derive(Clone)]
 pub struct Etat {

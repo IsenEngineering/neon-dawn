@@ -7,7 +7,7 @@ Simulation backend
  - objectives register
 
 Simulation docs
- - ecrire les objectifs
+ - écrire les objectifs
 
 Système d'objectif
  - une interface objectifs avec le nombre de points

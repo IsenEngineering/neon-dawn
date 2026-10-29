@@ -5,6 +5,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 mod admin;
 mod io;
 mod new;
+mod valide;
 
 pub use new::{ErreurInscription, RefusInscription, nouveau_token};
 
