@@ -6,6 +6,7 @@ import time
 import urllib.parse
 from typing import Any, Callable, Literal, Self, TypedDict
 import requests
+import websocket
 
 # ============================================================================
 # Types & Interfaces
@@ -72,7 +73,7 @@ class LiveSatellite(SatelliteData):
     team: str
 
 
-# Évènements SSE
+# Évènements WebSocket
 class SyncEvent(TypedDict):
     teams: dict[str, list[LiveSatellite]]
 
@@ -184,13 +185,13 @@ class Satellite:
         self.set(position=None, rotation=rotation)
 
     def set(self, position: Vector3 | None = None, rotation: Vector3 | None = None) -> None:
-        """Position et/ou rotation en une requête."""
-        body: dict[str, Any] = {}
+        """Position et/ou rotation, envoyées via le WebSocket."""
+        data: dict[str, Any] = {}
         if position is not None:
-            body["position"] = list(position)
+            data["position"] = list(position)
         if rotation is not None:
-            body["rotation"] = list(rotation)
-        self._client.request("PATCH", f"/{self._encoded_name()}/controller", body)
+            data["rotation"] = list(rotation)
+        self._client.send_command({"action": "controller", "name": self.name, "data": data})
 
     def set_color(self, color: ColorInput) -> None:
         """Change la couleur. Accepte `(r,g,b)`, `"#ff0000"`, `0xff0000`..."""
@@ -237,9 +238,11 @@ class NeonDawn:
         self._session = session or requests.Session()
 
         self._handlers: dict[str, set[Handler]] = {}
-        self._sse_thread: threading.Thread | None = None
-        self._stop_sse = threading.Event()
-        self._lock = threading.Lock()
+        self._ws_app: websocket.WebSocketApp | None = None
+        self._ws_thread: threading.Thread | None = None
+        self._ws_stop = threading.Event()
+        self._ws_ready = threading.Event()
+        self._lock = threading.RLock()
 
     # ------------------------------- Satellites -------------------------------
 
@@ -263,24 +266,31 @@ class NeonDawn:
 
     def bulk_set(self, updates: dict[str, TransformUpdate]) -> None:
         """
-        Déplace/oriente plusieurs satellites en une requête.
+        Déplace/oriente plusieurs satellites en une seule commande WebSocket.
         Tout ou rien : si un satellite n'existe pas, aucun n'est modifié.
+        Aucune erreur n'est renvoyée : le résultat se lit dans les évènements `update`.
         """
-        self.request("PATCH", "/controller", updates)
+        self.send_command({"action": "controllers", "data": updates})
 
     # -------------------------------- Évènements ------------------------------
 
     def add_event_listener(self, event: EventName, handler: Handler) -> Callable[[], None]:
         """
-        Écoute un évènement de la simulation. La connexion SSE s'ouvre au premier
-        abonnement et se ferme quand il n'y a plus d'abonné.
+        Écoute un évènement de la simulation via le WebSocket. La connexion s'ouvre au premier
+        abonnement et se ferme quand il n'y a plus d'abonné (elle se rouvre à la demande).
         Renvoie une fonction pour se désabonner.
         """
         with self._lock:
+            was_idle = not self._has_listeners()
             if event not in self._handlers:
                 self._handlers[event] = set()
             self._handlers[event].add(handler)
-            self._connect()
+            # Une connexion déjà ouverte (pour envoyer des positions) ne renverrait pas le `sync` : on la rouvre.
+            reopen = was_idle and self._ws_thread is not None
+
+        if reopen:
+            self.stop_listening()
+        self._connect()
 
         return lambda: self.remove_event_listener(event, handler)
 
@@ -298,19 +308,26 @@ class NeonDawn:
         with self._lock:
             if event in self._handlers:
                 self._handlers[event].discard(handler)
-            if not any(len(s) > 0 for s in self._handlers.values()):
-                self.stop_listening()
+            idle = not self._has_listeners()
+
+        if idle:
+            self.stop_listening()
 
     def stop_listening(self) -> None:
-        """Ferme la connexion SSE."""
-        self._stop_sse.set()
-        self._sse_thread = None
+        """Ferme la connexion WebSocket. Les abonnements sont conservés."""
+        with self._lock:
+            self._ws_stop.set()
+            app, self._ws_app = self._ws_app, None
+            self._ws_thread = None
+
+        if app is not None:
+            app.close()
 
     def dispose(self) -> None:
-        """Ferme tout (supprime les abonnements, ferme le SSE et la session HTTP)."""
+        """Ferme tout (supprime les abonnements, ferme le WebSocket et la session HTTP)."""
         with self._lock:
             self._handlers.clear()
-            self.stop_listening()
+        self.stop_listening()
         self._session.close()
 
     on = add_event_listener
@@ -333,6 +350,21 @@ class NeonDawn:
             return resp.json()
         return None
 
+    def send_command(self, request: dict[str, Any]) -> None:
+        """@internal Envoie une commande sur le WebSocket. Le token est ajouté automatiquement."""
+        self._connect()
+        if not self._ws_ready.wait(timeout=5):
+            raise ConnectionError("Connexion WebSocket indisponible")
+        with self._lock:
+            app = self._ws_app
+        if app is None:
+            raise ConnectionError("Connexion WebSocket fermée")
+        app.send(json.dumps({**request, "token": self._token}))
+
+    def _has_listeners(self) -> bool:
+        with self._lock:
+            return any(self._handlers.values())
+
     def _emit(self, event: EventName, payload: Any = None) -> None:
         with self._lock:
             handlers = list(self._handlers.get(event, ()))
@@ -343,60 +375,55 @@ class NeonDawn:
                 print(f"[NeonDawn] Erreur dans le handler '{event}': {e}")
 
     def _connect(self) -> None:
-        if self._sse_thread is not None and self._sse_thread.is_alive():
+        with self._lock:
+            if self._ws_thread is not None:
+                return
+            stop, ready = threading.Event(), threading.Event()
+            self._ws_stop, self._ws_ready = stop, ready
+            self._ws_thread = threading.Thread(target=self._ws_loop, args=(stop, ready), daemon=True)
+            self._ws_thread.start()
+
+    def _ws_loop(self, stop: threading.Event, ready: threading.Event) -> None:
+        url = self._base.replace("https://", "wss://", 1).replace("http://", "ws://", 1) + "/ws"
+
+        while not stop.is_set():
+            app = websocket.WebSocketApp(
+                url,
+                on_open=lambda _: self._on_open(app, stop, ready),
+                on_message=lambda _, message: self._on_message(message),
+                on_error=lambda _, exc: self._emit("error", exc),
+                on_close=lambda *_: ready.clear(),
+            )
+            with self._lock:
+                if stop.is_set():
+                    return
+                self._ws_app = app
+
+            app.run_forever(ping_interval=20, ping_timeout=10)
+            ready.clear()
+            if stop.is_set():
+                return
+            time.sleep(3)
+
+    def _on_open(self, app: websocket.WebSocketApp, stop: threading.Event, ready: threading.Event) -> None:
+        # `stop_listening()` peut survenir entre la création et l'ouverture : on referme dans ce cas.
+        if stop.is_set():
+            app.close()
             return
-        self._stop_sse.clear()
-        self._sse_thread = threading.Thread(target=self._sse_loop, daemon=True)
-        self._sse_thread.start()
+        ready.set()
+        self._emit("open", None)
 
-    def _sse_loop(self) -> None:
-        url = f"{self._base}/events"
-        headers = {"Accept": "text/event-stream"}
-
-        while not self._stop_sse.is_set():
-            try:
-                with self._session.get(url, headers=headers, stream=True, timeout=(5, None)) as resp:
-                    if not resp.ok:
-                        self._emit("error", NeonDawnError(resp.status_code, resp.text))
-                        time.sleep(3)
-                        continue
-
-                    self._emit("open", None)
-                    data_lines: list[str] = []
-
-                    for raw_line in resp.iter_lines(decode_unicode=True):
-                        if self._stop_sse.is_set():
-                            break
-
-                        if not raw_line:  # Fin du message SSE
-                            if data_lines:
-                                raw_data = "\n".join(data_lines)
-                                data_lines.clear()
-                                try:
-                                    batch = json.loads(raw_data)
-                                    if isinstance(batch, list):
-                                        for ev in batch:
-                                            self._dispatch(ev)
-                                except json.JSONDecodeError:
-                                    pass
-                            continue
-
-                        if raw_line.startswith(":"):
-                            continue
-
-                        if ":" in raw_line:
-                            field, value = raw_line.split(":", 1)
-                            value = value.lstrip(" ")
-                        else:
-                            field, value = raw_line, ""
-
-                        if field == "data":
-                            data_lines.append(value)
-
-            except Exception as exc:
-                if not self._stop_sse.is_set():
-                    self._emit("error", exc)
-                    time.sleep(3)
+    def _on_message(self, message: str) -> None:
+        # Personne n'écoute : inutile de décoder le batch (ex. le `sync` initial, potentiellement volumineux).
+        if not self._has_listeners():
+            return
+        try:
+            batch = json.loads(message)
+        except json.JSONDecodeError:
+            return
+        if isinstance(batch, list):
+            for ev in batch:
+                self._dispatch(ev)
 
     def _dispatch(self, ev: list[Any]) -> None:
         if not ev:

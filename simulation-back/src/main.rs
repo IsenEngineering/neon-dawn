@@ -1,6 +1,4 @@
 use anyhow::Result;
-use axum::Router;
-use tower_http::services::{ServeDir, ServeFile};
 use tracing::{Level, event};
 
 mod events;
@@ -9,6 +7,7 @@ mod routes;
 mod satellites;
 mod server;
 mod team;
+mod web;
 mod websocket;
 
 #[derive(Clone)]
@@ -27,17 +26,8 @@ async fn main() -> Result<()> {
         satellites_pool: satellites::SatellitePool::load(10).await?,
     };
 
-    let docs = ServeDir::new("../simulation-docs/dist")
-        .fallback(ServeFile::new("../simulation-docs/dist/index.html"))
-        .append_index_html_on_directories(true);
-    let client = ServeDir::new("../simulation/dist/client")
-        .fallback(ServeFile::new("../simulation/dist/client/index.html"))
-        .append_index_html_on_directories(true);
-
-    let app = Router::new()
-        .nest("/api", routes::api().with_state(etat.clone()))
-        .nest_service("/docs", docs)
-        .fallback_service(client);
+    let web = web::router()?;
+    let app = web.nest("/api", routes::api().with_state(etat.clone()));
 
     server::serve(app, etat.satellites_pool).await
 }

@@ -22,11 +22,12 @@ export default class Satellite {
 		return this.set(undefined, rotation);
 	}
 
-	/** Position et/ou rotation en une requête. */
+	/** Position et/ou rotation en une commande WebSocket. */
 	set(position?: Vector3, rotation?: Vector3): Promise<void> {
-		return this.client.request("PATCH", `/${this.name}/controller`, {
-			position,
-			rotation
+		return this.client.send({
+			action: "controller",
+			name: this.name,
+			data: { position, rotation },
 		});
 	}
 
