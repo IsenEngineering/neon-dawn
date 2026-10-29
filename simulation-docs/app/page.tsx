@@ -1,7 +1,7 @@
 import { baseOptions } from "@/lib/layout.shared"
 import { Card, Cards } from "fumadocs-ui/components/card"
 import { HomeLayout } from "fumadocs-ui/layouts/home"
-import { LucideBinary, LucideBookOpen, LucideSatellite } from "lucide-react"
+import { LucideBinary, LucideBookOpen, LucideGamepad2, LucideSatellite } from "lucide-react"
 import Image from "next/image"
 
 export default () => {
@@ -11,6 +11,10 @@ export default () => {
 			{
 				url: "/",
 				text: "Simulation"
+			},
+			{
+				url: "/interface",
+				text: "Interface"
 			},
 			{
 				url: "/text",
@@ -39,6 +43,11 @@ export default () => {
 					icon={<LucideBinary />}
 					title="Références">
 					Références du système
+				</Card>
+				<Card href="/interface"
+					icon={<LucideGamepad2/>}
+					title="Centre de contrôle">
+					Piloter tes satellites sans code
 				</Card>
 				<Card href="/" external={true} icon={<LucideSatellite/>}
  					title="Simulation">
