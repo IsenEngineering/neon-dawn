@@ -25,8 +25,8 @@ export default () => {
 				Concept
 			</h1>
 			<p class="text-lg md:text-3xl font-medium normal-case md:w-2/3">
-				Le NEON-DAWN est un hackathon d’une semaine proposé par l'<span class="px-1 py-0.5 font-bold bg-white text-ocean">ISENENGINEERING</span> pendant laquelle vous aurez en équipes de 3 à 6 personnes,
-				l’objectif de mettre des satellites en orbite autour de la terre.
+				Le NEON-DAWN est un hackathon d’une semaine proposé par l'<span class="px-1 py-0.5 font-bold bg-white text-ocean">ISENENGINEERING</span> pendant lequel vous aurez, en équipes de 3 à 6 personnes,
+				pour objectif de mettre des satellites en orbite autour de la Terre.
 			</p>
 			<p class="text-lg md:text-3xl font-medium normal-case md:w-2/3">
 				Pour rendre cela réalisable, vous pourrez faire usage de nombreux outils et documentations mises à votre
@@ -43,17 +43,17 @@ export default () => {
 					<h2 class="uppercase text-3xl md:text-5xl xl:text-6xl font-extrabold mb-8">
 						Phase <span class="px-2 py-1 bg-white text-ocean">SPRINT</span>
 					</h2>
-					<p class="text-base md:text-lg text-white/80 italic">Le 05/11 de 14h à 18h</p>
+					<p class="text-base md:text-lg text-white/80 italic">Le 05 NOV de 14h à 18h</p>
 					<p class="text-xl md:text-3xl font-medium normal-case text-left">
 						Une phase à rythme soutenu pendant laquelle vous devrez accomplir
-						pleins d’objectifs dans le temps imparti
+						plusieurs objectifs dans un temps imparti.
 					</p>
 				</div>
 				<div class="md:w-1/3 text-right pointer-events-auto">
 					<h2 class="uppercase text-3xl md:text-5xl xl:text-6xl font-extrabold mb-8">
 						Phase <span class="px-2 py-1 bg-white text-ocean">EXTENDED</span>
 					</h2>
-					<p class="text-base md:text-lg text-white/80 italic">du 05/11 de 14h jusqu'au 12/11 à 14h</p>
+					<p class="text-base md:text-lg text-white/80 italic">du 05 NOV 14h jusqu'au 12 NOV 14h</p>
 					<p class="text-xl md:text-3xl font-medium normal-case">
 						Une phase d’approfondissement étalée sur une semaine pour accomplir des objectifs plus poussés
 						et débloquer des récompenses exclusives.
@@ -66,10 +66,10 @@ export default () => {
 				accès
 			</h1>
 			<p class="text-base md:text-3xl font-medium normal-case md:w-2/3">
-				Ce hackathon est adapté à tous,<br/>
+				Ce hackathon est adapté à tous.<br/>
 				Vous pouvez <span class="px-1 py-0.5 bg-white text-ocean">ne pas savoir coder</span>,<br/>
 				ou être un <span class="px-1 py-0.5 bg-white text-ocean">expert</span> en programmation,<br />
-				Vous allez vous amusez!
+				vous allez vous amusez!
 			</p>
 
 			<div class="flex flex-col md:flex-row text-sm md:text-lg xl:text-xl backdrop-blur-sm">
@@ -78,8 +78,8 @@ export default () => {
 						Niveau Découverte
 					</h3>
 					<p class="font-light">
-						Un centre de contrôle à votre disposition pour contrôler votre satellite sans code,
-						Et des prompts mis à disposition pour intéragir avec un llm.
+						Un centre de contrôle à votre disposition pour contrôler votre satellite sans code.
+						Et des prompts mis à disposition.
 					</p>
 				</div>
 				<div class="border border-white/25 p-2 md:p-8 normal-case">
@@ -87,7 +87,7 @@ export default () => {
 						Niveau Intermédiaire
 					</h3>
 					<p class="font-light">
-						Des librairies python et node sont mises à disposition pour intéragir
+						Des librairies python et node sont à disposition pour intéragir
 						avec votre satellite sans prises de têtes.
 					</p>
 				</div>
@@ -96,7 +96,7 @@ export default () => {
 						Niveau Expert
 					</h3>
 					<p class="font-light">
-						Une documentation vous est mises à disposition avec toutes
+						Une documentation vous est mise à disposition avec toutes
 						les références liées à l'endpoint de votre équipe.
 					</p>
 				</div>
@@ -104,12 +104,12 @@ export default () => {
 		</section>
 		<section class="min-h-screen w-full snap-start relative py-16 px-8 md:p-32 flex flex-col gap-4 md:gap-8">
 			<h1 class="uppercase text-6xl md:text-9xl font-black text-white">
-				Equipes
+				équipes
 			</h1>
 			<p class="text-base md:text-3xl font-medium normal-case md:w-2/3">
-				Le <span class="font-black">NEON-DAWN</span> est limité à 100 uniques places<br />
-				Les équipes sont composées de <strong>3 à 6 personnes</strong><br />
-				Chaque équipe dispose de <strong>10 satellites</strong> à contrôler<br />
+				Le <span class="font-black">NEON-DAWN</span> est limité à 100 uniques places.<br />
+				Les équipes sont composées de <strong>3 à 6 personnes</strong>.<br />
+				Chaque équipe dispose de <strong>10 satellites</strong> à contrôler.<br />
 				Créativité en illimité.
 			</p>
 		</section>
@@ -118,7 +118,8 @@ export default () => {
 				Récompenses
 			</h1>
 			<p class="text-base md:text-3xl font-medium normal-case md:w-2/3">
-				Des récompenses exclusifs à la première édition du hackathon.
+				Pour cette première édition du hackathon, gagnez des récompenses exclusives;
+				Pins, trophées gagnants et trophées uniques.
 			</p>
 			{/* Ajouter les modèles 3D des trophées et des pins en texture noirs avec reflets */}
 		</section>
