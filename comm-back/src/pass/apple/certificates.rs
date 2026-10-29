@@ -9,11 +9,8 @@ pub(super) async fn load_certificates() -> Result<SignConfig> {
 
     let (cert, key) = tokio::join!(tokio::fs::read(sign_cert_path), tokio::fs::read(key_path));
 
-    let sign_config = sign::SignConfig::new(
-        &pkpass::sign::WWDR::G4,
-        &cert?,
-        str::from_utf8(&key?).unwrap(),
-    )?;
+    let sign_config =
+        sign::SignConfig::new(&pkpass::sign::WWDR::G4, &cert?, str::from_utf8(&key?)?)?;
 
     Ok(sign_config)
 }

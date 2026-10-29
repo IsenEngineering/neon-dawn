@@ -42,14 +42,12 @@ async fn main() -> Result<()> {
     let client_secret =
         std::env::var("GOOGLE_SSO_SECRET").context("GOOGLE_SSO_SECRET has not been setup")?;
 
+    let redirect_url =
+        std::env::var("GOOGLE_REDIRECT_URL").unwrap_or("http://localhost/auth/verify".to_string());
+
     let etat = Etat {
         inscriptions: Arc::new(RwLock::new(inscriptions::Inscriptions::read().await)),
-        oidc: auth::OidcClient::new(
-            client_id,
-            client_secret,
-            "https://neon-dawn.isenengineering.fr/auth/verify",
-        )
-        .await?,
+        oidc: auth::OidcClient::new(client_id, client_secret, &redirect_url).await?,
     };
 
     let app = Router::new()

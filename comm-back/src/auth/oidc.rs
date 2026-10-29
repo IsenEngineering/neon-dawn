@@ -2,13 +2,26 @@ use anyhow::{Context, Result, anyhow};
 use oauth2::reqwest::Url;
 use openid::{Claims, Client, Discovered, Options};
 use serde::{Deserialize, Serialize};
-use std::{sync::Arc, time::UNIX_EPOCH};
+use std::{
+    collections::HashMap,
+    sync::{Arc, Mutex},
+    time::{Duration, Instant, UNIX_EPOCH},
+};
+
+use super::random_string;
 
 const GOOGLE_OIDC_ISSUER: &str = "https://accounts.google.com";
 
+/// durée pendant laquelle une connexion commencée reste valide
+const DUREE_CONNEXION: Duration = Duration::from_secs(600);
+
 /// client OIDC configuré pour Google
 #[derive(Clone)]
-pub struct OidcClient(Arc<Client<Discovered>>);
+pub struct OidcClient {
+    client: Arc<Client<Discovered>>,
+    /// connexions en cours : state -> (code_verifier PKCE, instant de début)
+    connexions: Arc<Mutex<HashMap<String, (String, Instant)>>>,
+}
 
 impl OidcClient {
     /// configure un nouveau client en découvrant les métadonnées OIDC de Google.
@@ -25,24 +38,48 @@ impl OidcClient {
         )
         .await?;
 
-        Ok(Self(Arc::new(client)))
+        Ok(Self {
+            client: Arc::new(client),
+            connexions: Arc::new(Mutex::new(HashMap::new())),
+        })
     }
 
-    /// génère le lien de redirection vers Google
+    /// génère le lien de redirection vers Google, avec un state et un PKCE propres à cette connexion
     pub async fn authorization_url(&self) -> Result<String> {
+        let state = random_string(Some(32));
         let options = Options {
             scope: Some("openid email profile".to_string()),
+            state: Some(state.clone()),
             ..Default::default()
         };
 
-        Ok(self.0.auth_url(&options).to_string())
+        let (url, pkce) = self.client.auth_url_with_new_pkce(&options);
+
+        let mut connexions = self
+            .connexions
+            .lock()
+            .map_err(|_| anyhow!("verrou des connexions empoisonné"))?;
+        connexions.retain(|_, (_, debut)| debut.elapsed() < DUREE_CONNEXION);
+        connexions.insert(state, (pkce.code_verifier().to_string(), Instant::now()));
+
+        Ok(url.to_string())
     }
 
     /// échange le code d'autorisation contre un token, valide l'ID token
     /// reçu (signature), puis retourne les informations utilisateur
     /// ainsi que les données de session à persister.
-    pub async fn exchange_code(&self, code: String) -> Result<SessionData> {
-        let bearer = self.0.request_token(&code).await?;
+    pub async fn exchange_code(&self, code: String, state: String) -> Result<SessionData> {
+        let (code_verifier, _) = self
+            .connexions
+            .lock()
+            .map_err(|_| anyhow!("verrou des connexions empoisonné"))?
+            .remove(&state)
+            .ok_or_else(|| anyhow!("connexion inconnue ou expirée"))?;
+
+        let bearer = self
+            .client
+            .request_token_pkce(&code, Some(&code_verifier))
+            .await?;
 
         let id_token_str = bearer
             .id_token
@@ -52,10 +89,10 @@ impl OidcClient {
         let mut id_token = openid::IdToken::new_encoded(&id_token_str);
 
         // Décode la signature du JWT.
-        self.0.decode_token(&mut id_token)?;
+        self.client.decode_token(&mut id_token)?;
 
         // Valide le token par rapport aux données connues (dont le nonce).
-        self.0.validate_token(&id_token, None, None)?;
+        self.client.validate_token(&id_token, None, None)?;
 
         // Extrait les claims du token validé.
         let claims = id_token.payload()?;

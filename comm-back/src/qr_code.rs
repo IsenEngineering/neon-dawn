@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use anyhow::Result;
+use anyhow::{Result, anyhow};
 use qrcode_generator::{
     Renderer,
     qr::{Encoder, ErrorCorrection},
@@ -14,7 +14,7 @@ pub async fn generate_to_disk(id: &str, content: &str) -> Result<()> {
 
     let symbol = Encoder::new(ErrorCorrection::Medium)
         .encode_text(content)
-        .unwrap();
+        .map_err(|e| anyhow!("encodage du QR code impossible : {e:?}"))?;
 
     let svg = Renderer::new(&symbol, 512)
         .quiet_zone(1)

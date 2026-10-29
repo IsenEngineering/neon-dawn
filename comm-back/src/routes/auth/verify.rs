@@ -13,6 +13,7 @@ use crate::{Etat, auth};
 #[derive(Deserialize)]
 pub struct VerifyQuery {
     code: String,
+    state: String,
 }
 
 /// callback for the identity provider, takes a code and state as input
@@ -23,13 +24,20 @@ pub async fn handle(
 ) -> Result<(CookieJar, Redirect), (StatusCode, String)> {
     let session_data = handle
         .oidc
-        .exchange_code(params.code)
+        .exchange_code(params.code, params.state)
         .await
-        .map_err(|e| (StatusCode::BAD_REQUEST, e.to_string()))?;
+        .map_err(|e| {
+            event!(Level::WARN, "échange OIDC refusé : {:?}", e);
+            (StatusCode::BAD_REQUEST, "Connexion refusée.".to_string())
+        })?;
 
-    let session = auth::new_session(&session_data)
-        .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    let session = auth::new_session(&session_data).await.map_err(|e| {
+        event!(Level::ERROR, "création de session impossible : {:?}", e);
+        (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "Erreur interne.".to_string(),
+        )
+    })?;
 
     let cookies = cookies::set(session);
 
@@ -39,5 +47,5 @@ pub async fn handle(
         &session_data.email
     );
 
-    Ok((cookies, Redirect::to("/manage")))
+    Ok((cookies, Redirect::to("/admin")))
 }

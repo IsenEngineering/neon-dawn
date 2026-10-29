@@ -28,6 +28,10 @@ const Router = createRouter({
 					component: lazy(() => import("./routes/concept"))
 				},
 				{
+					path: "/admin",
+					component: lazy(() => import("./routes/admin/admin"))
+				},
+				{
 					path: "/equipes",
 					component: lazy(() => import("./routes/equipes/creer"))
 				},

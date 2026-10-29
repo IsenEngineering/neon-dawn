@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use anyhow::Result;
 use std::path::PathBuf;
 
-use crate::inscriptions::Inscriptions;
+use crate::inscriptions::{Inscriptions, Parametres};
 
 impl Inscriptions {
     /// Charge les inscriptions ou créer une structure vide.
@@ -21,6 +21,8 @@ impl Inscriptions {
                 inscriptions: HashMap::new(),
                 nombre_inscrits: 0,
                 limite_inscrits: 100,
+                equipes: HashMap::new(),
+                parametres: Parametres::default(),
             },
         }
     }
