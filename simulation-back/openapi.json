@@ -4,7 +4,7 @@
 		"title": "NEON-DAWN Simulation API",
 		"version": "0.1.0",
 		"description": "API du serveur de simulation NEON-DAWN.\n\nCette API permet de **créer, déplacer, personnaliser et supprimer des satellites** (jusqu'à 10 par équipe), et de **suivre en direct** tout ce qui se passe dans la simulation.\n\n### Comment ça marche ?\n- Chaque équipe possède un **token** secret (une sorte de mot de passe). Il se place dans l'URL, juste après `/api/`. Exemple : `/api/MON_TOKEN/ABCD1234`.\n- Le serveur retient les satellites de chaque équipe et les sauvegarde automatiquement toutes les 5 minutes (et à l'arrêt du serveur).\n- Quand quelque chose change (un satellite est créé, déplacé, etc.), tous les clients connectés à `/api/events` (ou `/api/ws`) sont prévenus en temps réel.\n\n### Les erreurs\nQuand une requête échoue, le serveur renvoie un **code HTTP** (400, 401, 404...) et un **message en texte brut** (pas du JSON) qui explique le problème, en français.\n\n### Où trouver quoi ?\n- `/api/...` : cette API.\n- `/docs` : la documentation.\n- `/` : l'application de simulation (client).",
-		"x-notes": "Les cooldowns (délais minimum entre deux appels) de la création de satellite (register), de customize, de ping et de laser sont prévus mais ne sont pas encore appliqués par le serveur."
+		"x-notes": "Délais minimum entre deux appels, appliqués par action, par équipe et par satellite : création de satellite (register) et customize : 1 seconde ; ping et laser : 500 ms. Un appel trop rapide renvoie le code `429` avec le temps restant à attendre."
 	},
 	"servers": [
 		{
@@ -75,7 +75,7 @@
 						"tags": ["evenements"],
 						"operationId": "websocket",
 						"summary": "Suivre les évènements et envoyer des commandes (WebSocket)",
-						"description": "Ouvre une connexion **WebSocket** bidirectionnelle sur `/api/ws`. C'est une alternative à `/events` : elle transmet les **mêmes évènements**, et permet en plus d'envoyer des **commandes** sur la même connexion, sans nouvelle requête HTTP.\n\nComme `/events`, cette route **ne demande pas de token** pour observer la simulation. Chaque commande, en revanche, contient le token de l'équipe.\n\n### Serveur vers client\nChaque message texte est un **lot d'évènements**, au même format que le champ `data` du SSE (voir `/events`). Le premier message est toujours le snapshot `sync` (type `s`).\n\n### Client vers serveur\nChaque message texte est une **commande** au format JSON, identifiée par son champ `action` (voir les schémas `WsRequest`, `WsController`, `WsControllers` et `WsPing`). Par exemple, une commande `controller` contient `action`, `token`, `name` et `data`, où `data` est la mise à jour à appliquer.\n\n| `action` | Champs | Équivalent HTTP |\n|---|---|---|\n| `controller` | `token`, `name`, `data` | `PATCH /{token}/{name}/controller` |\n| `controllers` | `token`, `data` | `PATCH /{token}/controller` |\n| `ping` | `token`, `name` | `GET /{token}/{name}/ping` |\n\nLes autres actions (création, suppression, personnalisation, laser) ne sont disponibles que sur les routes HTTP.\n\n**Aucune réponse n'est renvoyée** à une commande : le résultat se lit dans les évènements reçus. Une commande illisible ou refusée (token inconnu, satellite introuvable...) est seulement journalisée côté serveur, et la connexion reste ouverte.",
+						"description": "Ouvre une connexion **WebSocket** bidirectionnelle sur `/api/ws`. C'est une alternative à `/events` : elle transmet les **mêmes évènements**, et permet en plus d'envoyer des **commandes** sur la même connexion, sans nouvelle requête HTTP.\n\nComme `/events`, cette route **ne demande pas de token** pour observer la simulation. Chaque commande, en revanche, contient le token de l'équipe.\n\n### Serveur vers client\nChaque message texte est un **lot d'évènements**, au même format que le champ `data` du SSE (voir `/events`). Le premier message est toujours le snapshot `sync` (type `s`).\n\n### Client vers serveur\nChaque message texte est une **commande** au format JSON, identifiée par son champ `action` (voir les schémas `WsRequest`, `WsController`, `WsControllers` et `WsPing`). Par exemple, une commande `controller` contient `action`, `token`, `name` et `data`, où `data` est la mise à jour à appliquer.\n\n| `action` | Champs | Équivalent HTTP |\n|---|---|---|\n| `controller` | `token`, `name`, `data` | `PATCH /{token}/{name}/controller` |\n| `controllers` | `token`, `data` | `PATCH /{token}/controller` |\n| `ping` | `token`, `name` | `GET /{token}/{name}/ping` |\n\nLes autres actions (création, suppression, personnalisation, laser) ne sont disponibles que sur les routes HTTP. Le délai de `ping` s'applique aussi ici : une commande trop rapide est ignorée et journalisée, sans réponse.\n\n**Aucune réponse n'est renvoyée** à une commande : le résultat se lit dans les évènements reçus. Une commande illisible ou refusée (token inconnu, satellite introuvable...) est seulement journalisée côté serveur, et la connexion reste ouverte.",
 						"responses": {
 							"101": {
 								"description": "Connexion WebSocket ouverte. Les messages suivent le format décrit ci-dessus."
@@ -117,9 +117,10 @@
 				"tags": ["satellites"],
 				"operationId": "registerSatellite",
 				"summary": "Créer un satellite",
-				"description": "Crée un satellite pour l'équipe. Il apparaît **au centre** (position `[0, 0, 0]`), **sans rotation** (`[0, 0, 0]`) et de couleur **blanche** (`[255, 255, 255]`). Il n'y a pas de corps de requête : le nom est dans l'URL.\n\nLa création échoue (erreur `400`) si :\n- le nom est invalide (voir les règles sur le paramètre `name`) ;\n- l'équipe a déjà atteint la limite de **10 satellites** ;\n- un satellite de l'équipe porte déjà ce nom.\n\nUn évènement `a` est envoyé à tous les clients connectés à `/events`.",
+				"description": "Crée un satellite pour l'équipe. Il apparaît **au centre** (position `[0, 0, 0]`), **sans rotation** (`[0, 0, 0]`) et de couleur **blanche** (`[255, 255, 255]`). Il n'y a pas de corps de requête : le nom est dans l'URL.\n\nLa création échoue (erreur `400`) si :\n- le nom est invalide (voir les règles sur le paramètre `name`) ;\n- l'équipe a déjà atteint la limite de **10 satellites** ;\n- un satellite de l'équipe porte déjà ce nom.\n\nUn évènement `a` est envoyé à tous les clients connectés à `/events`.\n\n**Délai :** 1 seconde minimum entre deux créations pour le même nom. Un appel trop rapide renvoie `429`.",
 				"responses": {
 					"201": { "description": "Satellite créé." },
+										"429": { "$ref": "#/components/responses/TooManyRequests" },
 					"400": {
 						"description": "Nom invalide, nom déjà utilisé dans l'équipe, ou équipe pleine (10 satellites maximum). Le corps de la réponse explique laquelle de ces erreurs s'est produite.",
 						"content": {
@@ -174,7 +175,7 @@
 				"tags": ["satellites"],
 				"operationId": "customizeSatellite",
 				"summary": "Changer le nom et/ou la couleur d'un satellite",
-				"description": "Modifie l'apparence d'un satellite. Tous les champs du corps sont **facultatifs** : n'envoie que ce que tu veux changer.\n\nUn évènement `u` est envoyé à tous les clients connectés à `/events`.\n\n**À noter :** un délai minimum de 1 seconde entre deux appels est prévu, mais **n'est pas encore appliqué** par le serveur.",
+				"description": "Modifie l'apparence d'un satellite. Tous les champs du corps sont **facultatifs** : n'envoie que ce que tu veux changer.\n\nUn évènement `u` est envoyé à tous les clients connectés à `/events`.\n\n**Délai :** 1 seconde minimum entre deux modifications d'un même satellite. Un appel trop rapide renvoie `429`.",
 				"requestBody": {
 					"required": true,
 					"content": {
@@ -197,6 +198,7 @@
 				},
 				"responses": {
 					"200": { "description": "Satellite mis à jour." },
+										"429": { "$ref": "#/components/responses/TooManyRequests" },
 					"400": {
 						"description": "Requête invalide.",
 						"content": {
@@ -297,9 +299,10 @@
 				"tags": ["satellites"],
 				"operationId": "pingSatellite",
 				"summary": "Faire clignoter un satellite (ping)",
-				"description": "Envoie un évènement `p` à tous les clients connectés à `/events`. L'application s'en sert pour faire **pulser la LED** du satellite (elle devient plus lumineuse un instant), ce qui permet de le repérer à l'écran.\n\n**À noter :** un délai minimum de 500 ms entre deux appels est prévu, mais **n'est pas encore appliqué** par le serveur.",
+				"description": "Envoie un évènement `p` à tous les clients connectés à `/events`. L'application s'en sert pour faire **pulser la LED** du satellite (elle devient plus lumineuse un instant), ce qui permet de le repérer à l'écran.\n\n**Délai :** 500 ms minimum entre deux pings d'un même satellite. Un appel trop rapide renvoie `429`.",
 				"responses": {
 					"200": { "description": "Ping envoyé." },
+										"429": { "$ref": "#/components/responses/TooManyRequests" },
 					"401": { "$ref": "#/components/responses/InvalidTeam" },
 					"404": { "$ref": "#/components/responses/NotFound" }
 				}
@@ -314,7 +317,7 @@
 				"tags": ["satellites"],
 				"operationId": "fireLaser",
 				"summary": "Tirer un laser depuis un satellite",
-				"description": "Le satellite tire un laser **droit devant lui**. La direction dépend de sa rotation : sans rotation, le laser part vers l'axe X négatif (`[-1, 0, 0]`).\n\nLe serveur calcule **ce que le laser touche en premier** parmi : les autres satellites (de toutes les équipes), la Terre et l'ISS (la station spatiale). Si rien n'est touché, le laser s'arrête à sa portée maximale (100 unités).\n\nLa réponse contient le point d'arrivée du laser et la cible touchée. Un évènement `l` est aussi envoyé à tous les clients connectés à `/events` pour afficher le tir.\n\n**À noter :** un délai minimum de 500 ms entre deux tirs est prévu, mais **n'est pas encore appliqué** par le serveur.",
+				"description": "Le satellite tire un laser **droit devant lui**. La direction dépend de sa rotation : sans rotation, le laser part vers l'axe X négatif (`[-1, 0, 0]`).\n\nLe serveur calcule **ce que le laser touche en premier** parmi : les autres satellites (de toutes les équipes), la Terre et l'ISS (la station spatiale). Si rien n'est touché, le laser s'arrête à sa portée maximale (100 unités).\n\nLa réponse contient le point d'arrivée du laser et la cible touchée. Un évènement `l` est aussi envoyé à tous les clients connectés à `/events` pour afficher le tir.\n\n**Délai :** 500 ms minimum entre deux tirs d'un même satellite. Un tir trop rapide renvoie `429`.",
 				"responses": {
 					"200": {
 						"description": "Laser tiré. Le corps indique où il s'arrête et ce qu'il a touché.",
@@ -355,7 +358,8 @@
 						}
 					},
 					"401": { "$ref": "#/components/responses/InvalidTeam" },
-					"404": { "$ref": "#/components/responses/NotFound" }
+					"404": { "$ref": "#/components/responses/NotFound" },
+					"429": { "$ref": "#/components/responses/TooManyRequests" }
 				}
 			}
 		}
@@ -379,6 +383,17 @@
 			}
 		},
 		"responses": {
+			"TooManyRequests": {
+				"description": "Appel trop rapide : le délai minimum entre deux appels de cette action n'est pas encore écoulé. Le corps de la réponse indique le temps restant.",
+				"content": {
+					"text/plain": {
+						"schema": {
+							"type": "string",
+							"example": "Trop rapide, réessaie dans 800 ms"
+						}
+					}
+				}
+			},
 			"InvalidTeam": {
 				"description": "Le token de l'équipe n'existe pas.",
 				"content": {

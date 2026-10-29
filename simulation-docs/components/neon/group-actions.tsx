@@ -76,7 +76,7 @@ export function GroupActions({ names }: { names: string[] }) {
 					step={0.1}
 					value={radius}
 					onChange={(e) => setRadius(parseFloat(e.target.value))}
-					className="flex-1 accent-[var(--color-fd-primary)]"
+					className="flex-1 accent-(--color-fd-primary)"
 				/>
 				<span className="w-8 font-mono">{radius.toFixed(1)}</span>
 			</label>

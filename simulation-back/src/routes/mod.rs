@@ -6,13 +6,13 @@ use axum::{
 
 mod controller;
 mod controllers;
-mod customize; // cooldown to do (1s)
+mod customize;
 mod delete;
 mod events;
-mod laser; // cooldown (500ms)
+mod laser;
 mod list;
-mod ping; // cooldown to do (500ms)
-mod register; // cooldown to do (1s)
+mod ping;
+mod register;
 
 pub fn api() -> Router<Etat> {
     Router::new()

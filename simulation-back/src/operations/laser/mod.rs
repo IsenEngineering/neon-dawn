@@ -1,6 +1,7 @@
-use super::{OpResult, resolve_team};
+use super::{OpResult, claim_cooldown, resolve_team};
 use crate::{
     Etat,
+    cooldown::Action,
     satellites::{SatelliteError, Vector3},
 };
 use axum::http::StatusCode;
@@ -40,6 +41,7 @@ pub struct LaserResponse {
 /// Draw a laser beam from a given satellite and report what it touched
 pub async fn fire(etat: &Etat, token: &String, name: String) -> OpResult<LaserResponse> {
     let team_id = resolve_team(etat, token)?;
+    claim_cooldown(etat, Action::Laser, team_id, &name)?;
 
     let origin = etat
         .satellites_pool

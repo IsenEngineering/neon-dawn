@@ -35,7 +35,7 @@ export function VectorEditor({ label, unit, values, onChange, min, max, step }: 
 						<input
 							type="range"
 							aria-label={`${label} ${axis}`}
-							className="flex-1 accent-[var(--color-fd-primary)]"
+							className="flex-1 accent-(--color-fd-primary)"
 							min={min}
 							max={max}
 							step={step}

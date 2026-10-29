@@ -1,6 +1,7 @@
 use anyhow::Result;
 use tracing::{Level, event};
 
+mod cooldown;
 mod events;
 mod operations;
 mod routes;
@@ -14,6 +15,7 @@ mod websocket;
 pub struct Etat {
     pub team_pool: team::TeamPool,
     pub satellites_pool: satellites::SatellitePool,
+    pub cooldowns: cooldown::Cooldowns,
 }
 
 #[tokio::main]
@@ -24,6 +26,7 @@ async fn main() -> Result<()> {
     let etat = Etat {
         team_pool: team::TeamPool::load().await?,
         satellites_pool: satellites::SatellitePool::load(10).await?,
+        cooldowns: cooldown::Cooldowns::default(),
     };
 
     let web = web::router()?;

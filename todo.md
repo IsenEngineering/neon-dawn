@@ -5,10 +5,8 @@ Comm
 Simulation backend
  - gestion des tokens équipes
  - objectives register
- - implement the cooldown
 
 Simulation docs
- - écrire une interface pour intéragir avec les satellites
  - ecrire les objectifs
 
 Système d'objectif

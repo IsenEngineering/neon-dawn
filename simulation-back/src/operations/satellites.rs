@@ -1,6 +1,7 @@
-use super::{OpResult, resolve_team};
+use super::{OpResult, claim_cooldown, resolve_team};
 use crate::{
     Etat,
+    cooldown::Action,
     satellites::{AppearanceUpdate, Satellite, SatelliteError, TransformUpdate},
 };
 use axum::http::StatusCode;
@@ -19,6 +20,7 @@ pub async fn list(etat: &Etat, token: &String) -> OpResult<Vec<Satellite>> {
 /// Register a new satellite for a given team
 pub async fn register(etat: &Etat, token: &String, name: String) -> OpResult<()> {
     let team_id = resolve_team(etat, token)?;
+    claim_cooldown(etat, Action::Register, team_id, &name)?;
 
     let satellite = Satellite {
         name,
@@ -52,6 +54,7 @@ pub async fn customize(
     update: AppearanceUpdate,
 ) -> OpResult<()> {
     let team_id = resolve_team(etat, token)?;
+    claim_cooldown(etat, Action::Customize, team_id, name)?;
 
     etat.satellites_pool
         .update_appearance(team_id, name, update)
@@ -101,6 +104,7 @@ pub async fn controllers(
 /// Make a given satellite ping via increasing the brigness of its LED
 pub async fn ping(etat: &Etat, token: &String, name: String) -> OpResult<()> {
     let team_id = resolve_team(etat, token)?;
+    claim_cooldown(etat, Action::Ping, team_id, &name)?;
 
     etat.satellites_pool
         .ping(team_id, name)
