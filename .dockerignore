@@ -7,3 +7,8 @@ simulation/dist
 simulation-back/target
 simulation-back/data
 simulation-docs/dist
+simulation-docs/.next
+simulation-docs/.source
+libs/node/dist
+libs/py/.venv*
+libs/py/__*

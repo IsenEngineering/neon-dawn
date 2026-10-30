@@ -1,9 +1,5 @@
-Comm
-	Page pour valider un ticket individuel
-	Création des équipes
-
 Simulation backend
- - gestion des tokens équipes
+ - faire le pont entre les tokens simulation-back & comm-back
  - objectives register
 
 Simulation docs
