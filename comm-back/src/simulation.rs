@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use anyhow::{Context, Result, ensure};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::inscriptions::nouveau_token;
 
@@ -17,6 +17,12 @@ pub struct Simulation {
 struct NouvelleEquipe<'a> {
     token: &'a str,
     team_id: &'a str,
+}
+
+/// Progression des défis d'une équipe, telle que renvoyée par la simulation.
+#[derive(Serialize, Deserialize)]
+pub struct DefisEquipe {
+    pub bits: u64,
 }
 
 impl Simulation {
@@ -51,6 +57,37 @@ impl Simulation {
                 token,
                 team_id: &team_id,
             })
+            .send()
+            .await?
+            .error_for_status()?;
+
+        Ok(())
+    }
+
+    /// Lit les défis complétés par l'équipe identifiée par `token`.
+    pub async fn defis(&self, token: &str) -> Result<DefisEquipe> {
+        Ok(self
+            .client
+            .get(format!("{}/api/challenges/{token}", self.url))
+            .bearer_auth(&self.secret)
+            .send()
+            .await?
+            .error_for_status()?
+            .json()
+            .await?)
+    }
+
+    /// Coche ou décoche le défi `defi` pour l'équipe identifiée par `token`.
+    pub async fn definir_defi(&self, token: &str, defi: u8, coche: bool) -> Result<()> {
+        let url = format!("{}/api/challenges/{token}/{defi}", self.url);
+        let requete = if coche {
+            self.client.put(url)
+        } else {
+            self.client.delete(url)
+        };
+
+        requete
+            .bearer_auth(&self.secret)
             .send()
             .await?
             .error_for_status()?;

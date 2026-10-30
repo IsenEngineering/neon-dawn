@@ -44,6 +44,11 @@ pub fn api(etat: Etat) -> Router {
             "/admin/equipes",
             routing::get(admin::lister_equipes).post(admin::creer_equipe),
         )
+        .route("/admin/equipes/{id}/defis", routing::get(admin::lire_defis))
+        .route(
+            "/admin/equipes/{id}/defis/{defi}",
+            routing::put(admin::definir_defi),
+        )
         .layer(middleware::from_fn(check_authentification));
 
     Router::new()

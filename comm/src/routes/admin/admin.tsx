@@ -1,14 +1,16 @@
 import { createSignal, For, onSettled, Show } from "solid-js"
 import { basculerParametre, charger, erreur, parametres, type Parametres } from "./api"
+import Defis from "./defis"
 import Inscrits from "./inscrits"
 import Validation from "./validation"
 
-type Onglet = "pilotage" | "inscrits" | "validation"
+type Onglet = "pilotage" | "inscrits" | "validation" | "defis"
 
 const ONGLETS: { id: Onglet, label: string }[] = [
 	{ id: "pilotage", label: "Pilotage" },
 	{ id: "inscrits", label: "Inscrits" },
 	{ id: "validation", label: "Validation" },
+	{ id: "defis", label: "Défis" },
 ]
 
 const INTERRUPTEURS: { cle: keyof Parametres, titre: string, description: string, libelleActif: string, libelleInactif: string }[] = [
@@ -99,6 +101,10 @@ export default () => {
 
 		<Show when={onglet() === "validation"}>
 			<Validation />
+		</Show>
+
+		<Show when={onglet() === "defis"}>
+			<Defis />
 		</Show>
 	</main>
 }

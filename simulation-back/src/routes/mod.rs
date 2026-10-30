@@ -1,9 +1,10 @@
 use crate::{Etat, websocket};
 use axum::{
     Router,
-    routing::{get, patch, post},
+    routing::{get, patch, post, put},
 };
 
+mod challenges;
 mod controller;
 mod controllers;
 mod customize;
@@ -19,6 +20,15 @@ pub fn api() -> Router<Etat> {
     Router::new()
         .route("/events", get(events::handle))
         .route("/teams", post(teams::ajouter))
+        .route("/challenges/{token}", get(challenges::lire))
+        .route(
+            "/challenges/{token}/{challenge}",
+            put(challenges::cocher).delete(challenges::decocher),
+        )
+        .route(
+            "/challenges/{token}/{challenge}/toggle",
+            post(challenges::basculer),
+        )
         .route("/ws", get(websocket::handle))
         .route("/{token}", get(list::handle))
         .route(

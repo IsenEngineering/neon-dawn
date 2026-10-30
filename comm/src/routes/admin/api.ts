@@ -87,6 +87,12 @@ export const definirBilletValide = (id: string, valide: boolean) =>
 export const creerEquipe = (nom: string) =>
 	mutation(() => appel("/equipes", "POST", { nom }))
 
+// Indices des défis complétés par une équipe. Pas de `mutation` : la vue défis se recharge seule.
+export const lireDefis = (equipeId: string) => appel<number[]>(`/equipes/${equipeId}/defis`)
+
+export const definirDefi = (equipeId: string, defi: number, coche: boolean) =>
+	appel(`/equipes/${equipeId}/defis/${defi}`, "PUT", { coche })
+
 export const basculerParametre = async (cle: keyof Parametres) => {
 	const actuels = parametres()
 	if (!actuels) return false

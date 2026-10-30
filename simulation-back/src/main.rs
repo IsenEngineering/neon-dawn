@@ -1,6 +1,8 @@
 use anyhow::{Context, Result, ensure};
+use std::sync::{Arc, Mutex};
 use tracing::{Level, event};
 
+mod challenges;
 mod cooldown;
 mod events;
 mod operations;
@@ -16,6 +18,7 @@ pub struct Etat {
     pub team_pool: team::TeamPool,
     pub satellites_pool: satellites::SatellitePool,
     pub cooldowns: cooldown::Cooldowns,
+    pub challenges: Arc<Mutex<challenges::ChallengeProgress>>,
     /// Secret que comm-back présente pour modifier l'état de la simulation (`SIMULATION_SECRET`).
     pub secret: String,
 }
@@ -36,6 +39,7 @@ async fn main() -> Result<()> {
         team_pool: team::TeamPool::load().await?,
         satellites_pool: satellites::SatellitePool::load(10).await?,
         cooldowns: cooldown::Cooldowns::default(),
+        challenges: Arc::new(Mutex::new(challenges::ChallengeProgress::new())),
         secret,
     };
 

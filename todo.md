@@ -1,6 +1,3 @@
-Simulation backend
- - objectives register
-
 Simulation docs
  - écrire les objectifs
 

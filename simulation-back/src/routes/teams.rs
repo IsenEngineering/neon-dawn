@@ -37,7 +37,7 @@ pub async fn ajouter(
 }
 
 /// Compare le secret présenté en `Authorization: Bearer` sans fuite temporelle.
-fn secret_valide(headers: &HeaderMap, secret: &str) -> bool {
+pub(super) fn secret_valide(headers: &HeaderMap, secret: &str) -> bool {
     let Some(recu) = headers
         .get(AUTHORIZATION)
         .and_then(|valeur| valeur.to_str().ok())

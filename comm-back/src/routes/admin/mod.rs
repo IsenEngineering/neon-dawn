@@ -1,6 +1,7 @@
 use crate::{
     Etat,
-    inscriptions::{EquipeResume, Inscription, Parametres, nouveau_token},
+    inscriptions::{EquipeResume, Inscription, Inscriptions, Parametres, nouveau_token},
+    simulation::DefisEquipe,
 };
 use axum::{
     Json,
@@ -25,6 +26,14 @@ pub struct EquipePayload {
 pub struct NouvelleEquipe {
     pub nom: String,
 }
+
+#[derive(Deserialize)]
+pub struct DefiPayload {
+    pub coche: bool,
+}
+
+/// Nombre de défis par équipe, identique à `MAX_CHALLENGES` côté simulation (un bit par défi d'un `u64`).
+const DEFIS_MAX: u8 = 64;
 
 pub async fn lire_parametres(State(etat): State<Etat>) -> Json<Parametres> {
     let inscriptions = etat.inscriptions.read().await;
@@ -92,6 +101,54 @@ pub async fn definir_equipe(
         Err(e) => {
             event!(Level::ERROR, "Inscriptions::definir_equipe {}", e);
             Err(StatusCode::INTERNAL_SERVER_ERROR)
+        }
+    }
+}
+
+/// Vérifie qu'une équipe existe avant de relayer une requête vers la simulation.
+fn verifier_equipe(inscriptions: &Inscriptions, id: &str) -> Result<(), StatusCode> {
+    if inscriptions.equipe_existe(id) {
+        Ok(())
+    } else {
+        Err(StatusCode::NOT_FOUND)
+    }
+}
+
+/// Renvoie les indices des défis complétés, un `u64` ne passant pas exactement en JSON.
+pub async fn lire_defis(
+    State(etat): State<Etat>,
+    Path(id): Path<String>,
+) -> Result<Json<Vec<u8>>, StatusCode> {
+    verifier_equipe(&*etat.inscriptions.read().await, &id)?;
+
+    match etat.simulation.defis(&id).await {
+        Ok(DefisEquipe { bits }) => Ok(Json(
+            (0..DEFIS_MAX)
+                .filter(|defi| bits & (1u64 << defi) != 0)
+                .collect(),
+        )),
+        Err(e) => {
+            event!(Level::ERROR, "Simulation::defis {}", e);
+            Err(StatusCode::BAD_GATEWAY)
+        }
+    }
+}
+
+pub async fn definir_defi(
+    State(etat): State<Etat>,
+    Path((id, defi)): Path<(String, u8)>,
+    Json(payload): Json<DefiPayload>,
+) -> Result<StatusCode, StatusCode> {
+    if defi >= DEFIS_MAX {
+        return Err(StatusCode::BAD_REQUEST);
+    }
+    verifier_equipe(&*etat.inscriptions.read().await, &id)?;
+
+    match etat.simulation.definir_defi(&id, defi, payload.coche).await {
+        Ok(()) => Ok(StatusCode::NO_CONTENT),
+        Err(e) => {
+            event!(Level::ERROR, "Simulation::definir_defi {}", e);
+            Err(StatusCode::BAD_GATEWAY)
         }
     }
 }
