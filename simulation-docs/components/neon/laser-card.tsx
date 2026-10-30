@@ -6,7 +6,7 @@ import { api } from '@/lib/neon/api';
 import { fmtVec } from '@/lib/neon/format';
 import type { LaserHit, LaserResponse } from '@/lib/neon/types';
 import { useNeon } from './neon-provider';
-import { Button } from './ui';
+import { Button, Input } from './ui';
 
 function describeHit(hit: LaserHit): { emoji: string; title: string; detail?: string } {
 	switch (hit.kind) {
@@ -24,11 +24,12 @@ function describeHit(hit: LaserHit): { emoji: string; title: string; detail?: st
 export function LaserCard({ name }: { name: string }) {
 	const { config, run, settings } = useNeon();
 	const [busy, setBusy] = useState(false);
+	const [message, setMessage] = useState('');
 	const [shot, setShot] = useState<{ id: number; res: LaserResponse } | null>(null);
 
 	const fire = async () => {
 		setBusy(true);
-		const res = await run(() => api.laser(config, name));
+		const res = await run(() => api.laser(config, name, message || undefined));
 		setBusy(false);
 		if (res) setShot({ id: Date.now(), res });
 	};
@@ -41,6 +42,10 @@ export function LaserCard({ name }: { name: string }) {
 				Le satellite tire <strong>droit devant lui</strong>. Sans rotation, le laser part vers l'axe X négatif.
 				Portée : 100 unités. Change la rotation pour viser.
 			</p>
+			<label className="flex flex-col gap-1 text-sm">
+				<span className="font-medium">Message (optionnel)</span>
+				<Input value={message} onChange={(e) => setMessage(e.target.value)} placeholder="ex : Bonjour" />
+			</label>
 			<div>
 				<Button variant="primary" onClick={fire} disabled={busy} className="bg-pink-600 text-white hover:bg-pink-500">
 					<LucideZap className="h-4 w-4" />
@@ -59,6 +64,11 @@ export function LaserCard({ name }: { name: string }) {
 							<p className="mt-1 font-mono text-xs text-fd-muted-foreground">Point d'arrivée {fmtVec(shot.res.end, 3)}</p>
 						</div>
 					</div>
+					{shot.res.hit.kind !== 'none' && (
+						<p className="relative mt-3 rounded bg-fd-background px-2 py-1 font-mono text-sm">
+							Réponse de la cible : « {shot.res.hit.message} »
+						</p>
+					)}
 					{settings.expert && (
 						<pre className="relative mt-3 overflow-x-auto rounded bg-fd-background p-2 text-xs">
 							{JSON.stringify(shot.res, null, 2)}

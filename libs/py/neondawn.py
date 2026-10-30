@@ -45,18 +45,21 @@ class LaserHitNone(TypedDict):
 
 class LaserHitIss(TypedDict):
     kind: Literal["iss"]
+    message: str
 
 
 class LaserHitEarth(TypedDict):
     kind: Literal["earth"]
     lat: float
     lng: float
+    message: str
 
 
 class LaserHitSatellite(TypedDict):
     kind: Literal["satellite"]
     team: str
     name: str
+    message: str
 
 
 LaserHit = LaserHitNone | LaserHitIss | LaserHitEarth | LaserHitSatellite
@@ -207,9 +210,10 @@ class Satellite:
         """Fait pulser la LED du satellite."""
         self._client.request("GET", f"/{self._encoded_name()}/ping")
 
-    def fire(self) -> LaserResult:
-        """Tire un laser droit devant. Renvoie ce qui a été touché."""
-        return self._client.request("POST", f"/{self._encoded_name()}/laser")
+    def fire(self, message: str | None = None) -> LaserResult:
+        """Tire un laser droit devant. Renvoie ce qui a été touché, avec une réponse textuelle de la cible (`message`). Le `message` optionnel est transmis au serveur."""
+        body = {"message": message} if message is not None else None
+        return self._client.request("POST", f"/{self._encoded_name()}/laser", body)
 
     def delete(self) -> None:
         """Supprime définitivement le satellite."""

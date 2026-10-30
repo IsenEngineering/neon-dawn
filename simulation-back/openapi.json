@@ -317,7 +317,21 @@
 				"tags": ["satellites"],
 				"operationId": "fireLaser",
 				"summary": "Tirer un laser depuis un satellite",
-				"description": "Le satellite tire un laser **droit devant lui**. La direction dépend de sa rotation : sans rotation, le laser part vers l'axe X négatif (`[-1, 0, 0]`).\n\nLe serveur calcule **ce que le laser touche en premier** parmi : les autres satellites (de toutes les équipes), la Terre et l'ISS (la station spatiale). Si rien n'est touché, le laser s'arrête à sa portée maximale (100 unités).\n\nLa réponse contient le point d'arrivée du laser et la cible touchée. Un évènement `l` est aussi envoyé à tous les clients connectés à `/events` pour afficher le tir.\n\n**Délai :** 500 ms minimum entre deux tirs d'un même satellite. Un tir trop rapide renvoie `429`.",
+								"requestBody": {
+									"required": false,
+									"description": "Corps optionnel. Le champ `message` est transmis au serveur.",
+									"content": {
+										"application/json": {
+											"schema": {
+												"type": "object",
+												"properties": {
+													"message": { "type": "string", "description": "Une chaîne de caractères." }
+												}
+											}
+										}
+									}
+								},
+				"description": "Le satellite tire un laser **droit devant lui**. La direction dépend de sa rotation : sans rotation, le laser part vers l'axe X négatif (`[-1, 0, 0]`).\n\nLe serveur calcule **ce que le laser touche en premier** parmi : les autres satellites (de toutes les équipes), la Terre et l'ISS (la station spatiale). Si rien n'est touché, le laser s'arrête à sa portée maximale (100 unités).\n\nLa réponse contient le point d'arrivée du laser et la cible touchée. Chaque cible touchée (ISS, Terre, satellite) renvoie aussi un champ `message` : pour l'instant, c'est toujours `\"Hello, World!\"`. Un évènement `l` est aussi envoyé à tous les clients connectés à `/events` pour afficher le tir.\n\n**Délai :** 500 ms minimum entre deux tirs d'un même satellite. Un tir trop rapide renvoie `429`.",
 				"responses": {
 					"200": {
 						"description": "Laser tiré. Le corps indique où il s'arrête et ce qu'il a touché.",
@@ -335,12 +349,12 @@
 										"summary": "La Terre est touchée",
 										"value": {
 											"end": [-1, 0, 0],
-											"hit": { "kind": "earth", "lat": 48.85, "lng": 2.35 }
+											"hit": { "kind": "earth", "lat": 48.85, "lng": 2.35, "message": "Hello, World!" }
 										}
 									},
 									"iss": {
 																			"summary": "L'ISS est touchée",
-																			"value": { "end": [-4.9, 0, 0], "hit": { "kind": "iss" } }
+																			"value": { "end": [-4.9, 0, 0], "hit": { "kind": "iss", "message": "Hello, World!" } }
 																		},
 																		"satellite": {
 										"summary": "Un autre satellite est touché",
@@ -349,7 +363,8 @@
 											"hit": {
 												"kind": "satellite",
 												"team": "id-equipe-2",
-												"name": "EFGH5678"
+												"name": "EFGH5678",
+																								"message": "Hello, World!"
 											}
 										}
 									}
@@ -522,17 +537,19 @@
 			"LaserHitIss": {
 				"type": "object",
 				"description": "Le laser a touché l'ISS (la station spatiale).",
-				"required": ["kind"],
+				"required": ["kind", "message"],
 				"properties": {
-					"kind": { "type": "string", "const": "iss" }
+					"kind": { "type": "string", "const": "iss" },
+					"message": { "type": "string", "description": "Réponse textuelle de la cible touchée." }
 				}
 			},
 			"LaserHitEarth": {
 				"type": "object",
 				"description": "Le laser a touché la Terre, à cette latitude et longitude (en degrés ; la Terre tourne, donc le point change avec le temps).",
-				"required": ["kind", "lat", "lng"],
+				"required": ["kind", "lat", "lng", "message"],
 				"properties": {
 					"kind": { "type": "string", "const": "earth" },
+										"message": { "type": "string", "description": "Réponse textuelle de la cible touchée." },
 					"lat": { "type": "number", "description": "Latitude" },
 					"lng": { "type": "number", "description": "Longitude" }
 				}
@@ -540,9 +557,10 @@
 			"LaserHitSatellite": {
 				"type": "object",
 				"description": "Le laser a touché un autre satellite.",
-				"required": ["kind", "team", "name"],
+				"required": ["kind", "team", "name", "message"],
 				"properties": {
 					"kind": { "type": "string", "const": "satellite" },
+										"message": { "type": "string", "description": "Réponse textuelle de la cible touchée." },
 					"team": {
 						"type": "string",
 						"description": "Identifiant de l'équipe propriétaire du satellite touché."

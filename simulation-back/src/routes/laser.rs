@@ -1,6 +1,6 @@
 use crate::{
     Etat,
-    operations::laser::{self, LaserResponse},
+    operations::laser::{self, LaserRequest, LaserResponse},
 };
 use axum::{
     Json,
@@ -12,6 +12,8 @@ use axum::{
 pub async fn handle(
     Path((token, name)): Path<(String, String)>,
     State(etat): State<Etat>,
+    request: Option<Json<LaserRequest>>,
 ) -> Result<Json<LaserResponse>, (StatusCode, String)> {
-    Ok(Json(laser::fire(&etat, &token, name).await?))
+    let request = request.map(|Json(request)| request).unwrap_or_default();
+    Ok(Json(laser::fire(&etat, &token, name, request).await?))
 }

@@ -21,9 +21,9 @@ export interface AppearanceUpdate {
 
 export type LaserHit =
 	| { kind: 'none' }
-	| { kind: 'iss' }
-	| { kind: 'earth'; lat: number; lng: number }
-	| { kind: 'satellite'; team: string; name: string };
+	| { kind: 'iss'; message: string }
+	| { kind: 'earth'; lat: number; lng: number; message: string }
+	| { kind: 'satellite'; team: string; name: string; message: string };
 
 export interface LaserResponse {
 	end: Vec3;

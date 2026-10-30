@@ -93,5 +93,10 @@ export const api = {
 	transforms: (c: ApiConfig, body: Record<string, TransformUpdate>) =>
 		request<string>(c, { method: 'PATCH', path: '/controller', body }, 'text'),
 	ping: (c: ApiConfig, name: string) => request<string>(c, { method: 'GET', path: `${seg(name)}/ping` }, 'text'),
-	laser: (c: ApiConfig, name: string) => request<LaserResponse>(c, { method: 'POST', path: `${seg(name)}/laser` }, 'json'),
+	laser: (c: ApiConfig, name: string, message?: string) =>
+		request<LaserResponse>(
+			c,
+			{ method: 'POST', path: `${seg(name)}/laser`, body: message !== undefined ? { message } : undefined },
+			'json',
+		),
 };

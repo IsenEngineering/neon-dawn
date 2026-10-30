@@ -51,9 +51,12 @@ export default class Satellite {
 		return this.client.request("GET", `/${this.name}/ping`);
 	}
 
-	/** Tire un laser droit devant. Renvoie ce qui a été touché. */
-	fire(): Promise<LaserResult> {
-		return this.client.request("POST", `/${this.name}/laser`);
+	/**
+	 * Tire un laser droit devant. Renvoie ce qui a été touché, avec une réponse textuelle
+	 * de la cible (`message`). Le `message` optionnel est transmis au serveur.
+	 */
+	fire(message?: string): Promise<LaserResult> {
+		return this.client.request("POST", `/${this.name}/laser`, message !== undefined ? { message } : undefined);
 	}
 
 	/** Supprime définitivement le satellite. */
