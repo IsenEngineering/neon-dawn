@@ -10,7 +10,11 @@ const IMAGES = [
 export default function FloatingImages() {
 	const containerRef = useRef<HTMLDivElement>(null);
 	const [mouse, setMouse] = useState({ x: 0.5, y: 0.5 });
+	const [isMobile, setIsMobile] = useState(false);
 	useEffect(() => {
+		const checkMobile = () => setIsMobile(window.innerWidth <= 768);
+		checkMobile();
+		window.addEventListener("resize", checkMobile);
 		const onMove = (e: MouseEvent) => {
 			const rect = containerRef.current?.getBoundingClientRect();
 			if (!rect) return;
@@ -20,7 +24,10 @@ export default function FloatingImages() {
 			});
 		};
 		window.addEventListener("mousemove", onMove);
-		return () => window.removeEventListener("mousemove", onMove);
+		return () => {
+			window.removeEventListener("mousemove", onMove);
+			window.removeEventListener("resize", checkMobile);
+		};
 	}, []);
 	return <div
 		ref={containerRef}
@@ -32,7 +39,7 @@ export default function FloatingImages() {
 	>
 		{IMAGES.map((img, i) => {
 			// Base positions spread across the container
-			const baseX = window.innerWidth > 768
+			const baseX = isMobile
 				? [0, 0.5, 0.95][i] : [0.1, 0.5, 0.75][i];
 			const baseY = [0.2, 0.5, 0.9][i];
 
