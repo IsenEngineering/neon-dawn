@@ -1,0 +1,64 @@
+---
+title: "Titre de l'objectif"
+description: "Résumé en une phrase de l'objectif"
+---
+
+import { Callout } from "fumadocs-ui/components/callout";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import { BadgeAuto, BadgeManual } from "@/components/badge";
+import { Step, Steps } from 'fumadocs-ui/components/steps';
+import { Accordion, Accordions } from 'fumadocs-ui/components/accordion';
+
+{/* ===== EN-TÊTE ===== */}
+<Card title="Informations">
+	**Catégorie :** Découverte | Intermédiaire | Difficile | Récompense unique<br/>
+  **Validation :** <BadgeAuto/> ou <BadgeManual/><br/>
+  **Récompense :** X XP<br/>
+  **Prérequis :** [Objectif A](/objectifs/objectif-a), [Objectif B](/objectifs/objectif-b)
+</Card>
+
+## Description
+Explique ce que l'équipe doit accomplir et pourquoi c'est intéressant (contexte
+physique/technique, lien avec la mission).
+
+## Conditions de validation
+Tous les critères suivants doivent être remplis :
+
+- [ ] Condition 1 (mesurable : valeur, tolérance, durée)
+- [ ] Condition 2
+- [ ] Condition 3
+
+{/* Si BadgeAuto */}
+### Vérification automatique
+- **Événement / endpoint déclencheur :** `nom_de_l_evenement`
+- **Paramètres vérifiés :** altitude = X km ± Y, vitesse, etc.
+- **Délai de validation :** quelques secondes après l'événement
+
+{/* Si BadgeManual */}
+### Vérification par le staff
+- **Preuve à fournir :** capture d'écran, vidéo, log, lien du dépôt...
+- **Comment soumettre :** canal / formulaire / commande
+- **Critères d'évaluation du staff :** ce que le staff regarde précisément
+
+## Étapes suggérées
+<Steps>
+  <Step title="Étape 1">Description</Step>
+  <Step title="Étape 2">Description</Step>
+  <Step title="Étape 3">Description</Step>
+</Steps>
+
+## Ressources utiles
+- [Documentation API](/docs/...)
+- [Tutoriel associé](/docs/...)
+- Formules : `v = sqrt(GM / r)`
+
+## Astuces
+
+<Callout type="info">Indice progressif, sans donner la solution complète.</Callout>
+
+## Pièges courants
+- Erreur fréquente 1
+- Erreur fréquente 2
+
+## Objectifs liés
+<Card href="/objectifs/suivant" title="Objectif suivant"><BadgeAuto/> 2 XP</Card>

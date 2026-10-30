@@ -5,6 +5,7 @@ use std::{
 
 use axum::extract::{ConnectInfo, Request};
 
+/// le proxy ajoute l'IP du client en fin de liste : la première entrée est contrôlable par le client
 fn forwarded_for(req: &Request) -> Option<IpAddr> {
     let s = req
         .headers()
@@ -13,7 +14,7 @@ fn forwarded_for(req: &Request) -> Option<IpAddr> {
 
     if let Some(Ok(value)) = s {
         if let Some(Ok(ip)) = value
-            .split(',')
+            .rsplit(',')
             .next()
             .and_then(|first| Some(first.trim().parse::<IpAddr>()))
         {

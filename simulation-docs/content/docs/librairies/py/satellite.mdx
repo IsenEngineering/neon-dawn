@@ -72,16 +72,16 @@ sat.ping()
 
 ## `Satellite.fire()`
 
-Tire un laser droit devant et renvoie le point d’arrivée ainsi que la cible touchée.
+Tire un laser droit devant et renvoie le point d’arrivée ainsi que la cible touchée. Le paramètre optionnel `message` (chaîne) est transmis au serveur : chaque cible touchée renvoie alors un champ `message` (pour l’instant, toujours `"Hello, World!"`). Le message n’apparaît pas dans les évènements en direct.
 
 `fire()` renvoie un dictionnaire contenant :
 
 - `end` : un tuple `(x, y, z)` indiquant le point d’arrivée du laser.
 - `hit` : un dictionnaire dont le champ `kind` indique le type de cible :
   - `{"kind": "none"}` : aucune cible touchée.
-  - `{"kind": "iss"}` : la station spatiale internationale touchée.
-  - `{"kind": "earth", "lat": ..., "lng": ...}` : la Terre touchée, avec sa latitude et sa longitude.
-  - `{"kind": "satellite", "team": ..., "name": ...}` : un satellite touché, avec son équipe et son nom.
+  - `{"kind": "iss", "message": ...}` : la station spatiale internationale touchée.
+  - `{"kind": "earth", "lat": ..., "lng": ..., "message": ...}` : la Terre touchée, avec sa latitude et sa longitude.
+  - `{"kind": "satellite", "team": ..., "name": ..., "message": ...}` : un satellite touché, avec son équipe et son nom.
 
 ```python
 # Satellite.fire() -> LaserResult

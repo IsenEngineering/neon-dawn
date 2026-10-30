@@ -1,22 +1,35 @@
-use crate::Etat;
+use crate::{Etat, websocket};
 use axum::{
     Router,
-    routing::{get, patch, post},
+    routing::{get, patch, post, put},
 };
 
+mod challenges;
 mod controller;
 mod controllers;
-mod customize; // cooldown to do (1s)
+mod customize;
 mod delete;
 mod events;
-mod laser; // cooldown (500ms)
+mod laser;
 mod list;
-mod ping; // cooldown to do (500ms)
-mod register; // cooldown to do (1s)
+mod ping;
+mod register;
+mod teams;
 
 pub fn api() -> Router<Etat> {
     Router::new()
         .route("/events", get(events::handle))
+        .route("/teams", post(teams::ajouter))
+        .route("/challenges/{token}", get(challenges::lire))
+        .route(
+            "/challenges/{token}/{challenge}",
+            put(challenges::cocher).delete(challenges::decocher),
+        )
+        .route(
+            "/challenges/{token}/{challenge}/toggle",
+            post(challenges::basculer),
+        )
+        .route("/ws", get(websocket::handle))
         .route("/{token}", get(list::handle))
         .route(
             "/{token}/{name}",

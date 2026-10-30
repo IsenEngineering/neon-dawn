@@ -1,0 +1,43 @@
+---
+title: "Mettre un satellite en orbite"
+---
+
+import { BadgeAuto, BadgeManual } from "@/components/badge";
+import { Step, Steps } from 'fumadocs-ui/components/steps';
+import { Card } from 'fumadocs-ui/components/card';
+import { LucideMove3d } from 'lucide-react';
+
+
+{/* ===== EN-TÊTE ===== */}
+<Card title="Informations">
+	**Catégorie :** Découverte<br/>
+  **Validation :** <BadgeAuto/><br/>
+  **Récompense :** 1 XP
+</Card>
+
+<Steps>
+  	<Step title="Étape 1">
+  		Comprendre comment fonctionne la simulation
+    	<Card href="/objectifs/suivant" title="Simulation" icon={<LucideMove3d/>} className="mb-4">
+     		Comprendre la simulation 3D, son système de coordonnées, ses paramètres et le suivi en direct.
+    	</Card>
+    </Step>
+    <Step title="Étape 2">
+    	Utiliser un moyen d'intéragir avec la simulation
+
+    	<Cards className="mb-4">
+     		<Card href="#" title="Centre de contrôle">
+     			Un centre de contrôle pour piloter ton satellite **sans code**, avec des prompts prêts à l'emploi.
+     		</Card>
+       		<Card href="#" title="Librairies">
+     			Des librairies pour piloter tes satellites sans prises de tête.
+     		</Card>
+       		<Card href="#" title="Références">
+     			La référence de l'API pour piloter tes satellites.
+     		</Card>
+    	</Cards>
+    </Step>
+    <Step title="Étape 3">
+  		Créer un satellite
+    </Step>
+</Steps>

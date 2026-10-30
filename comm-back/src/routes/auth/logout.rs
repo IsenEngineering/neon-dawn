@@ -3,6 +3,7 @@ use axum::{
     response::Redirect,
 };
 use axum_extra::extract::CookieJar;
+use tracing::{Level, event};
 
 use crate::auth;
 
@@ -13,9 +14,13 @@ pub async fn handle(
         .get("session")
         .ok_or((StatusCode::BAD_REQUEST, "unauthentificated".to_string()))?;
 
-    auth::remove_session(cookie.value())
-        .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    auth::remove_session(cookie.value()).await.map_err(|e| {
+        event!(Level::ERROR, "suppression de session impossible : {:?}", e);
+        (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "Erreur interne.".to_string(),
+        )
+    })?;
 
     let jar = cookies.remove("session");
     let mut headers = HeaderMap::new();

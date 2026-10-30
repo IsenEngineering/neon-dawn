@@ -70,7 +70,7 @@ await sat.ping();
 
 ## `Satellite.fire()`
 
-Tire un laser droit devant et renvoie ce qui a été touché.
+Tire un laser droit devant et renvoie ce qui a été touché. Un `message` optionnel peut être passé : `sat.fire("Bonjour")`. Chaque cible touchée (ISS, Terre, satellite) renvoie aussi un champ `message` : pour l'instant, c'est toujours `"Hello, World!"`. Le message n'est transmis qu'au serveur lors du tir : il n'apparaît pas dans les évènements en direct (WebSocket, SSE).
 
 **Valeur de retour**
 
@@ -103,6 +103,10 @@ Tire un laser droit devant et renvoie ce qui a été touché.
 	<Tab value="iss">
 		<TypeTable
 			type={{
+				message: {
+					description: "Réponse textuelle de la cible touchée",
+					type: "string",
+				},
 				kind: {
 					description: "Type de cible touchée",
 					type: '"iss"',
@@ -113,6 +117,10 @@ Tire un laser droit devant et renvoie ce qui a été touché.
 	<Tab value="earth">
 		<TypeTable
 			type={{
+				message: {
+					description: "Réponse textuelle de la cible touchée",
+					type: "string",
+				},
 				kind: {
 					description: "Type de cible touchée",
 					type: '"earth"',
@@ -131,6 +139,10 @@ Tire un laser droit devant et renvoie ce qui a été touché.
 	<Tab value="satellite">
 		<TypeTable
 			type={{
+				message: {
+					description: "Réponse textuelle de la cible touchée",
+					type: "string",
+				},
 				kind: {
 					description: "Type de cible touchée",
 					type: '"satellite"',

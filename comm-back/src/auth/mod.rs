@@ -6,6 +6,7 @@ mod session;
 pub use middlewares::Authentificated;
 #[allow(unused)]
 pub use middlewares::check_authentification;
+pub use middlewares::redirect_ticket_to_manage;
 pub use oidc::OidcClient;
 pub use oidc::SessionData;
 pub use session::check_session;

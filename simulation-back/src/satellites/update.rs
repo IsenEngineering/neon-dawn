@@ -21,7 +21,7 @@ pub struct TransformUpdate {
 
 impl SatellitePool {
     pub async fn update_appearance(
-        &mut self,
+        &self,
         team_id: &str,
         name: &String,
         update: AppearanceUpdate,
@@ -62,7 +62,7 @@ impl SatellitePool {
     }
 
     pub async fn update_transform(
-        &mut self,
+        &self,
         team_id: &str,
         name: &String,
         update: TransformUpdate,
@@ -87,7 +87,7 @@ impl SatellitePool {
 
     /// Tout ou rien : si un satellite est introuvable, aucune modification n'est appliquée.
     pub async fn update_transforms(
-        &mut self,
+        &self,
         team_id: &str,
         updates: HashMap<String, TransformUpdate>,
     ) -> Result<(), SatelliteError> {

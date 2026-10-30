@@ -7,10 +7,10 @@ use tracing::{Level, event, subscriber};
 
 /// écoute sur le port 80, setup les logs et sert le router donné.
 pub async fn serve(app: Router) -> Result<()> {
-    let listener = TcpListener::bind("0.0.0.0:80").await?;
+    let listener = TcpListener::bind("0.0.0.0:5173").await?;
     let app_with_connect_info = app.into_make_service_with_connect_info::<SocketAddr>();
 
-    event!(Level::INFO, "Listening on localhost:80");
+    event!(Level::INFO, "Listening on localhost:5173");
 
     Ok(axum::serve(listener, app_with_connect_info).await?)
 }

@@ -208,7 +208,7 @@ await sat.ping();
 
 ### Tirer un laser
 
-Le satellite tire un laser **droit devant lui** (selon sa rotation). La méthode renvoie le point d'arrivée et ce qui a été touché.
+Le satellite tire un laser **droit devant lui** (selon sa rotation). La méthode renvoie le point d'arrivée et ce qui a été touché. Un `message` optionnel peut être passé (`sat.fire("Bonjour")`) : chaque cible touchée renvoie alors un champ `message` (pour l'instant, toujours `"Hello, World!"`). Le message n'apparaît pas dans les évènements en direct.
 
 ```ts
 const { end, hit } = await sat.fire();
@@ -263,6 +263,11 @@ switch (hit.kind) {
 	<Tab value="iss">
 		<TypeTable
 			type={{
+				message: {
+					description: "Réponse textuelle de la cible touchée",
+					type: "string",
+					required: true,
+				},
 				kind: {
 					description: "Type de cible touchée",
 					required: true,
@@ -274,6 +279,11 @@ switch (hit.kind) {
 	<Tab value="earth">
 		<TypeTable
 			type={{
+				message: {
+					description: "Réponse textuelle de la cible touchée",
+					type: "string",
+					required: true,
+				},
 				kind: {
 					description: "Type de cible touchée",
 					type: '"earth"',
@@ -295,6 +305,11 @@ switch (hit.kind) {
 	<Tab value="satellite">
 		<TypeTable
 			type={{
+				message: {
+					description: "Réponse textuelle de la cible touchée",
+					type: "string",
+					required: true,
+				},
 				kind: {
 					description: "Type de cible touchée",
 					type: '"satellite"',

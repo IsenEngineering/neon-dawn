@@ -105,7 +105,7 @@ impl SatellitePool {
     }
 
     pub async fn register(
-        &mut self,
+        &self,
         team_id: String,
         satellite: Satellite,
     ) -> Result<(), SatelliteError> {
@@ -134,11 +134,7 @@ impl SatellitePool {
         Ok(())
     }
 
-    pub async fn remove(
-        &mut self,
-        team_id: &str,
-        name: &String,
-    ) -> Result<Satellite, SatelliteError> {
+    pub async fn remove(&self, team_id: &str, name: &String) -> Result<Satellite, SatelliteError> {
         let mut writer = self.teams.write().await;
 
         let satellites = writer.get_mut(team_id).ok_or(SatelliteError::NotFound)?;

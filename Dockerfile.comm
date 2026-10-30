@@ -31,7 +31,7 @@ WORKDIR /neon-dawn
 COPY --from=web /comm/dist/client ./dist
 COPY --from=builder /app/target/x86_64-unknown-linux-musl/release/comm-back /usr/local/bin/neon-dawn
 
-EXPOSE 80
+EXPOSE 5173
 CMD ["/usr/local/bin/neon-dawn"]
 
 LABEL org.opencontainers.image.source https://github.com/IsenEngineering/neon-dawn

@@ -24,8 +24,16 @@ const Router = createRouter({
 					component: lazy(() => import("./routes/tickets/ticket"))
 				},
 				{
+					path: "/manage-ticket/:id",
+					component: lazy(() => import("./routes/tickets/manage-ticket"))
+				},
+				{
 					path: "/concept",
 					component: lazy(() => import("./routes/concept"))
+				},
+				{
+					path: "/admin",
+					component: lazy(() => import("./routes/admin/admin"))
 				},
 				{
 					path: "/equipes",
@@ -37,6 +45,10 @@ const Router = createRouter({
 				},
 				{
 					path: "/equipes/espace",
+					component: lazy(() => import("./routes/equipes/espace"))
+				},
+				{
+					path: "/equipes/espace/:id",
 					component: lazy(() => import("./routes/equipes/espace"))
 				}
 			]

@@ -24,11 +24,16 @@ export interface TransformUpdate {
 	rotation?: Vector3;
 }
 
+/** Commande envoyée sur le WebSocket (le token est ajouté automatiquement). */
+export type WsRequest =
+	| { action: "controller"; name: string; data: TransformUpdate }
+	| { action: "controllers"; data: Record<string, TransformUpdate> };
+
 export type LaserHit =
 	| { kind: "none" }
-	| { kind: "iss" }
-	| { kind: "earth"; lat: number; lng: number }
-	| { kind: "satellite"; team: string; name: string };
+	| { kind: "iss"; message: string }
+	| { kind: "earth"; lat: number; lng: number; message: string }
+	| { kind: "satellite"; team: string; name: string; message: string };
 
 export interface LaserResult {
 	/** Point d'arrivée du laser. */
@@ -65,9 +70,9 @@ export interface NeonDawnEvents {
 		position?: Vector3;
 		rotation?: Vector3;
 	};
-	/** Connexion SSE établie ou rétablie. */
+	/** Connexion WebSocket établie ou rétablie. */
 	open: undefined;
-	/** Erreur de connexion SSE (le navigateur tente de se reconnecter seul). */
+	/** Erreur de connexion WebSocket (reconnexion automatique tant qu'il y a des abonnés). */
 	error: Event;
 }
 

@@ -1,13 +1,11 @@
+use super::{OpResult, claim_cooldown, resolve_team};
 use crate::{
     Etat,
+    cooldown::Action,
     satellites::{SatelliteError, Vector3},
 };
-use axum::{
-    Json,
-    extract::{Path, State},
-    http::StatusCode,
-};
-use serde::Serialize;
+use axum::http::StatusCode;
+use serde::{Deserialize, Serialize};
 use std::{
     f64::consts::{FRAC_PI_2, TAU},
     time::{SystemTime, UNIX_EPOCH},
@@ -29,9 +27,19 @@ pub(self) const ISS_HIT_RADIUS: f64 = 0.1; // placeholder, tune to the ISS model
 #[serde(tag = "kind", rename_all = "lowercase")]
 pub enum LaserHit {
     None,
-    Iss,
-    Earth { lat: f64, lng: f64 },
-    Satellite { team: String, name: String },
+    Iss {
+        message: String,
+    },
+    Earth {
+        lat: f64,
+        lng: f64,
+        message: String,
+    },
+    Satellite {
+        team: String,
+        name: String,
+        message: String,
+    },
 }
 
 #[derive(Serialize, Debug)]
@@ -40,19 +48,30 @@ pub struct LaserResponse {
     hit: LaserHit,
 }
 
+#[derive(Deserialize, Default, Debug)]
+pub struct LaserRequest {
+    message: Option<String>,
+}
+
+/// Réponse d'une cible touchée. Placeholder : toujours le même texte pour l'instant.
+fn reply(_sent: Option<&str>) -> String {
+    "Hello, World!".to_string()
+}
+
 /// Draw a laser beam from a given satellite and report what it touched
-pub async fn handle(
-    Path((token, name)): Path<(String, String)>,
-    State(etat): State<Etat>,
-) -> Result<Json<LaserResponse>, (StatusCode, String)> {
-    let team_id = etat.team_pool.id_from_token(&token).ok_or((
-        StatusCode::UNAUTHORIZED,
-        "L'équipe n'est pas valide".to_string(),
-    ))?;
+pub async fn fire(
+    etat: &Etat,
+    token: &String,
+    name: String,
+    request: LaserRequest,
+) -> OpResult<LaserResponse> {
+    let sent = request.message.as_deref();
+    let team_id = resolve_team(etat, token).await?;
+    claim_cooldown(etat, Action::Laser, &team_id, &name)?;
 
     let origin = etat
         .satellites_pool
-        .get_satellite(team_id, &name)
+        .get_satellite(&team_id, &name)
         .await
         .ok_or((StatusCode::NOT_FOUND, SatelliteError::NotFound.to_string()))?;
 
@@ -66,7 +85,7 @@ pub async fn handle(
     let mut hits: Vec<(f64, LaserHit)> = Vec::new();
 
     for (team, satellite) in etat.satellites_pool.all_satellites().await {
-        if team == *team_id && satellite.name == name {
+        if team == team_id && satellite.name == name {
             continue;
         }
         if let Some(t) = vec3::ray_sphere(
@@ -80,6 +99,7 @@ pub async fn handle(
                 LaserHit::Satellite {
                     team,
                     name: satellite.name,
+                    message: reply(sent),
                 },
             ));
         }
@@ -89,7 +109,14 @@ pub async fn handle(
         let point = vec3::add(origin.position, vec3::scale(direction, t));
         let local = vec3::rotate_y(vec3::sub(point, EARTH_CENTER), -earth_angle);
         let (lat, lng) = vec3::lat_lng(local);
-        hits.push((t, LaserHit::Earth { lat, lng }));
+        hits.push((
+            t,
+            LaserHit::Earth {
+                lat,
+                lng,
+                message: reply(sent),
+            },
+        ));
     }
 
     let iss_angle = (ISS_ANGULAR_SPEED * now) % TAU;
@@ -99,7 +126,12 @@ pub async fn handle(
         0.0,
     ];
     if let Some(t) = vec3::ray_sphere(origin.position, direction, iss_position, ISS_HIT_RADIUS) {
-        hits.push((t, LaserHit::Iss));
+        hits.push((
+            t,
+            LaserHit::Iss {
+                message: reply(sent),
+            },
+        ));
     }
 
     let (end, hit) = match hits.into_iter().min_by(|a, b| a.0.total_cmp(&b.0)) {
@@ -111,10 +143,9 @@ pub async fn handle(
     };
 
     etat.satellites_pool
-        .laser(team_id, name)
+        .laser(&team_id, name)
         .await
         .map_err(|e| (StatusCode::NOT_FOUND, e.to_string()))?;
 
-    let response = LaserResponse { end, hit };
-    Ok(Json(response))
+    Ok(LaserResponse { end, hit })
 }

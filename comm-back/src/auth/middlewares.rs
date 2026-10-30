@@ -3,7 +3,7 @@ use axum::{
     extract::Request,
     http::StatusCode,
     middleware::Next,
-    response::{IntoResponse, Response},
+    response::{IntoResponse, Redirect, Response},
 };
 use axum_extra::extract::CookieJar;
 
@@ -32,6 +32,32 @@ pub async fn check_authentification(mut req: Request, next: Next) -> Response {
 
     let extensions = req.extensions_mut();
     extensions.insert(Authentificated { email });
+
+    next.run(req).await
+}
+
+/// redirects authentificated requests on `/ticket/{id}` to `/manage-ticket/{id}`,
+/// any other request is forwarded untouched
+pub async fn redirect_ticket_to_manage(req: Request, next: Next) -> Response {
+    let redirection = req
+        .uri()
+        .path()
+        .strip_prefix("/ticket/")
+        .filter(|id| !id.is_empty() && !id.contains('/'))
+        .map(|id| format!("/manage-ticket/{id}"));
+
+    let Some(redirection) = redirection else {
+        return next.run(req).await;
+    };
+
+    let authentificated = match CookieJar::from_headers(req.headers()).get("session") {
+        Some(session_cookie) => matches!(check_session(session_cookie.value()).await, Ok(Some(_))),
+        None => false,
+    };
+
+    if authentificated {
+        return Redirect::to(&redirection).into_response();
+    }
 
     next.run(req).await
 }

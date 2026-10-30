@@ -1,0 +1,264 @@
+---
+title: WebSocket
+description: Référence du endpoint WebSocket `/api/ws` - requêtes entrantes et évènements sortants.
+icon: Network
+---
+
+import { Callout } from "fumadocs-ui/components/callout";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import { TypeTable } from "fumadocs-ui/components/type-table";
+import { Mermaid } from "@/components/mermaid";
+
+
+Le endpoint `/api/ws` est une **connexion bidirectionnelle unique** entre votre programme et le serveur de simulation. Elle permet à la fois de recevoir les évènements en direct (comme le flux `/api/events`) et d'envoyer des commandes de pilotage sur vos satellites (`controller`, `controllers` et `ping`), sur le même canal.
+
+- **Serveur vers client** : des **batches** d'évènements, au même format que le flux SSE.
+- **Client vers serveur** : des **requêtes** JSON. Le serveur **ne renvoie aucune réponse** : le résultat d'une action se lit dans les évènements.
+
+<Mermaid chart="sequenceDiagram
+    participant C as Client
+    participant S as Serveur
+    C->>S: Ouverture de la connexion
+    S-->>C: Batch sync (état complet)
+    C->>S: Requête avec action
+    S-->>C: Batch d'évènements" />
+
+<Callout type="info" title="Autres actions">
+	Les actions `list`, `register`, `delete`, `customize` et `laser` ne sont pas disponibles sur ce endpoint. Utilisez les routes HTTP correspondantes.
+</Callout>
+
+## Connexion
+
+| Environnement | URL |
+|---------------|-----|
+| Local | `ws://localhost:5173/api/ws` |
+| Production | `wss://<votre-domaine>/api/ws` |
+
+- Dès la connexion, le serveur envoie **immédiatement** un batch `sync` contenant l'état complet de la simulation, avant toute requête.
+- Il n'y a **pas d'authentification à la connexion** : le flux d'évènements est public. Le `token` n'est vérifié qu'à chaque requête.
+- Seuls les messages **texte** sont traités. Les messages binaires sont ignorés.
+
+## Ce qui sort : les évènements
+
+Tout ce que le serveur envoie est un **batch**, c'est-à-dire un **tableau JSON** d'évènements. Un évènement est un **tableau plat** dont le premier élément est son type. Les champs suivent un ordre fixe.
+
+| Type | Forme | Émis quand |
+|------|-------|------------|
+| `s` | `["s", [[équipe, [satellite, ...]], ...]]` | À la connexion, et en cas de resynchronisation. |
+| `a` | `["a", équipe, nom, position, rotation, couleur]` | Un satellite est créé (`register`). |
+| `r` | `["r", équipe, nom]` | Un satellite est supprimé (`delete`). |
+| `p` | `["p", équipe, nom]` | Un satellite est pingé (`ping`). |
+| `l` | `["l", équipe, nom]` | Un satellite tire un laser (`laser`). |
+| `u` | `["u", équipe, nom, nouveauNom, couleur, position, rotation]` | Un satellite est modifié (`customize`, `controller`, `controllers`). |
+
+Les champs absents valent `null`. Dans `u`, `nom` est l'**ancien** nom du satellite, et `nouveauNom` n'est renseigné que s'il y a eu un renommage.
+
+Un `satellite` est un tuple :
+
+| Index | Champ | Type | Format |
+|-------|-------|------|--------|
+| `0` | nom | `string` | Nom du satellite. |
+| `1` | position | `[number, number, number]` | Arrondie à **4 décimales**. |
+| `2` | rotation | `[number, number, number]` | Arrondie à **4 décimales**, en radians. |
+| `3` | couleur | `string` | Hexadécimal minuscule sur 6 caractères, sans `#`, par exemple `ff0000`. |
+
+L'`équipe` est l'identifiant de l'équipe, jamais le token.
+
+### Exemples
+
+<Tabs items={["Sync", "Batch"]}>
+
+<Tab value="Sync">
+
+```json
+[
+  ["s", [
+    ["equipe-1", [
+      ["ND0511", [10.5, 0, -5], [0, 1.5708, 0], "ff0000"],
+      ["ND1211", [0, 0, 0], [0, 0, 0], "ffffff"]
+    ]]
+  ]]
+]
+```
+
+Une équipe sans satellite peut apparaître avec une liste vide.
+
+</Tab>
+
+<Tab value="Batch">
+
+```json
+[
+  ["u", "equipe-1", "ND0511", null, "ff0000", [10.5, 0, -5], null],
+  ["l", "equipe-1", "ND0511"]
+]
+```
+
+Ce batch contient une mise à jour de couleur et de position (sans renommage ni rotation), suivie d'un tir laser.
+
+</Tab>
+
+</Tabs>
+
+### Ordre et fiabilité
+
+- Les mises à jour de position, rotation et couleur sont regroupées par satellite sur une fenêtre de **30 ms**. Plusieurs `controller` rapprochés donnent donc un seul `u`, qui contient la valeur finale de chaque champ.
+- Tout autre évènement (`a`, `r`, `p`, `l` et renommage) envoie d'abord les mises à jour en attente. L'ordre entre ces évènements est conservé.
+- Chaque connexion reçoit les évènements de **toutes** les équipes, y compris ceux provoqués par ses propres requêtes.
+- Si votre client est trop lent (plus de 256 batches en attente), le serveur n'envoie pas les batches manqués mais un nouveau `s`. **Remplacez alors votre état local** par celui-ci.
+- Les requêtes d'une même connexion sont traitées **une à une**, dans l'ordre reçu.
+- Le serveur ne reconnecte pas votre client. Si la connexion se ferme, rouvrez-la : vous recevrez un nouveau `s`.
+
+<Callout type="info" title="Positions arrondies">
+	Les évènements et le `sync` utilisent des positions arrondies à 4 décimales. Si vous avez besoin de la valeur exacte, utilisez la route HTTP `GET /api/{token}`.
+</Callout>
+
+## Ce qui entre : les requêtes
+
+Chaque requête est un objet JSON envoyé en texte. **Aucune réponse n'est renvoyée**, même en cas d'erreur : confirmez une action en observant les évènements (`p` pour un ping, `u` pour une modification).
+
+### Enveloppe
+
+<TypeTable
+	type={{
+		action: {
+			description: "Action à exécuter, voir le tableau ci-dessous.",
+			type: '"controller" | "controllers" | "ping"',
+			required: true,
+		},
+		token: {
+			description: "Token secret de votre équipe. Vérifié à chaque requête.",
+			type: "string",
+			required: true,
+		},
+		name: {
+			description: "Nom du satellite ciblé. Requis pour `controller` et `ping`.",
+			type: "string",
+			required: false,
+		},
+		data: {
+			description: "Corps de l'action. Requis pour `controller` et `controllers`.",
+			type: "object",
+			required: false,
+		},
+	}}
+/>
+
+```json
+{ "action": "ping", "token": "TOKEN_EQUIPE", "name": "ND0511" }
+```
+
+<Callout type="warn" title="Requête ignorée">
+	Une requête qui n'est pas du JSON valide, dont `action` est inconnue ou dont `token` ou `data` ne correspondent pas à l'action n'est pas exécutée. Le serveur ne répond pas et ne la signale pas au client.
+</Callout>
+
+### Actions
+
+| `action` | Champs | `data` attendu |
+|----------|--------|----------------|
+| `controller` | `token`, `name`, `data` | `TransformUpdate` |
+| `controllers` | `token`, `data` | `{ [name]: TransformUpdate }` |
+| `ping` | `token`, `name` | - |
+
+### Types d'entrée
+
+Une **position** et une **rotation** sont des tableaux `[x, y, z]` de nombres. La position est exprimée dans les unités de la scène, la rotation en **radians**.
+
+<TypeTable
+	type={{
+		position: {
+			description: "Nouvelle position `[x, y, z]`. Absente : inchangée.",
+			type: "[number, number, number]",
+			required: false,
+		},
+		rotation: {
+			description: "Nouvelle rotation `[x, y, z]` en radians. Absente : inchangée.",
+			type: "[number, number, number]",
+			required: false,
+		},
+	}}
+/>
+
+<Callout type="info">
+	Un champ absent et un champ `null` ont le même effet : il n'est pas modifié.
+</Callout>
+
+<Tabs items={["controller", "controllers"]}>
+
+<Tab value="controller">
+
+```json
+{
+  "action": "controller",
+  "token": "TOKEN_EQUIPE",
+  "name": "ND0511",
+  "data": { "position": [10, 5, 0], "rotation": [0, 1.5708, 0] }
+}
+```
+
+</Tab>
+
+<Tab value="controllers">
+
+```json
+{
+  "action": "controllers",
+  "token": "TOKEN_EQUIPE",
+  "data": {
+    "ND0511": { "position": [10, 0, 0] },
+    "ND1211": { "position": [0, 10, 0], "rotation": [0, 0.7854, 0] }
+  }
+}
+```
+
+</Tab>
+
+</Tabs>
+
+### Règles de validation
+
+- **`controllers` est tout ou rien** : si un des noms est introuvable, aucun satellite n'est modifié.
+- **`controller` avec `data` vide** (`{}`) est accepté : aucun évènement n'est émis.
+
+## Exemple complet
+
+Ce client envoie des requêtes sans attendre de réponse, et décode les batches reçus.
+
+```ts
+const ws = new WebSocket("ws://localhost:5173/api/ws");
+
+// Envoie une requête, sans attendre de réponse
+function send(fields: Record<string, unknown>) {
+	ws.send(JSON.stringify(fields));
+}
+
+ws.addEventListener("message", (message) => {
+	const batch = JSON.parse(message.data);
+
+	for (const [kind, ...args] of batch) {
+		switch (kind) {
+			case "s": // état complet : remplacer tout l'état local
+				console.log("sync", args[0]);
+				break;
+			case "a":
+			case "r":
+			case "p":
+			case "l":
+			case "u":
+				console.log(kind, args);
+				break;
+		}
+	}
+});
+
+ws.addEventListener("open", () => {
+	send({
+		action: "controller",
+		token: "TOKEN_EQUIPE",
+		name: "ND0511",
+		data: { position: [10, 5, 0] },
+	});
+
+	send({ action: "ping", token: "TOKEN_EQUIPE", name: "ND0511" });
+});
+```

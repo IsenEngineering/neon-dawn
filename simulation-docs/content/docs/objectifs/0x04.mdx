@@ -1,0 +1,25 @@
+---
+title: "Trajectoire circulaire"
+---
+
+import { BadgeAuto, BadgeManual } from "@/components/badge";
+import { Step, Steps } from 'fumadocs-ui/components/steps';
+import { Card } from 'fumadocs-ui/components/card';
+import { LucideMove3d } from 'lucide-react';
+
+
+{/* ===== EN-TÊTE ===== */}
+<Card title="Informations">
+	**Catégorie :** Découverte<br/>
+  **Validation :** <BadgeAuto/><br/>
+  **Récompense :** 2 XP
+</Card>
+
+## Conditions de validation
+Tous les critères suivants doivent être remplis :
+
+- [ ] Le satellite change de position à intervalle régulier
+- [ ] Le satellite tourne autour de la Terre pendant 10 secondes
+- [ ] Le satellite envoie un minimum de 100 positions toutes les 10 secondes
+- [ ] La distance à la terre doit être constante
+- [ ] La distance entre deux positions consécutives doit être inférieur à 0.125 unité

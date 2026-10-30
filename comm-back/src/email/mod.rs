@@ -10,8 +10,6 @@ const SEND_URL: &str =
 pub async fn send_confirmation(email: String, prenom: String, ticket: String) -> Result<()> {
     let access_token = oauth::get_access_token().await?;
 
-    event!(Level::DEBUG, access_token);
-
     let message = message::build(&email, &prenom, &ticket)?;
     let client = oauth2::reqwest::Client::new();
 

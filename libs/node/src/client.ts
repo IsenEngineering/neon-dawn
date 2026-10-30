@@ -1,9 +1,11 @@
 import { hexToRgb } from "./colors";
 import NeonDawnError from "./errors";
 import Satellite from "./satellite";
-import type { EventName, ColorInput, Rgb, Vector3, TransformUpdate, NeonDawnEvents, SatelliteData, LiveSatellite } from "./types";
+import type { EventName, TransformUpdate, NeonDawnEvents, SatelliteData, LiveSatellite, WsRequest } from "./types";
 
 type Handler<K extends EventName> = (payload: NeonDawnEvents[K]) => void;
+
+const RECONNECT_DELAY_MS = 1000;
 
 export interface NeonDawnOptions {
 	/** Token secret de votre équipe. */
@@ -12,24 +14,26 @@ export interface NeonDawnOptions {
 	baseUrl?: string;
 	/** Implémentation de fetch personnalisée (tests, vieux Node...). */
 	fetch?: typeof fetch;
-	/** Constructeur EventSource personnalisé (ex. package `eventsource` sur Node < 22). */
-	EventSource?: typeof EventSource;
+	/** Constructeur WebSocket personnalisé (ex. package `ws` sur Node < 22). */
+	WebSocket?: typeof WebSocket;
 }
 
 export default class NeonDawn {
 	private readonly token: string;
 	private readonly base: string;
 	private readonly fetchFn: typeof fetch;
-	private readonly ES: typeof EventSource | undefined;
+	private readonly WS: typeof WebSocket | undefined;
 
-	private source?: EventSource;
+	private socket?: WebSocket;
+	private connecting?: Promise<WebSocket>;
+	private retryTimer?: ReturnType<typeof setTimeout>;
 	private readonly handlers = new Map<EventName, Set<Handler<any>>>();
 
 	constructor(options: NeonDawnOptions) {
 		this.token = options.token;
-		this.base = (options.baseUrl ?? "").replace(/\/$/, "") + "/api";
+		this.base = (options.baseUrl ?? "").replace(/\/$/, "");
 		this.fetchFn = options.fetch ?? globalThis.fetch.bind(globalThis);
-		this.ES = options.EventSource ?? (globalThis as any).EventSource;
+		this.WS = options.WebSocket ?? (globalThis as any).WebSocket;
 	}
 
 	// ------------------------------- Satellites -------------------------------
@@ -56,18 +60,19 @@ export default class NeonDawn {
 	}
 
 	/**
-	 * Déplace/oriente plusieurs satellites en une requête.
+	 * Déplace/oriente plusieurs satellites en une seule commande WebSocket.
 	 * Tout ou rien : si un satellite n'existe pas, aucun n'est modifié.
+	 * Aucune réponse n'est renvoyée : le résultat se lit dans les évènements `update`.
 	 */
-	async bulkSet(updates: Record<string, TransformUpdate>): Promise<void> {
-		await this.request("PATCH", "/controller", updates);
+	bulkSet(updates: Record<string, TransformUpdate>): Promise<void> {
+		return this.send({ action: "controllers", data: updates });
 	}
 
 	// -------------------------------- Évènements ------------------------------
 
 	/**
-	 * Écoute un évènement de la simulation. La connexion SSE s'ouvre au premier
-	 * abonnement et se ferme quand il n'y a plus d'abonné.
+	 * Écoute un évènement de la simulation via le WebSocket. La connexion s'ouvre au premier
+	 * abonnement et se ferme quand il n'y a plus d'abonné (elle se rouvre à la demande).
 	 * Renvoie une fonction pour se désabonner.
 	 *
 	 * ```ts
@@ -76,10 +81,14 @@ export default class NeonDawn {
 	 * ```
 	 */
 	addEventListener<K extends EventName>(event: K, handler: Handler<K>): () => void {
+		if (!this.WS) throw new Error("WebSocket indisponible : fournissez-le via l'option `WebSocket`.");
+		const wasIdle = !this.hasListeners();
 		let set = this.handlers.get(event);
 		if (!set) this.handlers.set(event, (set = new Set()));
 		set.add(handler);
-		this._connect();
+		// Une connexion déjà ouverte (pour envoyer des positions) ne renverrait pas le `sync` : on la rouvre.
+		if (wasIdle && this.socket) this.stop_listening();
+		this.connect().catch(() => {});
 		return () => this.removeEventListener(event, handler);
 	}
 
@@ -95,13 +104,16 @@ export default class NeonDawn {
 	/** Se désabonne d'un évènement. */
 	removeEventListener<K extends EventName>(event: K, handler: Handler<K>): void {
 		this.handlers.get(event)?.delete(handler);
-		if (![...this.handlers.values()].some((s) => s.size > 0)) this.stop_listening();
+		if (!this.hasListeners()) this.stop_listening();
 	}
 
-	/** Ferme la connexion SSE et supprime tous les abonnements. */
+	/** Ferme la connexion WebSocket. Les abonnements sont conservés. */
 	stop_listening(): void {
-		this.source?.close();
-		this.source = undefined;
+		clearTimeout(this.retryTimer);
+		const socket = this.socket;
+		this.socket = undefined;
+		this.connecting = undefined;
+		socket?.close();
 	}
 
 	/** Ferme tout. */
@@ -139,32 +151,67 @@ export default class NeonDawn {
 		) as T;
 	}
 
+	/** @internal Envoie une commande sur le WebSocket. Le token est ajouté automatiquement. */
+	async send(request: WsRequest): Promise<void> {
+		const socket = await this.connect();
+		socket.send(JSON.stringify({ ...request, token: this.token }));
+	}
+
+	private hasListeners(): boolean {
+		return [...this.handlers.values()].some((s) => s.size > 0);
+	}
+
 	private _emit<K extends EventName>(event: K, payload: NeonDawnEvents[K]) {
 		this.handlers.get(event)?.forEach((h) => h(payload));
 	}
 
-	private _connect() {
-		if (this.source) return;
-		if (!this.ES) {
-			throw new Error(
-				"EventSource indisponible : fournissez-le via l'option `EventSource`.",
-			);
-		}
+	private wsUrl(): string {
+		const url = new URL(`${this.base}/ws`, (globalThis as any).location?.href);
+		url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+		return url.href;
+	}
 
-		// @ts-ignore
-		const es = new this.ES(`${this.base}/events`);
-		this.source = es;
-		es.onopen = () => this._emit("open", undefined);
-		es.onerror = (e) => this._emit("error", e);
-		es.onmessage = (msg) => {
-			let batch: unknown[][];
-			try {
-				batch = JSON.parse(msg.data);
-			} catch {
-				return;
-			}
-			for (const ev of batch) this._dispatch(ev);
-		};
+	private connect(): Promise<WebSocket> {
+		const WS = this.WS;
+		if (!WS) throw new Error("WebSocket indisponible : fournissez-le via l'option `WebSocket`.");
+
+		if (!this.connecting) {
+			const opening = new Promise<WebSocket>((resolve, reject) => {
+				const socket = new WS(this.wsUrl());
+				this.socket = socket;
+				socket.onopen = () => {
+					resolve(socket);
+					this._emit("open", undefined);
+				};
+				socket.onerror = (e) => this._emit("error", e);
+				socket.onmessage = (msg) => this._onMessage(msg.data);
+				socket.onclose = () => {
+					reject(new Error("Connexion WebSocket fermée"));
+					if (this.socket !== socket) return;
+					this.socket = undefined;
+					this.connecting = undefined;
+					if (this.hasListeners())
+						this.retryTimer = setTimeout(() => this.connect().catch(() => {}), RECONNECT_DELAY_MS);
+				};
+			});
+			opening.catch(() => {
+				if (this.connecting === opening) this.connecting = undefined;
+			});
+			this.connecting = opening;
+		}
+		return this.connecting;
+	}
+
+	private _onMessage(data: unknown) {
+		// Personne n'écoute : inutile de décoder le batch (ex. le `sync` initial, potentiellement volumineux).
+		if (!this.hasListeners()) return;
+		let batch: unknown[][];
+		try {
+			batch = JSON.parse(String(data));
+		} catch {
+			return;
+		}
+		for (const ev of batch) this._dispatch(ev as unknown[]);
 	}
 
 	private _dispatch(ev: unknown[]) {
