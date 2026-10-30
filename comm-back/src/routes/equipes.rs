@@ -1,6 +1,6 @@
 use crate::{
     Etat,
-    inscriptions::{EquipeResume, Inscriptions},
+    inscriptions::{EquipeResume, Inscriptions, nouveau_token},
 };
 use axum::{
     Json,
@@ -87,7 +87,17 @@ pub async fn creer(
 
     let token = participant_sans_equipe(&inscriptions, &payload.email)?;
 
-    match inscriptions.creer_equipe_pour(&token, nom, pin).await {
+    // l'équipe doit exister côté simulation avant d'être enregistrée ici, le verrou est gardé pour éviter une double création
+    let equipe_id = nouveau_token();
+    if let Err(e) = etat.simulation.ajouter_equipe(&equipe_id).await {
+        event!(Level::ERROR, "Simulation::ajouter_equipe {}", e);
+        return Err(StatusCode::BAD_GATEWAY);
+    }
+
+    match inscriptions
+        .creer_equipe_pour(&token, equipe_id, nom, pin)
+        .await
+    {
         Ok(equipe) => Ok((StatusCode::CREATED, Json(equipe))),
         Err(e) => {
             event!(Level::ERROR, "Inscriptions::creer_equipe_pour {}", e);

@@ -8,19 +8,19 @@ use axum::http::StatusCode;
 use std::collections::HashMap;
 
 pub async fn list(etat: &Etat, token: &String) -> OpResult<Vec<Satellite>> {
-    let team_id = resolve_team(etat, token)?;
+    let team_id = resolve_team(etat, token).await?;
 
     Ok(etat
         .satellites_pool
-        .list_satellites(team_id)
+        .list_satellites(&team_id)
         .await
         .unwrap_or_default())
 }
 
 /// Register a new satellite for a given team
 pub async fn register(etat: &Etat, token: &String, name: String) -> OpResult<()> {
-    let team_id = resolve_team(etat, token)?;
-    claim_cooldown(etat, Action::Register, team_id, &name)?;
+    let team_id = resolve_team(etat, token).await?;
+    claim_cooldown(etat, Action::Register, &team_id, &name)?;
 
     let satellite = Satellite {
         name,
@@ -30,17 +30,17 @@ pub async fn register(etat: &Etat, token: &String, name: String) -> OpResult<()>
     };
 
     etat.satellites_pool
-        .register(team_id.to_string(), satellite)
+        .register(team_id, satellite)
         .await
         .map_err(|e| (StatusCode::BAD_REQUEST, e.to_string()))
 }
 
 /// Delete satellite for a given team
 pub async fn delete(etat: &Etat, token: &String, name: &String) -> OpResult<String> {
-    let team_id = resolve_team(etat, token)?;
+    let team_id = resolve_team(etat, token).await?;
 
     etat.satellites_pool
-        .remove(team_id, name)
+        .remove(&team_id, name)
         .await
         .map(|s| s.name)
         .map_err(|e| (StatusCode::NOT_FOUND, e.to_string()))
@@ -53,11 +53,11 @@ pub async fn customize(
     name: &String,
     update: AppearanceUpdate,
 ) -> OpResult<()> {
-    let team_id = resolve_team(etat, token)?;
-    claim_cooldown(etat, Action::Customize, team_id, name)?;
+    let team_id = resolve_team(etat, token).await?;
+    claim_cooldown(etat, Action::Customize, &team_id, name)?;
 
     etat.satellites_pool
-        .update_appearance(team_id, name, update)
+        .update_appearance(&team_id, name, update)
         .await
         .map_err(|e| match e {
             SatelliteError::NotFound => (StatusCode::NOT_FOUND, e.to_string()),
@@ -73,10 +73,10 @@ pub async fn controller(
     name: &String,
     update: TransformUpdate,
 ) -> OpResult<()> {
-    let team_id = resolve_team(etat, token)?;
+    let team_id = resolve_team(etat, token).await?;
 
     etat.satellites_pool
-        .update_transform(team_id, name, update)
+        .update_transform(&team_id, name, update)
         .await
         .map_err(|e| match e {
             SatelliteError::NotFound => (StatusCode::NOT_FOUND, e.to_string()),
@@ -90,10 +90,10 @@ pub async fn controllers(
     token: &String,
     updates: HashMap<String, TransformUpdate>,
 ) -> OpResult<()> {
-    let team_id = resolve_team(etat, token)?;
+    let team_id = resolve_team(etat, token).await?;
 
     etat.satellites_pool
-        .update_transforms(team_id, updates)
+        .update_transforms(&team_id, updates)
         .await
         .map_err(|e| match e {
             SatelliteError::NotFound => (StatusCode::NOT_FOUND, e.to_string()),
@@ -103,11 +103,11 @@ pub async fn controllers(
 
 /// Make a given satellite ping via increasing the brigness of its LED
 pub async fn ping(etat: &Etat, token: &String, name: String) -> OpResult<()> {
-    let team_id = resolve_team(etat, token)?;
-    claim_cooldown(etat, Action::Ping, team_id, &name)?;
+    let team_id = resolve_team(etat, token).await?;
+    claim_cooldown(etat, Action::Ping, &team_id, &name)?;
 
     etat.satellites_pool
-        .ping(team_id, name)
+        .ping(&team_id, name)
         .await
         .map_err(|e| (StatusCode::NOT_FOUND, e.to_string()))
 }

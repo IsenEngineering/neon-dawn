@@ -1,6 +1,6 @@
 use crate::{
     Etat,
-    inscriptions::{EquipeResume, Inscription, Parametres},
+    inscriptions::{EquipeResume, Inscription, Parametres, nouveau_token},
 };
 use axum::{
     Json,
@@ -111,9 +111,15 @@ pub async fn creer_equipe(
         return Err(StatusCode::BAD_REQUEST);
     }
 
+    let id = nouveau_token();
+    if let Err(e) = etat.simulation.ajouter_equipe(&id).await {
+        event!(Level::ERROR, "Simulation::ajouter_equipe {}", e);
+        return Err(StatusCode::BAD_GATEWAY);
+    }
+
     let mut inscriptions = etat.inscriptions.write().await;
 
-    match inscriptions.creer_equipe(nom).await {
+    match inscriptions.creer_equipe(id, nom).await {
         Ok(equipe) => Ok((StatusCode::CREATED, Json(equipe))),
         Err(e) => {
             event!(Level::ERROR, "Inscriptions::creer_equipe {}", e);

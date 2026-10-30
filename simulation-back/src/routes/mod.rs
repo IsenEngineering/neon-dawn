@@ -13,10 +13,12 @@ mod laser;
 mod list;
 mod ping;
 mod register;
+mod teams;
 
 pub fn api() -> Router<Etat> {
     Router::new()
         .route("/events", get(events::handle))
+        .route("/teams", post(teams::ajouter))
         .route("/ws", get(websocket::handle))
         .route("/{token}", get(list::handle))
         .route(

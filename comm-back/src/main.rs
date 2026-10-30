@@ -12,6 +12,7 @@ mod pass;
 mod qr_code;
 mod routes;
 mod server;
+mod simulation;
 
 // Routes
 //  [ ] / -> mount web app
@@ -31,6 +32,7 @@ mod server;
 pub struct Etat {
     pub inscriptions: Arc<RwLock<inscriptions::Inscriptions>>,
     pub oidc: auth::OidcClient,
+    pub simulation: simulation::Simulation,
 }
 
 #[tokio::main]
@@ -48,6 +50,7 @@ async fn main() -> Result<()> {
     let etat = Etat {
         inscriptions: Arc::new(RwLock::new(inscriptions::Inscriptions::read().await)),
         oidc: auth::OidcClient::new(client_id, client_secret, &redirect_url).await?,
+        simulation: simulation::Simulation::from_env()?,
     };
 
     let web = routes::web(etat.clone());

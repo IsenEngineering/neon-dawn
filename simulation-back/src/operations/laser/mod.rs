@@ -40,12 +40,12 @@ pub struct LaserResponse {
 
 /// Draw a laser beam from a given satellite and report what it touched
 pub async fn fire(etat: &Etat, token: &String, name: String) -> OpResult<LaserResponse> {
-    let team_id = resolve_team(etat, token)?;
-    claim_cooldown(etat, Action::Laser, team_id, &name)?;
+    let team_id = resolve_team(etat, token).await?;
+    claim_cooldown(etat, Action::Laser, &team_id, &name)?;
 
     let origin = etat
         .satellites_pool
-        .get_satellite(team_id, &name)
+        .get_satellite(&team_id, &name)
         .await
         .ok_or((StatusCode::NOT_FOUND, SatelliteError::NotFound.to_string()))?;
 
@@ -59,7 +59,7 @@ pub async fn fire(etat: &Etat, token: &String, name: String) -> OpResult<LaserRe
     let mut hits: Vec<(f64, LaserHit)> = Vec::new();
 
     for (team, satellite) in etat.satellites_pool.all_satellites().await {
-        if team == *team_id && satellite.name == name {
+        if team == team_id && satellite.name == name {
             continue;
         }
         if let Some(t) = vec3::ray_sphere(
@@ -104,7 +104,7 @@ pub async fn fire(etat: &Etat, token: &String, name: String) -> OpResult<LaserRe
     };
 
     etat.satellites_pool
-        .laser(team_id, name)
+        .laser(&team_id, name)
         .await
         .map_err(|e| (StatusCode::NOT_FOUND, e.to_string()))?;
 

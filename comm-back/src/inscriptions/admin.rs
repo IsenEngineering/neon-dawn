@@ -1,9 +1,6 @@
 use anyhow::Result;
 
-use super::{
-    Equipe, EquipeResume, Inscriptions, Parametres, maintenant,
-    new::{normalise, random_string},
-};
+use super::{Equipe, EquipeResume, Inscriptions, Parametres, maintenant, new::normalise};
 
 impl Inscriptions {
     /// Liste les équipes triées par nom
@@ -36,12 +33,9 @@ impl Inscriptions {
         self.save().await
     }
 
-    pub async fn creer_equipe(&mut self, nom: String) -> Result<EquipeResume> {
-        let equipe = Equipe {
-            id: random_string(8),
-            nom,
-            pin: None,
-        };
+    /// `id` est aussi le token de l'équipe côté simulation.
+    pub async fn creer_equipe(&mut self, id: String, nom: String) -> Result<EquipeResume> {
+        let equipe = Equipe { id, nom, pin: None };
         self.equipes.insert(equipe.id.clone(), equipe.clone());
         self.save().await?;
 
@@ -52,11 +46,12 @@ impl Inscriptions {
     pub async fn creer_equipe_pour(
         &mut self,
         id: &str,
+        equipe_id: String,
         nom: String,
         pin: Option<String>,
     ) -> Result<EquipeResume> {
         let equipe = Equipe {
-            id: random_string(32),
+            id: equipe_id,
             nom,
             pin,
         };

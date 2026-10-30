@@ -1,4 +1,4 @@
-use anyhow::Result;
+use anyhow::{Context, Result, ensure};
 use tracing::{Level, event};
 
 mod cooldown;
@@ -16,6 +16,8 @@ pub struct Etat {
     pub team_pool: team::TeamPool,
     pub satellites_pool: satellites::SatellitePool,
     pub cooldowns: cooldown::Cooldowns,
+    /// Secret que comm-back présente pour modifier l'état de la simulation (`SIMULATION_SECRET`).
+    pub secret: String,
 }
 
 #[tokio::main]
@@ -23,10 +25,18 @@ async fn main() -> Result<()> {
     server::setup_logs()?;
     event!(Level::INFO, "Launching NEON-DAWN's simulation server");
 
+    let secret =
+        std::env::var("SIMULATION_SECRET").context("SIMULATION_SECRET has not been setup")?;
+    ensure!(
+        !secret.is_empty(),
+        "SIMULATION_SECRET ne doit pas être vide"
+    );
+
     let etat = Etat {
         team_pool: team::TeamPool::load().await?,
         satellites_pool: satellites::SatellitePool::load(10).await?,
         cooldowns: cooldown::Cooldowns::default(),
+        secret,
     };
 
     let web = web::router()?;

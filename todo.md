@@ -1,5 +1,4 @@
 Simulation backend
- - faire le pont entre les tokens simulation-back & comm-back
  - objectives register
 
 Simulation docs
