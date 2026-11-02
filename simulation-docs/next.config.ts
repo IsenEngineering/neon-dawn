@@ -10,6 +10,9 @@ const config: NextConfig = {
 	basePath: "/docs",
 	distDir: "./dist",
 	skipTrailingSlashRedirect: true,
+	experimental: {
+		cpus: 1
+	},
 	images: {
 		unoptimized: true
 	},

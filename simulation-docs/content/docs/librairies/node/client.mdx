@@ -6,11 +6,11 @@ description: Créer le client et gérer vos satellites.
 ## Constructeur
   
 ```ts
-import NeonDawn from "neondawn";
+import NeonDawn from "neon-dawn";
 
 const nd = new NeonDawn({
 	token: "VOTRE_TOKEN",
-	baseUrl: "https://neondawn.isenengineering.fr/api",
+	baseUrl: "https://nd.isenengineering.fr/api",
 });
 ```
 
@@ -29,7 +29,7 @@ Récupère un satellite existant, sans appel réseau.
 
 ```ts
 // NeonDawn.satellite(name: string): Satellite
-const sat = nd.satellite("alpha");
+const sat = nd.satellite("ND0511");
 ```
 
 ## `NeonDawn.satellites()`

@@ -49,6 +49,7 @@ WORKDIR /neon-dawn
 COPY --from=simulation /simulation/dist/client ./simulation
 COPY --from=docs /docs/dist ./docs
 COPY --from=builder /app/target/x86_64-unknown-linux-musl/release/simulation-back /usr/local/bin/neon-dawn
+COPY ./libs/py/neondawn.py ./docs/
 
 ENV DOCS_PATH /neon-dawn/docs
 ENV CLIENT_PATH /neon-dawn/simulation

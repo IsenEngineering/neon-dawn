@@ -21,7 +21,7 @@ La librairie **NeonDawn** permet de piloter les satellites de votre équipe : le
 Instanciez `NeonDawn` avec le **token secret** de votre équipe.
 
 ```ts
-import NeonDawn from "neondawn";
+import NeonDawn from "neon-dawn";
 
 const nd = new NeonDawn({
 	token: "VOTRE_TOKEN_SECRET",
@@ -426,7 +426,7 @@ nd.dispose();
 Toutes les erreurs du serveur sont levées sous forme de `NeonDawnError`, avec le code HTTP (`status`) et le message du serveur (en français).
 
 ```ts
-import { NeonDawnError } from "neondawn";
+import { NeonDawnError } from "neon-dawn";
 
 try {
 	await nd.create("ND0511");
