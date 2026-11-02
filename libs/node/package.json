@@ -1,16 +1,31 @@
 {
-	"name": "neon-dawn-helper",
+	"name": "neon-dawn",
+	"version": "0.1.2",
 	"module": "index.ts",
 	"type": "module",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.mts",
+			"import": "./dist/index.mjs"
+		}
+	},
+	"files": [
+		"./dist/index.mjs",
+		"./dist/index.d.mts",
+		"./src/*",
+		"./tsconfig.json",
+		"./tsdown.config.ts",
+		"./bun.lock",
+		"./package.json"
+	],
 	"scripts": {
 		"typecheck": "bun check",
 		"bundle": "bun tsdown"
 	},
-	"devDependencies": {},
-	"peerDependencies": {
+	"devDependencies": {
+		"tsdown": "^0.23.3",
 		"typescript": "^7"
 	},
-	"dependencies": {
-		"tsdown": "^0.23.3"
-	}
+	"peerDependencies": {},
+	"dependencies": {}
 }
