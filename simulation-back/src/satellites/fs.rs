@@ -1,5 +1,5 @@
 use super::{Satellite, SatellitePool, events::EVENT_CAPACITY};
-use anyhow::Result;
+use anyhow::{Context, Result};
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 use tokio::sync::{RwLock, broadcast};
 
@@ -11,8 +11,10 @@ impl SatellitePool {
                 std::env::var("SATELLITES_PATH").unwrap_or("./data/satellites.json".to_string());
             PathBuf::from(path)
         };
-        let json = tokio::fs::read(&satellites_path).await?;
-        let content = serde_json::from_slice::<HashMap<String, Vec<Satellite>>>(&json)?;
+        let json = tokio::fs::read_to_string(&satellites_path).await.context(
+            "SATELLITES_PATH isn't defined correctly or \"./data/satellites.json\" doesn't exist",
+        )?;
+        let content = serde_json::from_str::<HashMap<String, Vec<Satellite>>>(&json)?;
         let teams = Arc::new(RwLock::new(content));
 
         let (events, _) = broadcast::channel(EVENT_CAPACITY);
