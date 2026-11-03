@@ -22,37 +22,15 @@ Relier un joystick (physique ou virtuel) à ton satellite : chaque mouvement du 
 ## Conditions de validation
 Tous les critères suivants doivent être remplis :
 
-- [ ] Le joystick est relié à ton programme
+- [ ] Le joystick, la manette (ou la souris en dernier recours) est relié à ton programme
 - [ ] Chaque mouvement du joystick se traduit par un changement de position ou de rotation du satellite
 - [ ] Le contrôle est visible en direct dans la simulation
 
 ### Vérification par le staff
-- **Preuve à fournir :** vidéo de la démonstration, avec le joystick et la scène visibles en même temps
-- **Comment soumettre :** formulaire ou canal du staff
-- **Critères d'évaluation du staff :** réactivité, correspondance entre le geste et le mouvement, absence de téléportation
-
-## Étapes suggérées
-<Steps>
-  <Step title="Étape 1">Lire les valeurs du joystick (axes X et Y) dans ton programme.</Step>
-  <Step title="Étape 2">Transformer ces valeurs en petits déplacements de position.</Step>
-  <Step title="Étape 3">Envoyer les mises à jour à la simulation et filmer la démonstration.</Step>
-</Steps>
+- **Preuve à fournir :** Le joystick/manette qui contrôle le satellite et la simulation avec le retour joystick/manette sur une même vidéo.
+- **Comment soumettre :** une story instagram en mentionnant l'ISEN Engineering
+- **Critères d'évaluation du staff :** réactivité et correspondance entre le geste et le mouvement
 
 ## Ressources utiles
 - [Websocket : commandes et évènements](/text/websocket) pour des mises à jour rapides
 - [Librairie Node : satellites](/text/librairies/node/satellite) et [librairie Python](/text/librairies/py/satellite)
-
-## Astuces
-<Accordions>
-<Accordion title="Indice 1">Utilise une petite vitesse de déplacement par tick : le joystick est une commande continue.</Accordion>
-<Accordion title="Indice 2">La websocket évite de rouvrir une requête HTTP à chaque mouvement.</Accordion>
-<Accordion title="Indice 3">Garde une zone morte autour du centre du joystick, pour éviter que le satellite dérive quand tu ne touches à rien.</Accordion>
-</Accordions>
-
-## Pièges courants
-- Envoyer une position absolue à chaque tick : le satellite saute au lieu de glisser.
-- Pas de zone morte : le satellite dérive sans raison.
-- Une boucle trop lente : le contrôle paraît en retard.
-
-## Objectifs liés
-<Card href="/text/objectifs/0x13" title="Triangulation, trouver le point d'émission"><BadgeManual/> 5 XP</Card>

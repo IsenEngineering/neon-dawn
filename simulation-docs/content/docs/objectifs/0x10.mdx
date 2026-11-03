@@ -23,35 +23,24 @@ Une communication est émise depuis Toulon. Ton laser doit la capter : il faut v
 Tous les critères suivants doivent être remplis *(à compléter par le staff)* :
 
 - [ ] Un tir laser est effectué depuis un satellite de l'équipe
-- [ ] Le faisceau touche le point d'émission défini pour Toulon
-- [ ] La réponse contient le signal de communication attendu
+- [ ] Le faisceau touche le point d'émission défini pour Toulon avec une précision supérieur à 50 km
 
 ### Vérification automatique
-- **Événement déclencheur :** tir laser (`l`) et réponse du serveur
+- **Événement déclencheur :** tir laser et réponse du serveur
 - **Paramètres vérifiés :** cible touchée proche de la position de Toulon, réception du signal
 - **Délai de validation :** immédiat après le tir
 
 ## Étapes suggérées
 <Steps>
-  <Step title="Étape 1">Localiser Toulon à partir des indications du staff (latitude et longitude).</Step>
-  <Step title="Étape 2">Calculer la direction du satellite vers ce point, en tenant compte de la rotation de la Terre.</Step>
-  <Step title="Étape 3">Tirer et lire la réponse reçue.</Step>
+  <Step title="Étape 1"><p>Localiser Toulon (latitude et longitude).</p></Step>
+  <Step title="Étape 2"><p>Calculer la direction du satellite vers ce point, en tenant compte de la rotation de la Terre.</p></Step>
+  <Step title="Étape 3"><p>Tirer et lire la réponse reçue.</p></Step>
 </Steps>
 
 ## Ressources utiles
-- Coordonnées reçues dans la réponse laser : `hit.lat` et `hit.lng`
-- La Terre tourne à `0.01` rad/s : une même latitude et longitude change de position dans la scène au fil du temps
 - [Objectif : tirer un laser sur la Terre](/text/objectifs/0x06)
 
-## Astuces
-<Accordions>
-<Accordion title="Indice 1">Commence par tirer sur la Terre et lis `lat` et `lng` : c'est la même mesure que celle demandée ici.</Accordion>
-<Accordion title="Indice 2">La rotation de la Terre change la correspondance entre `lat`/`lng` et la scène : vise au moment exact du tir.</Accordion>
-<Accordion title="Indice 3">Un tir raté renvoie `hit.kind === "none"` ou une autre cible : ajuste la direction et réessaie après le cooldown.</Accordion>
-</Accordions>
-
 ## Pièges courants
-- Confondre latitude et longitude dans l'ordre des paramètres.
 - Viser une position fixe sur la scène : la Terre a tourné entre-temps.
 - Tirer dans le cooldown de `500 ms`.
 

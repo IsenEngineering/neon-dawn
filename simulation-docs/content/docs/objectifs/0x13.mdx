@@ -17,43 +17,17 @@ import { BadgeAuto, BadgeManual } from "@/components/badge";
 </Card>
 
 ## Description
-Un point d'émission est caché quelque part sur Terre. Depuis au moins trois satellites, tu tires des lasers vers la Terre : en croisant les directions, tu retrouves la position de l'émetteur.
+Un point d'émission est caché quelque part sur Terre. Tire des lasers sur la Terre pour trouver le point d'émetteur. 
 
 ## Conditions de validation
 Tous les critères suivants doivent être remplis :
 
-- [ ] Des tirs laser sont effectués depuis au moins `3` satellites différents
 - [ ] Chaque tir touche la Terre (`hit.kind === "earth"`)
-- [ ] La position calculée est à `±1°` de latitude et longitude du point d'émission
-
-### Vérification par le staff
-- **Preuve à fournir :** la position calculée (latitude et longitude), les réponses laser utilisées, et la méthode de calcul
-- **Comment soumettre :** formulaire ou canal du staff
-- **Critères d'évaluation du staff :** trois tirs valides, précision de la position, cohérence de la méthode
-
-## Étapes suggérées
-<Steps>
-  <Step title="Étape 1">Tirer depuis trois satellites vers la zone supposée de l'émetteur, et noter `hit.lat`, `hit.lng` et l'heure de chaque tir.</Step>
-  <Step title="Étape 2">Affiner les directions en recoupant les lignes de tir.</Step>
-  <Step title="Étape 3">Calculer le point d'intersection et le soumettre au staff.</Step>
-</Steps>
+- [ ] La position touchée est à au moins `100 km` de distance du point d'émission
 
 ## Ressources utiles
 - [Librairie Node : `fire()` et `LaserHit`](/text/librairies/node/satellite)
 - [Objectif : tirer un laser sur la Terre](/text/objectifs/0x06)
-- La Terre tourne à `0.01` rad/s : note l'heure de chaque tir, la correspondance `lat`/`lng` dépend du temps
-
-## Astuces
-<Accordions>
-<Accordion title="Indice 1">Un tir sur la Terre donne une latitude et une longitude. Deux tirs donnent deux points, donc un arc de ligne, et trois tirs se recoupent.</Accordion>
-<Accordion title="Indice 2">Note toujours l'heure du tir : la Terre tourne et la même direction ne correspond pas à la même `lng` plus tard.</Accordion>
-<Accordion title="Indice 3">Un tir qui manque la Terre renvoie `hit.kind === "none"` ou une autre cible : ignore-le et refais-le.</Accordion>
-</Accordions>
-
-## Pièges courants
-- Utiliser des tirs faits à des instants différents sans corriger la rotation de la Terre.
-- Croiser deux lignes seulement : le point n'est pas unique.
-- Tirer dans le cooldown de `500 ms` par satellite.
 
 ## Objectifs liés
 <Card href="/text/objectifs/0x14" title="Construire un centre de contrôle"><BadgeManual/> 7 XP</Card>
