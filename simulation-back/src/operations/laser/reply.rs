@@ -5,11 +5,15 @@ pub(super) fn close_to_toulon(lat: f64, lng: f64) -> bool {
     distance < 50000.0
 }
 
-pub(super) fn toulon(message: &str) -> (String, bool) {
-    let mut reply = message.to_string();
-    reply.push_str(" -> replied");
-
-    (reply, false)
+const ENONCE_TOULON: &str = include_str!("./enonce-toulon.txt");
+// Enonce de Hugo Million-rousseau (@nash115 sur discord).
+pub(super) fn toulon(input: &str) -> (String, bool) {
+    match input {
+        "33076125446279339606357290742802463867857361079104479067343850828630129406753" => {
+            ("Félicitations !".to_string(), true)
+        }
+        _ => (ENONCE_TOULON.to_string(), false),
+    }
 }
 
 const TARGET_TRIANGULATION: (f64, f64) = (7.610699, 99.071993);
