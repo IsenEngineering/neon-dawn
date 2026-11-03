@@ -1,0 +1,39 @@
+---
+title: "Opérateur spatial"
+description: "Envoyer des données d'un satellite à l'autre entre 4 satellites."
+---
+
+import { Callout } from "fumadocs-ui/components/callout";
+import { Card } from "fumadocs-ui/components/card";
+import { Step, Steps } from "fumadocs-ui/components/steps";
+import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
+import { BadgeAuto, BadgeManual } from "@/components/badge";
+
+<Card title="Informations">
+  **Catégorie :** Intermédiaire<br/>
+  **Validation :** <BadgeAuto/><br/>
+  **Récompense :** 4 XP<br/>
+  **Prérequis :** [Hello ISS !](/text/objectifs/0x0A)
+</Card>
+
+## Description
+Utilise un laser pour déplacer des données d'un satellite au satellite d'une autre équipe.
+
+## Conditions de validation
+Tous les critères suivants doivent être remplis :
+
+- [ ] Un satellite de l'équipe tire un laser sur un satellite d'une autre équipe
+- [ ] La cible touchée est un autre satellite, pas la Terre ni l'ISS
+
+### Vérification automatique
+- **Événement déclencheur :** tir laser et réponse du serveur
+- **Paramètres vérifiés :** `hit.kind === "satellite" && hit.team != team_id`, identité de la cible
+- **Délai de validation :** immédiat après le tir
+
+## Ressources utiles
+- [Librairie Node : `fire()`](/text/librairies/node/satellite)
+- [Websocket : évènements `l` et `u`](/text/websocket)
+
+## Pièges courants
+- Tirer depuis l'intérieur de la Terre.
+- Supposer que le contenu du message est lu par le satellite cible : ce n'est pas le cas actuellement.

@@ -1,0 +1,48 @@
+---
+title: "Communication militaire #1"
+description: "Acquérir une communication de Toulon."
+---
+
+import { Callout } from "fumadocs-ui/components/callout";
+import { Card } from "fumadocs-ui/components/card";
+import { Step, Steps } from "fumadocs-ui/components/steps";
+import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
+import { BadgeAuto, BadgeManual } from "@/components/badge";
+
+<Card title="Informations">
+  **Catégorie :** Difficile<br/>
+  **Validation :** <BadgeAuto/><br/>
+  **Récompense :** 5 XP<br/>
+  **Prérequis :** [Où est Charlie ?](/text/objectifs/0x13)
+</Card>
+
+## Description
+Une communication est émise depuis Toulon. Ton laser doit la capter : il faut viser le point d'émission et recevoir le signal.
+
+## Conditions de validation
+Tous les critères suivants doivent être remplis *(à compléter par le staff)* :
+
+- [ ] Un tir laser est effectué depuis un satellite de l'équipe
+- [ ] Le faisceau touche le point d'émission défini pour Toulon avec une précision supérieur à 50 km
+
+### Vérification automatique
+- **Événement déclencheur :** tir laser et réponse du serveur
+- **Paramètres vérifiés :** cible touchée proche de la position de Toulon, réception du signal
+- **Délai de validation :** immédiat après le tir
+
+## Étapes suggérées
+<Steps>
+  <Step title="Étape 1"><p>Localiser Toulon (latitude et longitude).</p></Step>
+  <Step title="Étape 2"><p>Calculer la direction du satellite vers ce point, en tenant compte de la rotation de la Terre.</p></Step>
+  <Step title="Étape 3"><p>Tirer et lire la réponse reçue.</p></Step>
+</Steps>
+
+## Ressources utiles
+- [Objectif : Com' un pro](/text/objectifs/0x06)
+
+## Pièges courants
+- Viser une position fixe sur la scène : la Terre a tourné entre-temps.
+- Tirer dans le cooldown de `500 ms`.
+
+## Objectifs liés
+<Card href="/text/objectifs/0x11" title="Docking Station"><BadgeManual/> 4 XP</Card>

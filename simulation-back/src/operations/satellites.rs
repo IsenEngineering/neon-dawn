@@ -1,4 +1,4 @@
-use super::{OpResult, claim_cooldown, resolve_team};
+use super::{OpResult, claim_cooldown, resolve_team, valider_objectif};
 use crate::{
     Etat,
     cooldown::Action,
@@ -30,9 +30,12 @@ pub async fn register(etat: &Etat, token: &String, name: String) -> OpResult<()>
     };
 
     etat.satellites_pool
-        .register(team_id, satellite)
+        .register(team_id.clone(), satellite)
         .await
-        .map_err(|e| (StatusCode::BAD_REQUEST, e.to_string()))
+        .map_err(|e| (StatusCode::BAD_REQUEST, e.to_string()))?;
+
+    valider_objectif(etat, &team_id, 0x01);
+    Ok(())
 }
 
 /// Delete satellite for a given team
@@ -75,13 +78,25 @@ pub async fn controller(
 ) -> OpResult<()> {
     let team_id = resolve_team(etat, token).await?;
 
-    etat.satellites_pool
+    let (position_updated, rotation_updated) =
+        (update.position.is_some(), update.rotation.is_some());
+    let r = etat
+        .satellites_pool
         .update_transform(&team_id, name, update)
         .await
         .map_err(|e| match e {
             SatelliteError::NotFound => (StatusCode::NOT_FOUND, e.to_string()),
             _ => (StatusCode::BAD_REQUEST, e.to_string()),
-        })
+        })?;
+
+    if position_updated {
+        valider_objectif(etat, &team_id, 0x02);
+    }
+    if rotation_updated {
+        valider_objectif(etat, &team_id, 0x03);
+    }
+
+    Ok(r)
 }
 
 /// Update multiple given satellite's position and rotation

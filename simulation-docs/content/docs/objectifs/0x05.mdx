@@ -1,22 +1,56 @@
 ---
-title: "Envoyer SOS en morse"
+title: "TODO: Ping'day!"
+description: "Envoyer un SOS en morse à la Terre."
 ---
 
+import { Callout } from "fumadocs-ui/components/callout";
+import { Card } from "fumadocs-ui/components/card";
+import { Step, Steps } from "fumadocs-ui/components/steps";
+import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
 import { BadgeAuto, BadgeManual } from "@/components/badge";
-import { Step, Steps } from 'fumadocs-ui/components/steps';
-import { Card } from 'fumadocs-ui/components/card';
-import { LucideMove3d } from 'lucide-react';
 
-
-{/* ===== EN-TÊTE ===== */}
 <Card title="Informations">
-	**Catégorie :** Découverte<br/>
+  **Catégorie :** Découverte<br/>
   **Validation :** <BadgeAuto/><br/>
-  **Récompense :** 2 XP
+  **Récompense :** 2 XP<br/>
+  **Prérequis :** [S'envoyer en l'air](/text/objectifs/0x01)
 </Card>
+
+## Description
+Le ping fait pulser la LED de ton satellite. En envoyant une suite de pings espacés selon le motif du code morse, tu fais transmettre le signal de détresse international **SOS**, soit `···−−−···` (3 points, 3 traits, 3 points).
 
 ## Conditions de validation
 Tous les critères suivants doivent être remplis :
 
-- [ ] Le satellite envoie des signaux en utilisant la fonctionnalité "ping"
-- [ ] Le satellite envoie la séquence de ping correcte pour envoyer le signal "SOS" en morse
+- [ ] Le satellite envoie des signaux via la fonctionnalité `ping`
+- [ ] La séquence de pings correspond au motif SOS : trois impulsions courtes, trois longues, trois courtes
+- [ ] Les espacements entre impulsions respectent la convention de l'épreuve *(court < 600ms, 1100ms > long > 900ms)*
+
+### Vérification automatique
+- **Événement déclencheur :** ping d'un satellite (`p`)
+- **Paramètres vérifiés :** suite des horodatages des événements `p` du satellite, découpée en impulsions, comparée au motif SOS
+- **Délai de validation :** après la dernière impulsion du motif
+
+<Callout type="warning">
+  Le ping est un événement instantané : le code ne définit pas encore la durée d'un point ou d'un trait. Convention proposée : **point** = un ping, **trait** = trois pings rapprochés, et une unité de temps `T` d'au moins `0.5` seconde (le délai minimal entre deux pings est de `500 ms`). Le staff confirme cette convention avant l'ouverture.
+</Callout>
+
+## Étapes suggérées
+<Steps>
+  <Step title="Étape 1">Écrire le motif SOS sous forme de liste : `[point, point, point, trait, trait, trait, point, point, point]`.</Step>
+  <Step title="Étape 2">Pour chaque symbole, envoyer le nombre de pings correspondant, puis attendre l'unité de temps.</Step>
+  <Step title="Étape 3">Vérifier dans le flux d'évènements que les pings arrivent dans le bon ordre.</Step>
+</Steps>
+
+## Ressources utiles
+- [Librairie Node : `ping()`](/text/librairies/node/satellite)
+- [Librairie Python : `ping()`](/text/librairies/py/satellite)
+- [Websocket : évènement `p`](/text/websocket)
+
+## Pièges courants
+- Envoyer les pings trop vite : certains sont refusés par le cooldown.
+- Mélanger les espaces entre symboles et entre lettres : le motif devient illisible.
+- Oublier la pause finale : le motif risque d'être lu comme une répétition.
+
+## Objectifs liés
+<Card href="/text/objectifs/0x06" title="Com' un pro"><BadgeAuto/> 2 XP</Card>

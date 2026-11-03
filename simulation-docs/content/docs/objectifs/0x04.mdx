@@ -1,19 +1,23 @@
 ---
-title: "Trajectoire circulaire"
+title: "TODO: En orbite !"
+description: "Placer un satellite en orbite en lui imposant une trajectoire circulaire autour de la Terre."
 ---
 
+import { Callout } from "fumadocs-ui/components/callout";
+import { Card } from "fumadocs-ui/components/card";
+import { Step, Steps } from "fumadocs-ui/components/steps";
+import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
 import { BadgeAuto, BadgeManual } from "@/components/badge";
-import { Step, Steps } from 'fumadocs-ui/components/steps';
-import { Card } from 'fumadocs-ui/components/card';
-import { LucideMove3d } from 'lucide-react';
 
-
-{/* ===== EN-TÊTE ===== */}
 <Card title="Informations">
-	**Catégorie :** Découverte<br/>
+  **Catégorie :** Découverte<br/>
   **Validation :** <BadgeAuto/><br/>
-  **Récompense :** 2 XP
+  **Récompense :** 2 XP<br/>
+  **Prérequis :** [Tourner dans le vide !](/text/objectifs/0x03)
 </Card>
+
+## Description
+Faire décrire un cercle complet à ton satellite autour de la Terre, à distance constante, avec des positions envoyées à intervalle régulier. C'est la première vraie boucle de contrôle : ton programme doit calculer les positions lui-même.
 
 ## Conditions de validation
 Tous les critères suivants doivent être remplis :
@@ -21,5 +25,38 @@ Tous les critères suivants doivent être remplis :
 - [ ] Le satellite change de position à intervalle régulier
 - [ ] Le satellite tourne autour de la Terre pendant 10 secondes
 - [ ] Le satellite envoie un minimum de 100 positions toutes les 10 secondes
-- [ ] La distance à la terre doit être constante
-- [ ] La distance entre deux positions consécutives doit être inférieur à 0.125 unité
+- [ ] La distance à la Terre est constante
+- [ ] La distance entre deux positions consécutives est inférieure à `0.125` unité
+
+### Vérification automatique
+- **Événement déclencheur :** suite de mises à jour de position (`u`) du satellite
+- **Paramètres vérifiés :** nombre de positions, intervalle entre positions, `distance(position, [0, 0, 0])` constante, `distance(p_i, p_i+1) < 0.125`
+- **Délai de validation :** fin de la fenêtre de 10 secondes
+
+## Étapes suggérées
+<Steps>
+  <Step title="Étape 1">
+  	<p>Choisir un rayon de cercle supérieur à `1` (le rayon de la Terre).</p>
+  
+  </Step>
+  <Step title="Étape 2">
+  <p>Calculer les positions sur le cercle avec un pas angulaire fixe.</p>
+  </Step>
+  <Step title="Étape 3">
+  <p>Envoyer les positions à un rythme régulier, en respectant le volume demandé.</p>
+  </Step>
+</Steps>
+
+## Ressources utiles
+- [Librairie Node : satellites](/text/librairies/node/satellite)
+
+
+<Callout type="info">La trace de ton satellite dans la scène t'aide à vérifier visuellement que la trajectoire est bien un cercle.</Callout>
+
+## Pièges courants
+- Envoyer un cercle de rayon trop petit : la distance entre points devient trop grande, ou la trajectoire traverse la Terre.
+- Oublier les radians dans les fonctions trigonométriques.
+- Ralentir la boucle (sleep trop long) : le compte de 100 positions n'est pas atteint.
+
+## Objectifs liés
+<Card href="/text/objectifs/0x05" title="Ping'day!"><BadgeAuto/> 2 XP</Card>

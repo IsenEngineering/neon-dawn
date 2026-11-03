@@ -1,0 +1,36 @@
+---
+title: "Mode Arcade"
+description: "Contrôler un satellite avec un joystick."
+---
+
+import { Callout } from "fumadocs-ui/components/callout";
+import { Card } from "fumadocs-ui/components/card";
+import { Step, Steps } from "fumadocs-ui/components/steps";
+import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
+import { BadgeAuto, BadgeManual } from "@/components/badge";
+
+<Card title="Informations">
+  **Catégorie :** Difficile<br/>
+  **Validation :** <BadgeManual/><br/>
+  **Récompense :** 4 XP<br/>
+  **Prérequis :** [I like to move it !](/text/objectifs/0x02)
+</Card>
+
+## Description
+Relier un joystick (physique ou virtuel) à ton satellite : chaque mouvement du joystick déplace ou fait tourner le satellite en direct dans la simulation.
+
+## Conditions de validation
+Tous les critères suivants doivent être remplis :
+
+- [ ] Le joystick, la manette (ou la souris en dernier recours) est relié à ton programme
+- [ ] Chaque mouvement du joystick se traduit par un changement de position ou de rotation du satellite
+- [ ] Le contrôle est visible en direct dans la simulation
+
+### Vérification par le staff
+- **Preuve à fournir :** Le joystick/manette qui contrôle le satellite et la simulation avec le retour joystick/manette sur une même vidéo.
+- **Comment soumettre :** une story instagram en mentionnant l'ISEN Engineering
+- **Critères d'évaluation du staff :** réactivité et correspondance entre le geste et le mouvement
+
+## Ressources utiles
+- [Websocket : commandes et évènements](/text/websocket) pour des mises à jour rapides
+- [Librairie Node : satellites](/text/librairies/node/satellite) et [librairie Python](/text/librairies/py/satellite)

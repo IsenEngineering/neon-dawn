@@ -1,0 +1,33 @@
+---
+title: "Où est Charlie ?"
+description: "Trouver un point d'émission."
+---
+
+import { Callout } from "fumadocs-ui/components/callout";
+import { Card } from "fumadocs-ui/components/card";
+import { Step, Steps } from "fumadocs-ui/components/steps";
+import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
+import { BadgeAuto, BadgeManual } from "@/components/badge";
+
+<Card title="Informations">
+  **Catégorie :** Difficile<br/>
+  **Validation :** <BadgeManual/><br/>
+  **Récompense :** 5 XP<br/>
+  **Prérequis :** [Com' un pro](/text/objectifs/0x06)
+</Card>
+
+## Description
+Un point d'émission est caché quelque part sur Terre. Tire des lasers sur la Terre pour trouver le point d'émetteur. 
+
+## Conditions de validation
+Tous les critères suivants doivent être remplis :
+
+- [ ] Chaque tir touche la Terre (`hit.kind === "earth"`)
+- [ ] La position touchée est à au moins `100 km` de distance du point d'émission
+
+## Ressources utiles
+- [Librairie Node : `fire()` et `LaserHit`](/text/librairies/node/satellite)
+- [Objectif : Com' un pro](/text/objectifs/0x06)
+
+## Objectifs liés
+<Card href="/text/objectifs/0x14" title="Centre spatial ISENIEN"><BadgeManual/> 7 XP</Card>
