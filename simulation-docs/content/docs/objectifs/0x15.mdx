@@ -1,0 +1,63 @@
+---
+title: "Déchiffrer la communication et renvoyer une réponse à Toulon"
+description: "Décoder le signal reçu de Toulon et renvoyer une réponse par laser."
+---
+
+import { Callout } from "fumadocs-ui/components/callout";
+import { Card } from "fumadocs-ui/components/card";
+import { Step, Steps } from "fumadocs-ui/components/steps";
+import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
+import { BadgeAuto, BadgeManual } from "@/components/badge";
+
+<Card title="Informations">
+  **Catégorie :** Récompense unique<br/>
+  **Validation :** <BadgeAuto/><br/>
+  **Récompense :** 1 mini trophée<br/>
+  **Prérequis :** [Acquérir une communication de Toulon](/text/objectifs/0x10)
+</Card>
+
+## Description
+Une fois le signal de Toulon capté, il faut le déchiffrer, puis renvoyer une réponse correcte vers Toulon. C'est l'objectif final de la mission.
+
+<Callout type="warning">
+  Le signal, son chiffrement et la réponse attendue ne sont pas encore définis dans la simulation. Cette fiche décrit le principe, les critères précis sont à fournir par le staff avant l'ouverture de l'objectif.
+</Callout>
+
+## Conditions de validation
+Tous les critères suivants doivent être remplis *(à compléter par le staff)* :
+
+- [ ] Le signal reçu de Toulon est déchiffré
+- [ ] La réponse envoyée correspond à la réponse attendue
+- [ ] La réponse est transmise à Toulon par un tir laser
+
+### Vérification automatique
+- **Événement déclencheur :** tir laser (`l`) vers la cible Toulon, puis réponse du serveur
+- **Paramètres vérifiés :** cible touchée, contenu du message envoyé, correspondance avec la réponse attendue
+- **Délai de validation :** immédiat après le tir
+
+## Étapes suggérées
+<Steps>
+  <Step title="Étape 1">Recevoir et sauvegarder le signal de Toulon depuis l'objectif précédent.</Step>
+  <Step title="Étape 2">Déchiffrer le signal en appliquant la méthode attendue par le staff.</Step>
+  <Step title="Étape 3">Tirer vers Toulon avec la réponse, en passant le message au tir laser.</Step>
+</Steps>
+
+## Ressources utiles
+- [Librairie Node : `fire(message)`](/text/librairies/node/satellite)
+- [Objectif : acquérir une communication de Toulon](/text/objectifs/0x10)
+- [Objectif : triangulation](/text/objectifs/0x13)
+
+## Astuces
+<Accordions>
+<Accordion title="Indice 1">Garde le signal reçu tel quel avant de le décoder : tu pourras revenir dessus si le déchiffrement échoue.</Accordion>
+<Accordion title="Indice 2">Le message passé au tir laser est transmis au serveur, mais il n'est pas renvoyé dans les évènements en direct. Garde une copie de ce que tu envoies.</Accordion>
+<Accordion title="Indice 3">Vérifie que la cible touchée est bien Toulon avant de considérer la réponse comme envoyée.</Accordion>
+</Accordions>
+
+## Pièges courants
+- Répondre avant d'avoir déchiffré : la réponse est refusée.
+- Envoyer la réponse à la mauvaise cible.
+- Confondre le message du tir et la réponse de la cible : la réponse de la cible est fixe pour l'instant.
+
+## Objectifs liés
+<Card href="/text/objectifs" title="Retour à la liste des objectifs"><BadgeAuto/></Card>

@@ -1,0 +1,58 @@
+---
+title: "Amarrage à l'ISS"
+description: "Rapprocher un satellite de l'ISS jusqu'à un amarrage stable."
+---
+
+import { Callout } from "fumadocs-ui/components/callout";
+import { Card } from "fumadocs-ui/components/card";
+import { Step, Steps } from "fumadocs-ui/components/steps";
+import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
+import { BadgeAuto, BadgeManual } from "@/components/badge";
+
+<Card title="Informations">
+  **Catégorie :** Difficile<br/>
+  **Validation :** <BadgeManual/><br/>
+  **Récompense :** 4 XP<br/>
+  **Prérequis :** [Maintenir une position relative à l'ISS](/text/objectifs/0x0B)
+</Card>
+
+## Description
+Amener ton satellite au contact de l'ISS et le faire tenir à ses côtés, comme lors d'un vrai amarrage. Il faut suivre l'ISS et réduire progressivement la distance qui vous sépare.
+
+## Conditions de validation
+Tous les critères suivants doivent être remplis :
+
+- [ ] La distance entre ton satellite et l'ISS est inférieure ou égale à `0.1` (rayon de contact)
+- [ ] Cette distance est tenue pendant `30` secondes
+- [ ] La manœuvre progresse sans saut de position (pas de téléportation)
+
+### Vérification par le staff
+- **Preuve à fournir :** vidéo de la manœuvre, plus le log des positions du satellite et de l'ISS
+- **Comment soumettre :** formulaire ou canal du staff
+- **Critères d'évaluation du staff :** approche progressive, contact maintenu, absence de sauts
+
+## Étapes suggérées
+<Steps>
+  <Step title="Étape 1">Suivre l'ISS à distance fixe, comme pour l'objectif précédent.</Step>
+  <Step title="Étape 2">Réduire le décalage par petites étapes jusqu'au contact.</Step>
+  <Step title="Étape 3">Maintenir l'amarrage pendant `30` secondes et soumettre la preuve.</Step>
+</Steps>
+
+## Ressources utiles
+- Position de l'ISS à l'instant `t` : `[5·cos(0.01·t), 5·sin(0.01·t), 0]`
+- [Maintenir une position relative à l'ISS](/text/objectifs/0x0B)
+
+## Astuces
+<Accordions>
+<Accordion title="Indice 1">Réduis le décalage de moitié à chaque étape : l'approche est plus lisible qu'un saut direct.</Accordion>
+<Accordion title="Indice 2">Le rayon de contact est de `0.1` : une dernière étape plus petite que cela suffit pour l'atteindre.</Accordion>
+<Accordion title="Indice 3">Calcule la position de l'ISS au même instant `t` que la tienne, puis compare.</Accordion>
+</Accordions>
+
+## Pièges courants
+- Un saut de position trop grand : la manœuvre est refusée visuellement.
+- Un contact qui n'est tenu que quelques secondes.
+- Des calculs de position désynchronisés entre l'ISS et le satellite.
+
+## Objectifs liés
+<Card href="/text/objectifs/0x12" title="Contrôler un satellite avec un joystick"><BadgeManual/> 4 XP</Card>

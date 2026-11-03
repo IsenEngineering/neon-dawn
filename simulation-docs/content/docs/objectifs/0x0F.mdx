@@ -1,0 +1,59 @@
+---
+title: "Formation en triangle équilatéral pendant une orbite complète TODO"
+description: "Maintenir trois satellites en triangle équilatéral pendant un tour complet."
+---
+
+import { Callout } from "fumadocs-ui/components/callout";
+import { Card } from "fumadocs-ui/components/card";
+import { Step, Steps } from "fumadocs-ui/components/steps";
+import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
+import { BadgeAuto, BadgeManual } from "@/components/badge";
+
+<Card title="Informations">
+  **Catégorie :** Intermédiaire<br/>
+  **Validation :** <BadgeManual/><br/>
+  **Récompense :** 6 XP<br/>
+  **Prérequis :** [4 satellites sur la même orbite en phase différente](/text/objectifs/0x09)
+</Card>
+
+## Description
+Trois satellites forment un triangle équilatéral et gardent cette forme pendant une orbite complète. Les trois satellites suivent la même orbite, décalés de `120°` les uns des autres.
+
+## Conditions de validation
+Tous les critères suivants doivent être remplis :
+
+- [ ] Trois satellites de l'équipe sont en formation pendant un tour complet
+- [ ] Les trois côtés du triangle ont la même longueur, à `±5 %` près
+- [ ] Les trois satellites restent sur la même orbite pendant tout le tour
+
+### Vérification par le staff
+- **Preuve à fournir :** vidéo couvrant un tour complet, plus le log des positions des trois satellites
+- **Comment soumettre :** formulaire ou canal du staff, avec les noms des trois satellites
+- **Critères d'évaluation du staff :** longueurs égales, formation maintenue, tour complet
+
+## Étapes suggérées
+<Steps>
+  <Step title="Étape 1">Créer trois satellites sur un même rayon, avec des phases `0`, `2π/3`, `4π/3`.</Step>
+  <Step title="Étape 2">Faire tourner les trois avec la même vitesse angulaire.</Step>
+  <Step title="Étape 3">Calculer les trois longueurs de côté à mi-tour pour vérifier l'équilatéralité.</Step>
+</Steps>
+
+## Ressources utiles
+- Côté d'un triangle équilatéral sur un cercle de rayon `r` : `c = r·sqrt(3)`
+- [Trajectoire circulaire](/text/objectifs/0x04) et [4 satellites sur la même orbite](/text/objectifs/0x09)
+- Un tour complet à la vitesse de l'ISS dure environ `10,5` minutes
+
+## Astuces
+<Accordions>
+<Accordion title="Indice 1">Les trois satellites doivent partager la même orbite : même rayon, même vitesse angulaire, seule la phase change.</Accordion>
+<Accordion title="Indice 2">Pour un triangle équilatéral, les phases doivent être espacées de `2π/3`, soit `120°`.</Accordion>
+<Accordion title="Indice 3">Vérifie les longueurs de côté régulièrement pendant le tour : une erreur de phase se voit vite.</Accordion>
+</Accordions>
+
+## Pièges courants
+- Donner des phases de `90°` au lieu de `120°` : le triangle n'est plus équilatéral.
+- Arrêter la formation avant le tour complet : le critère échoue.
+- Des vitesses angulaires différentes : la formation se désagrège en quelques secondes.
+
+## Objectifs liés
+<Card href="/text/objectifs/0x10" title="Acquérir une communication de Toulon"><BadgeAuto/> 5 XP</Card>

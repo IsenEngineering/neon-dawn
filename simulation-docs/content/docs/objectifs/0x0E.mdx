@@ -1,0 +1,44 @@
+---
+title: "Dessiner le drapeau français avec la trace"
+description: "Tracer le drapeau tricolore avec la trajectoire d'un satellite."
+---
+
+import { Callout } from "fumadocs-ui/components/callout";
+import { Card } from "fumadocs-ui/components/card";
+import { Step, Steps } from "fumadocs-ui/components/steps";
+import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
+import { BadgeAuto, BadgeManual } from "@/components/badge";
+
+<Card title="Informations">
+  **Catégorie :** Intermédiaire<br/>
+  **Validation :** <BadgeManual/><br/>
+  **Récompense :** 4 XP<br/>
+  **Prérequis :** [Dessiner un cœur](/text/objectifs/0x0C)
+</Card>
+
+## Description
+Dessiner le drapeau français avec la trace d'un satellite : trois bandes verticales, bleue, blanche et rouge, de même taille. Comme pour le cœur, la trace est ton crayon, mais ici les couleurs comptent.
+
+## Conditions de validation
+Tous les critères suivants doivent être remplis :
+
+- [ ] Le drapeau comporte trois bandes verticales de même taille
+- [ ] Les bandes sont dans l'ordre bleu, blanc, rouge, de gauche à droite
+- [ ] Chaque bande a sa couleur identifiable dans la trace
+
+### Vérification par le staff
+- **Preuve à fournir :** capture d'écran ou vidéo de la trace complète, avec les couleurs visibles ou intervention d'un staff
+- **Critères d'évaluation du staff :** proportions des bandes, ordre des couleurs, lisibilité
+
+## Ressources utiles
+- [Simulation : couleurs et trace](/text/simulation)
+- [Librairie Node : couleur et position](/text/librairies/node/satellite)
+- [Websocket : évènement `u`](/text/websocket)
+
+## Pièges courants
+- Des bandes de tailles différentes : le staff le remarque tout de suite.
+- Chaque satellite peut avoir qu'une seule couleur
+- Un tracé trop petit : les couleurs se mélangent à l'écran.
+
+## Objectifs liés
+<Card href="/text/objectifs/0x0F" title="Formation en triangle équilatéral pendant une orbite complète"><BadgeManual/> 6 XP</Card>

@@ -1,0 +1,46 @@
+---
+title: "Trajectoire elliptique à vitesse non constante TODO"
+description: "Faire suivre à un satellite une orbite elliptique où sa vitesse varie."
+---
+
+import { Callout } from "fumadocs-ui/components/callout";
+import { Card } from "fumadocs-ui/components/card";
+import { Step, Steps } from "fumadocs-ui/components/steps";
+import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
+import { BadgeAuto, BadgeManual } from "@/components/badge";
+
+<Card title="Informations">
+  **Catégorie :** Découverte<br/>
+  **Validation :** <BadgeAuto/><br/>
+  **Récompense :** 3 XP<br/>
+  **Prérequis :** [Trajectoire circulaire](/text/objectifs/0x04)
+</Card>
+
+## Description
+Sur un cercle, la distance à la Terre ne change pas. Ici, ton satellite suit une ellipse : il se rapproche puis s'éloigne de la Terre, et sa vitesse n'est donc pas constante. C'est le comportement réel d'un satellite en orbite excentrique.
+
+## Conditions de validation
+Tous les critères suivants doivent être remplis :
+
+- [ ] La distance à la Terre varie au cours d'un tour : `r_max / r_min >= 1.5`
+- [ ] La trajectoire suit une forme elliptique (des sinusoïdes à amplitudes différentes)
+
+### Vérification automatique
+- **Événement déclencheur :** suite de mises à jour de position sur un tour complet
+- **Paramètres vérifiés :** min et max de `distance(p, [0, 0, 0])`, min et max de `distance(p_i, p_i+1)`, fermeture de la boucle
+- **Délai de validation :** fin du tour
+
+## Étapes suggérées
+<Steps>
+  <Step title="Étape 1">Choisir un demi-grand axe `a` et une excentricité `e` (entre `0` et `1`).</Step>
+  <Step title="Étape 2">Calculer les positions le long de l'ellipse, en plaçant le centre de la Terre au foyer.</Step>
+  <Step title="Étape 3">Envoyer les positions à intervalle régulier et vérifier la trace.</Step>
+</Steps>
+
+## Ressources utiles
+- Ellipse : `r(θ) = a(1 - e²) / (1 + e·cos(θ))`, avec la Terre au foyer
+- Vitesse (vis-viva) : `v = sqrt(GM · (2/r - 1/a))`, plus élevée au plus près de la Terre
+- [Trajectoire circulaire](/text/objectifs/0x04) : le même principe de boucle de position
+
+## Objectifs liés
+<Card href="/text/objectifs/0x09" title="4 satellites sur la même orbite en phase différente"><BadgeManual/> 3 XP</Card>

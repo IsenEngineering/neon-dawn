@@ -1,0 +1,43 @@
+---
+title: "Maintenir une position relative à l'ISS"
+description: "Suivre l'ISS et rester à une distance fixe d'elle pendant toute la mesure."
+---
+
+import { Callout } from "fumadocs-ui/components/callout";
+import { Card } from "fumadocs-ui/components/card";
+import { Step, Steps } from "fumadocs-ui/components/steps";
+import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
+import { BadgeAuto, BadgeManual } from "@/components/badge";
+
+<Card title="Informations">
+  **Catégorie :** Intermédiaire<br/>
+  **Validation :** <BadgeAuto/><br/>
+  **Récompense :** 4 XP<br/>
+  **Prérequis :** [Mettre en orbite à la même altitude que l'ISS](/text/objectifs/0x07)
+</Card>
+
+## Description
+Ton satellite doit accompagner l'ISS : il se déplace avec elle et reste toujours à la même distance. Il faut donc recalculer sa position en même temps que celle de l'ISS.
+
+## Conditions de validation
+Tous les critères suivants doivent être remplis :
+
+- [ ] La distance entre ton satellite et l'ISS reste constante (+ ou - 5% de marge d'erreurs)
+- [ ] Cette distance est tenue pendant `60` secondes
+- [ ] Les positions sont envoyées à intervalle régulier pendant toute la mesure
+
+### Vérification automatique
+- **Événement déclencheur :** mises à jour de position du satellite
+- **Paramètres vérifiés :** `distance(satellite, ISS(t)) <= 0.5` à chaque mise à jour, sur `60` secondes
+- **Délai de validation :** fin des `60` secondes
+
+## Ressources utiles
+- [Simulation : l'ISS et son orbite](/text/simulation)
+- [Trajectoire circulaire](/text/objectifs/0x04) : même principe de mise à jour
+
+## Pièges courants
+- Calculer la position de l'ISS une seule fois : elle s'éloigne très vite.
+- Oublier que la distance se mesure dans l'espace 3D.
+
+## Objectifs liés
+<Card href="/text/objectifs/0x0D" title="Envoyer des données d'un satellite à l'autre"><BadgeAuto/> 4 XP</Card>

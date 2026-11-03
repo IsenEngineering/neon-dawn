@@ -1,0 +1,59 @@
+---
+title: "Acquérir une communication de Toulon"
+description: "Capter le signal émis depuis Toulon grâce à un tir laser."
+---
+
+import { Callout } from "fumadocs-ui/components/callout";
+import { Card } from "fumadocs-ui/components/card";
+import { Step, Steps } from "fumadocs-ui/components/steps";
+import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
+import { BadgeAuto, BadgeManual } from "@/components/badge";
+
+<Card title="Informations">
+  **Catégorie :** Difficile<br/>
+  **Validation :** <BadgeAuto/><br/>
+  **Récompense :** 5 XP<br/>
+  **Prérequis :** [Triangulation, trouver le point d'émission](/text/objectifs/0x13)
+</Card>
+
+## Description
+Une communication est émise depuis Toulon. Ton laser doit la capter : il faut viser le point d'émission et recevoir le signal.
+
+## Conditions de validation
+Tous les critères suivants doivent être remplis *(à compléter par le staff)* :
+
+- [ ] Un tir laser est effectué depuis un satellite de l'équipe
+- [ ] Le faisceau touche le point d'émission défini pour Toulon
+- [ ] La réponse contient le signal de communication attendu
+
+### Vérification automatique
+- **Événement déclencheur :** tir laser (`l`) et réponse du serveur
+- **Paramètres vérifiés :** cible touchée proche de la position de Toulon, réception du signal
+- **Délai de validation :** immédiat après le tir
+
+## Étapes suggérées
+<Steps>
+  <Step title="Étape 1">Localiser Toulon à partir des indications du staff (latitude et longitude).</Step>
+  <Step title="Étape 2">Calculer la direction du satellite vers ce point, en tenant compte de la rotation de la Terre.</Step>
+  <Step title="Étape 3">Tirer et lire la réponse reçue.</Step>
+</Steps>
+
+## Ressources utiles
+- Coordonnées reçues dans la réponse laser : `hit.lat` et `hit.lng`
+- La Terre tourne à `0.01` rad/s : une même latitude et longitude change de position dans la scène au fil du temps
+- [Objectif : tirer un laser sur la Terre](/text/objectifs/0x06)
+
+## Astuces
+<Accordions>
+<Accordion title="Indice 1">Commence par tirer sur la Terre et lis `lat` et `lng` : c'est la même mesure que celle demandée ici.</Accordion>
+<Accordion title="Indice 2">La rotation de la Terre change la correspondance entre `lat`/`lng` et la scène : vise au moment exact du tir.</Accordion>
+<Accordion title="Indice 3">Un tir raté renvoie `hit.kind === "none"` ou une autre cible : ajuste la direction et réessaie après le cooldown.</Accordion>
+</Accordions>
+
+## Pièges courants
+- Confondre latitude et longitude dans l'ordre des paramètres.
+- Viser une position fixe sur la scène : la Terre a tourné entre-temps.
+- Tirer dans le cooldown de `500 ms`.
+
+## Objectifs liés
+<Card href="/text/objectifs/0x11" title="Amarrage à l'ISS"><BadgeManual/> 4 XP</Card>

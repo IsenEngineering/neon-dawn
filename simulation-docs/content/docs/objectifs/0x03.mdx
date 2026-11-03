@@ -1,43 +1,42 @@
 ---
 title: "Tourner un satellite"
+description: "Modifier l'orientation d'un satellite en jouant sur sa rotation."
 ---
 
+import { Callout } from "fumadocs-ui/components/callout";
+import { Card } from "fumadocs-ui/components/card";
+import { Step, Steps } from "fumadocs-ui/components/steps";
+import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
 import { BadgeAuto, BadgeManual } from "@/components/badge";
-import { Step, Steps } from 'fumadocs-ui/components/steps';
-import { Card } from 'fumadocs-ui/components/card';
-import { LucideMove3d } from 'lucide-react';
 
-
-{/* ===== EN-TÊTE ===== */}
 <Card title="Informations">
-	**Catégorie :** Découverte<br/>
+  **Catégorie :** Découverte<br/>
   **Validation :** <BadgeAuto/><br/>
-  **Récompense :** 1 XP
+  **Récompense :** 1 XP<br/>
+  **Prérequis :** [Déplacer un satellite](/text/objectifs/0x02)
 </Card>
 
-<Steps>
-  	<Step title="Étape 1">
-  		Comprendre comment fonctionne la simulation
-    	<Card href="/objectifs/suivant" title="Simulation" icon={<LucideMove3d/>} className="mb-4">
-     		Comprendre la simulation 3D, son système de coordonnées, ses paramètres et le suivi en direct.
-    	</Card>
-     </Step>
-  <Step title="Étape 2">
-  		Utiliser un moyen d'intéragir avec la simulation
+## Description
+Changer l'orientation de ton satellite. La rotation est donnée en radians sur les trois axes, ce qui change la direction dans laquelle il pointe (et donc la direction de son laser).
 
-    	<Cards className="mb-4">
-     		<Card href="#" title="Centre de contrôle">
-     			Un centre de contrôle pour piloter ton satellite **sans code**, avec des prompts prêts à l'emploi.
-     		</Card>
-       		<Card href="#" title="Librairies">
-     			Des librairies pour piloter tes satellites sans prises de tête.
-     		</Card>
-       		<Card href="#" title="Références">
-     			La référence de l'API pour piloter tes satellites.
-     		</Card>
-    	</Cards>
-  </Step>
-  <Step title="Étape 3">
-  		Tourner un satellite
-  </Step>
-</Steps>
+## Conditions de validation
+Tous les critères suivants doivent être remplis :
+
+- [ ] La rotation d'un satellite de l'équipe est modifiée
+
+### Vérification automatique
+- **Événement déclencheur :** mise à jour d'un satellite (`u`) avec un champ `rotation` renseigné
+- **Délai de validation :** avant la réponse du serveur
+
+## Ressources utiles
+- [Librairie Node : `setRotation`](/text/librairies/node/satellite)
+- [Librairie Python : satellites](/text/librairies/py/satellite)
+- [Simulation : système de coordonnées](/text/simulation)
+
+## Pièges courants
+- Donner des degrés (`90`) au lieu de radians (`1.57`).
+- Une rotation de `2π` revient à la position initiale : elle n'est pas vue comme un changement.
+- Confondre cet objectif avec le déplacement : la position ne doit pas forcément changer.
+
+## Objectifs liés
+<Card href="/text/objectifs/0x04" title="Trajectoire circulaire"><BadgeAuto/> 2 XP</Card>

@@ -1,0 +1,52 @@
+---
+title: "Mettre 4 satellites sur la même orbite en phase différente"
+description: "Faire circuler quatre satellites sur une même orbite, décalés les uns des autres."
+---
+
+import { Callout } from "fumadocs-ui/components/callout";
+import { Card } from "fumadocs-ui/components/card";
+import { Step, Steps } from "fumadocs-ui/components/steps";
+import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
+import { BadgeAuto, BadgeManual } from "@/components/badge";
+
+<Card title="Informations">
+  **Catégorie :** Découverte<br/>
+  **Validation :** <BadgeManual/><br/>
+  **Récompense :** 3 XP<br/>
+  **Prérequis :** [Trajectoire circulaire](/text/objectifs/0x04)
+</Card>
+
+## Description
+Quatre satellites tournent sur le même cercle autour de la Terre. Ils ne sont pas au même endroit : chacun a sa propre phase, c'est-à-dire un décalage angulaire par rapport aux autres.
+
+## Conditions de validation
+Tous les critères suivants doivent être remplis :
+
+- [ ] Quatre satellites de l'équipe sont en mouvement simultané
+- [ ] Les quatre ont le même rayon d'orbite, à `±0.05` près
+- [ ] Les quatre sont décalés deux à deux d'au moins `10°` (`0.17` radian)
+- [ ] Les quatre sont visibles simultanément dans la simulation
+
+### Vérification par le staff
+- **Preuve à fournir :** capture vidéo ou capture d'écran de la scène avec les quatre satellites, plus le log des positions
+- **Comment soumettre :** formulaire ou canal du staff, avec le nom des quatre satellites
+- **Critères d'évaluation du staff :** rayons égaux, phases distinctes, mouvement simultané
+
+## Étapes suggérées
+<Steps>
+  <Step title="Étape 1">
+  <p>Créer quatre satellites et choisir un rayon commun.</p>
+  </Step>
+  <Step title="Étape 2">
+  <p>Affecter à chacun un angle de départ différent.</p>
+  </Step>
+  <Step title="Étape 3">
+  <p>Faire tourner les quatre avec la même vitesse angulaire, puis filmer la scène.</p>
+  </Step>
+</Steps>
+
+## Ressources utiles
+- [Trajectoire circulaire](/text/objectifs/0x04)
+
+## Objectifs liés
+<Card href="/text/objectifs/0x0A" title="Tirer un laser sur l'ISS et recevoir un message"><BadgeAuto/> 4 XP</Card>

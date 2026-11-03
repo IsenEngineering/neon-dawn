@@ -1,0 +1,60 @@
+---
+title: "Construire un centre de contrôle"
+description: "Créer une interface qui pilote tes satellites et affiche la simulation en direct."
+---
+
+import { Callout } from "fumadocs-ui/components/callout";
+import { Card } from "fumadocs-ui/components/card";
+import { Step, Steps } from "fumadocs-ui/components/steps";
+import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
+import { BadgeAuto, BadgeManual } from "@/components/badge";
+
+<Card title="Informations">
+  **Catégorie :** Difficile<br/>
+  **Validation :** <BadgeManual/><br/>
+  **Récompense :** 7 XP<br/>
+  **Prérequis :** [Triangulation, trouver le point d'émission](/text/objectifs/0x13)
+</Card>
+
+## Description
+Construire ton propre centre de contrôle : une interface (page web, application, outil) qui pilote tes satellites depuis un seul endroit. Il doit au minimum envoyer des commandes et afficher ce qui se passe dans la simulation.
+
+## Conditions de validation
+Tous les critères suivants doivent être remplis :
+
+- [ ] L'interface pilote au moins `3` satellites de l'équipe
+- [ ] Elle envoie des commandes (position, rotation, ping ou laser)
+- [ ] Elle affiche en direct les évènements de la simulation
+- [ ] Elle est utilisable par un membre de l'équipe qui ne l'a pas écrite *(critère de démonstration)*
+
+### Vérification par le staff
+- **Preuve à fournir :** lien ou dépôt du code, vidéo de démonstration, liste des fonctionnalités
+- **Comment soumettre :** formulaire ou canal du staff
+- **Critères d'évaluation du staff :** commandes réelles, affichage en direct, facilité d'utilisation
+
+## Étapes suggérées
+<Steps>
+  <Step title="Étape 1">Choisir la technologie : page web, outil local ou application, selon ce que ton équipe maîtrise.</Step>
+  <Step title="Étape 2">Connecter l'interface aux évènements de la simulation, puis envoyer des commandes simples.</Step>
+  <Step title="Étape 3">Ajouter les boutons ou formulaires pour piloter les satellites, et préparer la démonstration.</Step>
+</Steps>
+
+## Ressources utiles
+- [Websocket : flux d'évènements et commandes](/text/websocket)
+- [Librairie Node](/text/librairies/node-guide) et [librairie Python](/text/librairies/py-guide)
+- [Interface No-code](/interface), pour voir ce qu'il est déjà possible de faire
+
+## Astuces
+<Accordions>
+<Accordion title="Indice 1">Commence par un seul satellite : une commande, un affichage. Ajoute le reste ensuite.</Accordion>
+<Accordion title="Indice 2">Les évènements en direct sont la source de vérité de l'affichage : ne mets pas en cache l'état que tu n'as pas vérifié.</Accordion>
+<Accordion title="Indice 3">Pour la démonstration, prépare un scénario prêt à l'emploi : le staff doit voir le résultat en quelques secondes.</Accordion>
+</Accordions>
+
+## Pièges courants
+- Une interface qui ne fait que lire la simulation, sans rien commander.
+- Une démonstration qui ne marche que sur la machine du développeur.
+- Oublier de gérer les erreurs (nom de satellite inconnu, cooldown dépassé).
+
+## Objectifs liés
+<Card href="/text/objectifs/0x15" title="Déchiffrer la communication et renvoyer une réponse à Toulon"><BadgeAuto/> 1 trophée</Card>
