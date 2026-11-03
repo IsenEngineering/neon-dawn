@@ -27,10 +27,10 @@ export default () => {
 		]}>
 		<div className="h-full flex-1 flex flex-col gap-8 justify-center place-items-center
 			px-4 md:px-32 lg:px-64 xl:px-96 2xl:px-112 ">
-			<div className="font-black text-4xl md:text-6xl xl:text-7xl 2xl:text-9xl
+			<div className="font-black text-4xl md:text-6xl xl:text-6xl 2xl:text-7xl
 				flex flex-row items-start">
 				NEON-DAWN
-				<Image width={64} height={64} className="w-8 h-8 xl:w-16 xl:h-16"
+				<Image width={64} height={64} className="ml-2 w-8 h-8 2xl:w-16 2xl:h-16"
 					src="/docs/ie.png" alt="IsenEngineering"/>
 			</div>
 			<Cards className="w-full">
@@ -54,8 +54,8 @@ export default () => {
 					Accéder à la simulation
 				</Card>
 			</Cards>
-			<img src="/docs/banner.png" alt="Bannière Neon-Dawn" style={{aspectRatio: "1912 / 537"}}
-				className="h-1/6 max-h-64 w-auto aspect-auto"/>
+			<img src="/docs/banner.png" alt="Bannière Neon-Dawn"
+				className="w-auto aspect-auto object-contain"/>
 		</div>
 	</HomeLayout>
 }

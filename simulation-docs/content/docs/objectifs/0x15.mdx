@@ -1,0 +1,37 @@
+---
+title: "Communication militaire #2"
+description: "Déchiffrer la communication et renvoyer une réponse à Toulon."
+---
+
+import { Callout } from "fumadocs-ui/components/callout";
+import { Card } from "fumadocs-ui/components/card";
+import { Step, Steps } from "fumadocs-ui/components/steps";
+import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
+import { BadgeAuto, BadgeManual } from "@/components/badge";
+
+<Card title="Informations">
+  **Catégorie :** Récompense unique<br/>
+  **Validation :** <BadgeAuto/><br/>
+  **Récompense :** 1 mini trophée<br/>
+  **Prérequis :** [Communication militaire #1](/text/objectifs/0x10)
+</Card>
+
+## Description
+Une fois le signal de Toulon capté, il vous faudra trouver la solution au problème donné, puis renvoyer une réponse correcte vers Toulon. C'est l'objectif final de la mission.
+
+## Conditions de validation
+Tous les critères suivants doivent être remplis :
+
+- [ ] Le signal reçu de Toulon
+- [ ] La réponse envoyée correspond à la réponse attendue
+- [ ] La réponse est transmise à Toulon par un tir laser
+
+### Vérification automatique
+- **Événement déclencheur :** tir laser vers la cible Toulon, puis réponse du serveur
+- **Paramètres vérifiés :** cible touchée, contenu du message envoyé, correspondance avec la réponse attendue
+- **Délai de validation :** immédiat après le tir
+
+## Ressources utiles
+- [Librairie Node : `fire(message)`](/text/librairies/node/satellite)
+- [Objectif : Communication militaire #1](/text/objectifs/0x10)
+- [Objectif : Où est Charlie ?](/text/objectifs/0x13)

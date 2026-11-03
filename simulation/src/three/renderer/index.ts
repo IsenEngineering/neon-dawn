@@ -1,4 +1,5 @@
 import { NeutralToneMapping, PerspectiveCamera, Scene, WebGPURenderer, type Camera, type RenderPipeline } from "three/webgpu";
+import { ClusteredLighting } from 'three/addons/lighting/ClusteredLighting.js';
 
 export type Shader = 'dither' | 'bloom' | 'shift'
 export type Quality = 1 | 2 | 3
@@ -26,6 +27,7 @@ export default async (scene: Scene, camera: PerspectiveCamera) => {
 	let quality = initial_quality()
 	renderer.setPixelRatio(quality)
 	renderer.setSize(window.innerWidth, window.innerHeight)
+	renderer.lighting = new ClusteredLighting()
 
 	let shader = initial_shader()
 	let pipeline = await create_pipeline(shader, renderer, scene, camera)

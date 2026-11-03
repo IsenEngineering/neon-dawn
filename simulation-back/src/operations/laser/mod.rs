@@ -2,6 +2,7 @@ use super::{OpResult, claim_cooldown, resolve_team};
 use crate::{
     Etat,
     cooldown::Action,
+    operations::valider_objectif,
     satellites::{SatelliteError, Vector3},
 };
 use axum::http::StatusCode;
@@ -11,6 +12,7 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
+mod reply;
 mod vec3;
 
 pub(self) const FORWARD: Vector3 = [-1.0, 0.0, 0.0];
@@ -109,14 +111,32 @@ pub async fn fire(
         let point = vec3::add(origin.position, vec3::scale(direction, t));
         let local = vec3::rotate_y(vec3::sub(point, EARTH_CENTER), -earth_angle);
         let (lat, lng) = vec3::lat_lng(local);
-        hits.push((
-            t,
-            LaserHit::Earth {
-                lat,
-                lng,
-                message: reply(sent),
-            },
-        ));
+
+        // validation du défi toucher la Terre
+        valider_objectif(etat, &team_id, 0x06);
+        let mut message: Option<String> = None;
+        if reply::close_to_toulon(lat, lng) {
+            // validation du défi communication avec Toulon
+            valider_objectif(etat, &team_id, 0x10);
+            if let Some(msg) = sent {
+                let (msg, reussite) = reply::toulon(msg);
+                message = Some(msg);
+                if reussite {
+                    // validation du défi unique Toulon.
+                    valider_objectif(etat, &team_id, 0x15);
+                }
+            }
+        }
+        let message: String = message.unwrap_or_else(|| {
+            // validation du défi triangulation
+            let (msg, reussite) = reply::triangulation(lat, lng);
+            if reussite {
+                valider_objectif(etat, &team_id, 0x13);
+            }
+
+            msg
+        });
+        hits.push((t, LaserHit::Earth { lat, lng, message }));
     }
 
     let iss_angle = (ISS_ANGULAR_SPEED * now) % TAU;
@@ -146,6 +166,28 @@ pub async fn fire(
         .laser(&team_id, name)
         .await
         .map_err(|e| (StatusCode::NOT_FOUND, e.to_string()))?;
+
+    // objectifs handle
+    match &hit {
+        LaserHit::Earth {
+            lat: _,
+            lng: _,
+            message: _,
+        } => {}
+        LaserHit::Iss { message: _ } => {
+            valider_objectif(etat, &team_id, 0x0A);
+        }
+        LaserHit::Satellite {
+            team,
+            name: _,
+            message: _,
+        } => {
+            if team != &team_id {
+                valider_objectif(etat, &team_id, 0x0D);
+            }
+        }
+        _ => {}
+    }
 
     Ok(LaserResponse { end, hit })
 }

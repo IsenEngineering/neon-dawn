@@ -1,43 +1,39 @@
 ---
-title: "Déplacer un satellite"
+title: "I like to move it !"
+description: "Déplacer un satellite sur les axes X, Y et Z."
 ---
 
+import { Callout } from "fumadocs-ui/components/callout";
+import { Card } from "fumadocs-ui/components/card";
+import { Step, Steps } from "fumadocs-ui/components/steps";
+import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
 import { BadgeAuto, BadgeManual } from "@/components/badge";
-import { Step, Steps } from 'fumadocs-ui/components/steps';
-import { Card } from 'fumadocs-ui/components/card';
-import { LucideMove3d } from 'lucide-react';
 
-
-{/* ===== EN-TÊTE ===== */}
 <Card title="Informations">
-	**Catégorie :** Découverte<br/>
+  **Catégorie :** Découverte<br/>
   **Validation :** <BadgeAuto/><br/>
-  **Récompense :** 1 XP
+  **Récompense :** 1 XP<br/>
+  **Prérequis :** [S'envoyer en l'air](/text/objectifs/0x01)
 </Card>
 
-<Steps>
-  	<Step title="Étape 1">
-  		Comprendre comment fonctionne la simulation
-    	<Card href="/objectifs/suivant" title="Simulation" icon={<LucideMove3d/>} className="mb-4">
-     		Comprendre la simulation 3D, son système de coordonnées, ses paramètres et le suivi en direct.
-    	</Card>
-     </Step>
-  <Step title="Étape 2">
-  		Utiliser un moyen d'intéragir avec la simulation
+## Description
+Modifier la position d'un de tes satellites et observer le déplacement en direct dans la simulation.
 
-    	<Cards className="mb-4">
-     		<Card href="#" title="Centre de contrôle">
-     			Un centre de contrôle pour piloter ton satellite **sans code**, avec des prompts prêts à l'emploi.
-     		</Card>
-       		<Card href="#" title="Librairies">
-     			Des librairies pour piloter tes satellites sans prises de tête.
-     		</Card>
-       		<Card href="#" title="Références">
-     			La référence de l'API pour piloter tes satellites.
-     		</Card>
-    	</Cards>
-  </Step>
-  <Step title="Étape 3">
-  		Déplacer un satellite
-  </Step>
-</Steps>
+## Conditions de validation
+- [ ] La position d'un satellite de l'équipe est modifiée
+
+### Vérification automatique
+- **Événement déclencheur :** mise à jour d'un satellite avec un champ `position` renseigné différent de la position antérieur.
+- **Délai de validation :** avant la réponse du serveur
+
+## Ressources utiles
+- [Librairie Node : satellites](/text/librairies/node/satellite)
+- [Librairie Python : satellites](/text/librairies/py/satellite)
+- [Websocket : évènement `u`](/text/websocket)
+
+## Pièges courants
+- Envoyer une position identique à la précédente : aucun déplacement n'est détecté.
+- Déplacer un satellite sans le nom exact : il est introuvable.
+
+## Objectifs liés
+<Card href="/text/objectifs/0x03" title="Tourner dans le vide !"><BadgeAuto/> 1 XP</Card>

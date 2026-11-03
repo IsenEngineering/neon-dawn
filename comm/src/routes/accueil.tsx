@@ -1,5 +1,6 @@
 import env from "@config"
 import { useNavigate } from "@solidjs/router"
+import { Show } from "@solidjs/web"
 import { innerNavigationDispatch } from "~/three/navigation/mod"
 
 export default () => {
@@ -25,18 +26,20 @@ export default () => {
 					}}>
 					<span class="z-20 relative">S'inscrire</span>
 				</div>
-				{/*<div onClick={() => {
-					innerNavigationDispatch({
-						callback: () => nav(env.base + "/equipes#animation"),
-						// on peut créer une autre page pour le rendu 3D où la terre se
-						// déplace sur le côté de l'écran au lieu d'être au milieu
-						page: "equipe"
-					})
-				}} class="bg-white text-black cursor-pointer relative
-					hover-from-bottom-left
-					px-2 py-1 sm:px-4 sm:py-2 text-2xl md:text-4xl">
-					<span class="z-20 relative">Equipes</span>
-				</div>*/}
+				<Show when={Date.now() >= 1793883600000}>
+					<div onClick={() => {
+						innerNavigationDispatch({
+							callback: () => nav(env.base + "/equipes#animation"),
+							// on peut créer une autre page pour le rendu 3D où la terre se
+							// déplace sur le côté de l'écran au lieu d'être au milieu
+							page: "equipe"
+						})
+					}} class="bg-white text-black cursor-pointer relative
+						hover-from-bottom-left
+						px-2 py-1 sm:px-4 sm:py-2 text-2xl md:text-4xl">
+						<span class="z-20 relative">Equipes</span>
+					</div>
+				</Show>
 				<div class="bg-white text-black cursor-pointer relative
 					hover-from-bottom-left
 					px-2 py-1 sm:px-4 sm:py-2 text-2xl md:text-4xl"

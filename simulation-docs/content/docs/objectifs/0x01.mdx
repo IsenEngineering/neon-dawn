@@ -1,43 +1,40 @@
 ---
-title: "Mettre un satellite en orbite"
+title: "S'envoyer en l'air"
+description: "Placer et lancer un satellite dans l'espace."
 ---
 
+import { Callout } from "fumadocs-ui/components/callout";
+import { Card } from "fumadocs-ui/components/card";
+import { Step, Steps } from "fumadocs-ui/components/steps";
+import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
 import { BadgeAuto, BadgeManual } from "@/components/badge";
-import { Step, Steps } from 'fumadocs-ui/components/steps';
-import { Card } from 'fumadocs-ui/components/card';
-import { LucideMove3d } from 'lucide-react';
 
-
-{/* ===== EN-TÊTE ===== */}
 <Card title="Informations">
-	**Catégorie :** Découverte<br/>
+  **Catégorie :** Découverte<br/>
   **Validation :** <BadgeAuto/><br/>
-  **Récompense :** 1 XP
+  **Récompense :** 1 XP<br/>
+  **Prérequis :** aucun
 </Card>
 
-<Steps>
-  	<Step title="Étape 1">
-  		Comprendre comment fonctionne la simulation
-    	<Card href="/objectifs/suivant" title="Simulation" icon={<LucideMove3d/>} className="mb-4">
-     		Comprendre la simulation 3D, son système de coordonnées, ses paramètres et le suivi en direct.
-    	</Card>
-    </Step>
-    <Step title="Étape 2">
-    	Utiliser un moyen d'intéragir avec la simulation
+## Description
+Premier contact avec la simulation : créer un satellite pour ton équipe et le faire apparaître dans la scène 3D, en orbite autour de la Terre.
 
-    	<Cards className="mb-4">
-     		<Card href="#" title="Centre de contrôle">
-     			Un centre de contrôle pour piloter ton satellite **sans code**, avec des prompts prêts à l'emploi.
-     		</Card>
-       		<Card href="#" title="Librairies">
-     			Des librairies pour piloter tes satellites sans prises de tête.
-     		</Card>
-       		<Card href="#" title="Références">
-     			La référence de l'API pour piloter tes satellites.
-     		</Card>
-    	</Cards>
-    </Step>
-    <Step title="Étape 3">
-  		Créer un satellite
-    </Step>
-</Steps>
+## Conditions de validation
+- [ ] Un satellite a été créé pour l'équipe (enregistrement réussi)
+
+### Vérification automatique
+- **Événement déclencheur :** ajout d'un satellite
+- **Délai de validation :** avant la réponse du serveur
+
+## Ressources utiles
+- [Référence API : enregistrer un satellite](/refs/satellites/registerSatellite)
+- [Documentation de la simulation](/text/simulation)
+
+<Callout type="info">Si rien n'apparaît, vérifie que tu utilises bien le token de ton équipe.</Callout>
+
+## Pièges courants
+- Donner un nom déjà utilisé par un autre satellite de ton équipe (les noms doivent être uniques dans l'équipe).
+- Dépasser le nombre maximum de satellites par équipe (10 sur le serveur actuel).
+
+## Objectifs liés
+<Card href="/text/objectifs/0x02" title="I like to move it !"><BadgeAuto/> 1 XP</Card>

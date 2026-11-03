@@ -1,0 +1,52 @@
+---
+title: "Hello ISS !"
+description: "Envoyer un laser de communication sur l'ISS et recevoir un message."
+---
+
+import { Callout } from "fumadocs-ui/components/callout";
+import { Card } from "fumadocs-ui/components/card";
+import { Step, Steps } from "fumadocs-ui/components/steps";
+import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
+import { BadgeAuto, BadgeManual } from "@/components/badge";
+
+<Card title="Informations">
+  **Catégorie :** Découverte<br/>
+  **Validation :** <BadgeAuto/><br/>
+  **Récompense :** 4 XP<br/>
+  **Prérequis :** [Com' un pro](/text/objectifs/0x06)
+</Card>
+
+## Description
+L'ISS tourne autour de la Terre à vitesse constante. Ton laser doit la toucher au moment où elle passe dans sa ligne de tir, puis recevoir la réponse de l'ISS.
+
+## Conditions de validation
+Tous les critères suivants doivent être remplis :
+
+- [ ] Un tir laser est effectué depuis un satellite de l'équipe
+- [ ] La réponse indique que la cible touchée est l'ISS (`hit.kind === "iss"`)
+- [ ] La réponse contient un `message` non vide
+
+### Vérification automatique
+- **Événement déclencheur :** tir laser (`l`) et réponse du serveur
+- **Paramètres vérifiés :** `hit.kind === "iss"`, présence de `hit.message`
+- **Délai de validation :** immédiat après le tir
+
+## Étapes suggérées
+<Steps>
+  <Step title="Étape 1"><p>Calculer la position de l'ISS à l'instant du tir.</p></Step>
+<Step title="Étape 2"><p>Orienter le satellite vers cette position.</p></Step>
+  <Step title="Étape 3"><p>Tirer en passant un message, puis lire `hit.message`.</p></Step>
+</Steps>
+
+## Ressources utiles
+- [Librairie Node : `fire(message)`](/text/librairies/node/satellite)
+
+<Callout type="info">Le cooldown de `500 ms` s'applique entre deux tirs du même satellite.</Callout>
+
+## Pièges courants
+- Viser la position de l'ISS avec un retard : elle a déjà bougé, le tir la rate.
+- Tirer depuis une position où la Terre coupe le faisceau en premier.
+- Une cible trop petite : le rayon de l'ISS n'est que de `0.1`.
+
+## Objectifs liés
+<Card href="/text/objectifs/0x0B" title="Ne me quitte pas"><BadgeAuto/> 4 XP</Card>
