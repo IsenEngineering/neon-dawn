@@ -1,6 +1,6 @@
 ---
-title: "Déplacer un satellite"
-description: "Changer la position d'un satellite depuis ton programme ou ton outil."
+title: "I like to move it !"
+description: "Déplacer un satellite sur les axes X, Y et Z."
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
@@ -13,24 +13,21 @@ import { BadgeAuto, BadgeManual } from "@/components/badge";
   **Catégorie :** Découverte<br/>
   **Validation :** <BadgeAuto/><br/>
   **Récompense :** 1 XP<br/>
-  **Prérequis :** [Mettre un satellite en orbite](/text/objectifs/0x01)
+  **Prérequis :** [S'envoyer en l'air](/text/objectifs/0x01)
 </Card>
 
 ## Description
 Modifier la position d'un de tes satellites et observer le déplacement en direct dans la simulation.
 
 ## Conditions de validation
-Tous les critères suivants doivent être remplis :
-
 - [ ] La position d'un satellite de l'équipe est modifiée
 
 ### Vérification automatique
 - **Événement déclencheur :** mise à jour d'un satellite avec un champ `position` renseigné différent de la position antérieur.
-- **Paramètres vérifiés :** `|nouvelle position - ancienne position| > 0`
 - **Délai de validation :** avant la réponse du serveur
 
 ## Ressources utiles
-- [Librairie Node : `setPosition`](/text/librairies/node/satellite)
+- [Librairie Node : satellites](/text/librairies/node/satellite)
 - [Librairie Python : satellites](/text/librairies/py/satellite)
 - [Websocket : évènement `u`](/text/websocket)
 
@@ -39,4 +36,4 @@ Tous les critères suivants doivent être remplis :
 - Déplacer un satellite sans le nom exact : il est introuvable.
 
 ## Objectifs liés
-<Card href="/text/objectifs/0x03" title="Tourner un satellite"><BadgeAuto/> 1 XP</Card>
+<Card href="/text/objectifs/0x03" title="Tourner dans le vide !"><BadgeAuto/> 1 XP</Card>
