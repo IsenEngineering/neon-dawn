@@ -112,31 +112,14 @@ pub async fn fire(
         let local = vec3::rotate_y(vec3::sub(point, EARTH_CENTER), -earth_angle);
         let (lat, lng) = vec3::lat_lng(local);
 
-        // validation du défi toucher la Terre
-        valider_objectif(etat, &team_id, 0x06);
-        let mut message: Option<String> = None;
-        if reply::close_to_toulon(lat, lng) {
-            // validation du défi communication avec Toulon
-            valider_objectif(etat, &team_id, 0x10);
-            if let Some(msg) = sent {
-                let (msg, reussite) = reply::toulon(msg);
-                message = Some(msg);
-                if reussite {
-                    // validation du défi unique Toulon.
-                    valider_objectif(etat, &team_id, 0x15);
-                }
-            }
-        }
-        let message: String = message.unwrap_or_else(|| {
-            // validation du défi triangulation
-            let (msg, reussite) = reply::triangulation(lat, lng);
-            if reussite {
-                valider_objectif(etat, &team_id, 0x13);
-            }
-
-            msg
-        });
-        hits.push((t, LaserHit::Earth { lat, lng, message }));
+        hits.push((
+            t,
+            LaserHit::Earth {
+                lat,
+                lng,
+                message: "".to_string(),
+            },
+        ));
     }
 
     let iss_angle = (ISS_ANGULAR_SPEED * now) % TAU;
@@ -154,7 +137,7 @@ pub async fn fire(
         ));
     }
 
-    let (end, hit) = match hits.into_iter().min_by(|a, b| a.0.total_cmp(&b.0)) {
+    let (end, mut hit) = match hits.into_iter().min_by(|a, b| a.0.total_cmp(&b.0)) {
         Some((t, hit)) => (vec3::add(origin.position, vec3::scale(direction, t)), hit),
         None => (
             vec3::add(origin.position, vec3::scale(direction, LASER_RANGE)),
@@ -168,12 +151,31 @@ pub async fn fire(
         .map_err(|e| (StatusCode::NOT_FOUND, e.to_string()))?;
 
     // objectifs handle
-    match &hit {
-        LaserHit::Earth {
-            lat: _,
-            lng: _,
-            message: _,
-        } => {}
+    match &mut hit {
+        LaserHit::Earth { lat, lng, message } => {
+            let (lat, lng) = (lat.to_owned(), lng.to_owned());
+            // validation du défi toucher la Terre
+            valider_objectif(etat, &team_id, 0x06);
+            if reply::close_to_toulon(lat, lng) {
+                // validation du défi communication avec Toulon
+                valider_objectif(etat, &team_id, 0x10);
+                if let Some(msg) = sent {
+                    let (msg, reussite) = reply::toulon(msg);
+                    *message = msg;
+                    if reussite {
+                        // validation du défi unique Toulon.
+                        valider_objectif(etat, &team_id, 0x15);
+                    }
+                }
+            } else {
+                // validation du défi triangulation
+                let (msg, reussite) = reply::triangulation(lat, lng);
+                *message = msg;
+                if reussite {
+                    valider_objectif(etat, &team_id, 0x13);
+                }
+            }
+        }
         LaserHit::Iss { message: _ } => {
             valider_objectif(etat, &team_id, 0x0A);
         }

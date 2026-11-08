@@ -9,6 +9,7 @@ mod operations;
 mod routes;
 mod satellites;
 mod server;
+mod stats;
 mod team;
 mod web;
 mod websocket;
@@ -19,6 +20,8 @@ pub struct Etat {
     pub satellites_pool: satellites::SatellitePool,
     pub cooldowns: cooldown::Cooldowns,
     pub challenges: Arc<Mutex<challenges::ChallengeProgress>>,
+    /// Entrée du worker de statistiques (validation automatique des objectifs de trajectoire).
+    pub stats: stats::StatsHandle,
     /// Secret que comm-back présente pour modifier l'état de la simulation (`SIMULATION_SECRET`).
     pub secret: String,
 }
@@ -35,11 +38,15 @@ async fn main() -> Result<()> {
         "SIMULATION_SECRET ne doit pas être vide"
     );
 
+    let challenges = Arc::new(Mutex::new(challenges::ChallengeProgress::new()));
+    let stats = stats::spawn(stats::Config::default(), challenges.clone());
+
     let etat = Etat {
         team_pool: team::TeamPool::load().await?,
         satellites_pool: satellites::SatellitePool::load(10).await?,
         cooldowns: cooldown::Cooldowns::default(),
-        challenges: Arc::new(Mutex::new(challenges::ChallengeProgress::new())),
+        challenges,
+        stats,
         secret,
     };
 
