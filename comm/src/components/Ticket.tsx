@@ -62,7 +62,7 @@ export default (ticket: TicketProps) => {
 					</div>
 					<div>
 						<p class="text-xs font-bold uppercase text-black/25">affinité prog.</p>
-						<p>{ ticket.affinite_prog < 5 || ticket.affinite_prog <= 0 ? 'N/A' : ticket.affinite_prog }</p>
+						<p>{ (ticket.affinite_prog >= 5 || ticket.affinite_prog <= 0) ? 'N/A' : ticket.affinite_prog }</p>
 					</div>
 				</div>
 			</div>

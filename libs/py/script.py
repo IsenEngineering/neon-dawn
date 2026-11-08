@@ -8,7 +8,7 @@ names = ["SAT1", "SAT2"];
 t = 0
 
 try:
-	nd.create("ND0511")
+	nd.create("ND0312")
 except neondawn.NeonDawnError as err:
 	if err.is_name_taken:
 		print("Ce nom est déjà pris")

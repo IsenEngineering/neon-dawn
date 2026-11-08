@@ -56,8 +56,8 @@ export default () => {
 				<Ticket
 					evenement="Neon-Dawn"
 					id={params.id || 'inconnu'}
-					date={new Date("11/05/2026 14:00")}
-					lieu={"SUD"}
+					date={new Date(2026, 11, 3, 14)}
+					lieu={"LOUNGE"}
 					nom={ticket()!.nom}
 					prenom={ticket()!.prenom}
 					promotion={ticket()!.promotion}

@@ -146,7 +146,8 @@ export default () => {
 							</div>
 						</div>
 					</label>
-					<label class="space-y-2">
+					<label class="space-y-2"
+						title="Cette information nous permer d'ajuster les défis">
 						<p class="uppercase font-medium text-sm  text-black/25">
 							Affinité avec la programmation <sub class="text-ocean">1 &lt 4</sub>
 						</p>

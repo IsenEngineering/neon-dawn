@@ -13,7 +13,7 @@ La classe `NeonDawnError` expose les attributs `status` et `message`.
 from neondawn import NeonDawnError
 
 try:
-    nd.create("ND0511")
+    nd.create("ND0312")
 except NeonDawnError as error:
     print(error.status, error.message)
 ```
@@ -50,7 +50,7 @@ Vaut `True` si le nom est déjà utilisé. Cela correspond à une erreur 400 à 
 
 ```python
 try:
-    nd.create("ND0511")
+    nd.create("ND0312")
 except NeonDawnError as error:
     if error.is_name_taken:
         print("Choisissez un autre nom")

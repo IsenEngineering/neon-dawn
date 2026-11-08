@@ -39,24 +39,14 @@ export default () => {
 			</h1>
 			<div class="flex flex-col gap-16 md:gap-0 md:flex-row md:items-center md:justify-between md:px-32
 				md:absolute top-0 left-0 w-full h-full pointer-events-none">
-				<div class="md:w-1/3 text-left pointer-events-auto">
+				<div class="md:w-2/3 text-left pointer-events-auto">
 					<h2 class="uppercase text-3xl md:text-5xl xl:text-6xl font-extrabold mb-8">
 						Phase <span class="px-2 py-1 bg-white text-ocean">SPRINT</span>
 					</h2>
-					<p class="text-base md:text-lg text-white/80 italic">Le 05 NOV de 14h à 18h</p>
+					<p class="text-base md:text-lg text-white/80 italic">Le 03 DEC de 14h à 18h</p>
 					<p class="text-xl md:text-3xl font-medium normal-case text-left">
 						Une phase à rythme soutenu pendant laquelle vous devrez accomplir
 						plusieurs objectifs dans un temps imparti.
-					</p>
-				</div>
-				<div class="md:w-1/3 text-right pointer-events-auto">
-					<h2 class="uppercase text-3xl md:text-5xl xl:text-6xl font-extrabold mb-8">
-						Phase <span class="px-2 py-1 bg-white text-ocean">EXTENDED</span>
-					</h2>
-					<p class="text-base md:text-lg text-white/80 italic">du 05 NOV 14h jusqu'au 12 NOV 14h</p>
-					<p class="text-xl md:text-3xl font-medium normal-case">
-						Une phase d’approfondissement étalée sur une semaine pour accomplir des objectifs plus poussés
-						et débloquer des récompenses exclusives.
 					</p>
 				</div>
 			</div>

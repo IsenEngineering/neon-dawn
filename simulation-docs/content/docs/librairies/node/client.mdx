@@ -20,7 +20,7 @@ Crée un satellite (10 max par équipe).
 
 ```ts
 // NeonDawn.create(name: string): Promise<Satellite>
-const sat = await nd.create("ND0511");
+const sat = await nd.create("ND0312");
 ```
 
 ## `NeonDawn.satellite(name)`
@@ -29,7 +29,7 @@ Récupère un satellite existant, sans appel réseau.
 
 ```ts
 // NeonDawn.satellite(name: string): Satellite
-const sat = nd.satellite("ND0511");
+const sat = nd.satellite("ND0312");
 ```
 
 ## `NeonDawn.satellites()`
@@ -62,8 +62,8 @@ Déplace ou oriente plusieurs satellites en une requête (tout ou rien).
 ```ts
 // NeonDawn.bulkSet(updates: Record<string, { position?: [number, number, number], rotation?: [number, number, number] }>): Promise<void>
 await nd.bulkSet({
-	ND0512: { position: [10, 0, 0], rotation: [0, 0, 0] },
-	ND1211: { rotation: [0, Math.PI, 0] },
+	ND0312: { position: [10, 0, 0], rotation: [0, 0, 0] },
+	ND0412: { rotation: [0, Math.PI, 0] },
 });
 ```
 

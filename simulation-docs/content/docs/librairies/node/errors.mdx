@@ -27,7 +27,7 @@ Toute requête échouée lève une `NeonDawnError`. Elle contient le code HTTP e
 import { NeonDawnError } from "neon-dawn";
 
 try {
-  await nd.create("ND0511");
+  await nd.create("ND0312");
 } catch (e) {
   if (e instanceof NeonDawnError) {
     console.error(e.status, e.message);
@@ -98,7 +98,7 @@ try {
 
     ```ts
     try {
-      await nd.create("ND0511");
+      await nd.create("ND0312");
     } catch (e) {
       if (e instanceof NeonDawnError && e.isNameTaken) {
         console.error("Choisissez un autre nom");
@@ -135,7 +135,7 @@ try {
 
 ```ts
 try {
-  const sat = await nd.create("ND0511");
+  const sat = await nd.create("ND0312");
   await sat.setPosition([10, 0, 0]);
 } catch (e) {
   if (!(e instanceof NeonDawnError)) throw e;

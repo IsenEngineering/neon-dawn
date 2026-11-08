@@ -7,7 +7,7 @@ use serde::Deserialize;
 use std::collections::HashMap;
 use tracing::{Level, event};
 
-/// Requête entrante, ex. `{"action": "controller", "token": "...", "name": "ND0511", "data": {...}}`.
+/// Requête entrante, ex. `{"action": "controller", "token": "...", "name": "ND0312", "data": {...}}`.
 /// Aucune réponse n'est renvoyée : le résultat se lit dans les évènements.
 /// Les autres actions restent disponibles sur les routes HTTP.
 #[derive(Deserialize)]

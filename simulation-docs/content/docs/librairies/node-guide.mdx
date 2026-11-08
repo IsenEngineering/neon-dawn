@@ -40,7 +40,7 @@ const nd = new NeonDawn({
 ### Créer un satellite
 
 ```ts
-const sat = await nd.create("ND0511");
+const sat = await nd.create("ND0312");
 ```
 
 Le satellite est créé en position `[0, 0, 0]`, de couleur blanche. Vous pouvez avoir **10 satellites maximum** par équipe.
@@ -143,7 +143,7 @@ Les données renvoyées par le serveur utilisent toujours le format `Rgb` (`[r, 
 ### Créer un satellite
 
 ```ts
-const sat = await nd.create("ND0511");
+const sat = await nd.create("ND0312");
 ```
 
 `create` renvoie un objet `Satellite`, qui est votre « télécommande » pour ce satellite.
@@ -152,7 +152,7 @@ const sat = await nd.create("ND0511");
 
 ```ts
 // Sans appel réseau : crée simplement un handle à partir du nom
-const sat = nd.satellite("ND0511");
+const sat = nd.satellite("ND0312");
 
 // Tous vos satellites sous forme de handles
 const all = await nd.satellites();
@@ -192,8 +192,8 @@ await sat.setColor("#00ffcc")
 </Tab>
 <Tab value="Nom">
 ```ts 
-await sat.setName("ND0511")
-console.log(sat.name) // "ND0511" (mis à jour automatiquement)
+await sat.setName("ND0312")
+console.log(sat.name) // "ND0312" (mis à jour automatiquement)
 ```
 </Tab>
 </Tabs>
@@ -344,8 +344,8 @@ await sat.delete();
 
 ```ts
 await nd.bulkSet({
-	ND0511: { position: [10, 0, 0] },
-	ND1211: { position: [0, 10, 0], rotation: [0, Math.PI / 4, 0] },
+	ND0312: { position: [10, 0, 0] },
+	ND0412: { position: [0, 10, 0], rotation: [0, Math.PI / 4, 0] },
 });
 ```
 
@@ -429,7 +429,7 @@ Toutes les erreurs du serveur sont levées sous forme de `NeonDawnError`, avec l
 import { NeonDawnError } from "neon-dawn";
 
 try {
-	await nd.create("ND0511");
+	await nd.create("ND0312");
 } catch (err) {
 	if (err instanceof NeonDawnError) {
 		if (err.isNameTaken) console.log("Ce nom est déjà pris");

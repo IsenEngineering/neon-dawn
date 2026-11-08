@@ -4,7 +4,7 @@ import type { Inscription } from "../admin/api"
 import { campusLabel, formaterDate } from "../admin/format"
 import Ticket from "~/components/Ticket"
 
-const DATE_EVENEMENT = new Date(2026, 4, 11, 14, 0)
+const DATE_EVENEMENT = new Date(2026, 11, 3, 14, 0)
 
 export default () => {
 	const params = useParams()
@@ -80,7 +80,7 @@ export default () => {
 						evenement="Neon-Dawn"
 						id={params.id ?? "inconnu"}
 						date={DATE_EVENEMENT}
-						lieu="SUD"
+						lieu="LOUNGE"
 						nom={billet()!.nom}
 						prenom={billet()!.prenom}
 						promotion={billet()!.promotion}

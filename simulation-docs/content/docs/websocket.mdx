@@ -74,7 +74,7 @@ L'`équipe` est l'identifiant de l'équipe, jamais le token.
 [
   ["s", [
     ["equipe-1", [
-      ["ND0511", [10.5, 0, -5], [0, 1.5708, 0], "ff0000"],
+      ["ND0312", [10.5, 0, -5], [0, 1.5708, 0], "ff0000"],
       ["ND1211", [0, 0, 0], [0, 0, 0], "ffffff"]
     ]]
   ]]
@@ -89,8 +89,8 @@ Une équipe sans satellite peut apparaître avec une liste vide.
 
 ```json
 [
-  ["u", "equipe-1", "ND0511", null, "ff0000", [10.5, 0, -5], null],
-  ["l", "equipe-1", "ND0511"]
+  ["u", "equipe-1", "ND0312", null, "ff0000", [10.5, 0, -5], null],
+  ["l", "equipe-1", "ND0312"]
 ]
 ```
 
@@ -145,7 +145,7 @@ Chaque requête est un objet JSON envoyé en texte. **Aucune réponse n'est renv
 />
 
 ```json
-{ "action": "ping", "token": "TOKEN_EQUIPE", "name": "ND0511" }
+{ "action": "ping", "token": "TOKEN_EQUIPE", "name": "ND0312" }
 ```
 
 <Callout type="warn" title="Requête ignorée">
@@ -191,7 +191,7 @@ Une **position** et une **rotation** sont des tableaux `[x, y, z]` de nombres. L
 {
   "action": "controller",
   "token": "TOKEN_EQUIPE",
-  "name": "ND0511",
+  "name": "ND0312",
   "data": { "position": [10, 5, 0], "rotation": [0, 1.5708, 0] }
 }
 ```
@@ -205,7 +205,7 @@ Une **position** et une **rotation** sont des tableaux `[x, y, z]` de nombres. L
   "action": "controllers",
   "token": "TOKEN_EQUIPE",
   "data": {
-    "ND0511": { "position": [10, 0, 0] },
+    "ND0312": { "position": [10, 0, 0] },
     "ND1211": { "position": [0, 10, 0], "rotation": [0, 0.7854, 0] }
   }
 }
@@ -255,10 +255,10 @@ ws.addEventListener("open", () => {
 	send({
 		action: "controller",
 		token: "TOKEN_EQUIPE",
-		name: "ND0511",
+		name: "ND0312",
 		data: { position: [10, 5, 0] },
 	});
 
-	send({ action: "ping", token: "TOKEN_EQUIPE", name: "ND0511" });
+	send({ action: "ping", token: "TOKEN_EQUIPE", name: "ND0312" });
 });
 ```

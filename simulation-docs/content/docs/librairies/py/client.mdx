@@ -20,7 +20,7 @@ Crée un satellite (10 maximum par équipe) et renvoie un objet `Satellite`.
 
 ```python
 # NeonDawn.create(name: str) -> Satellite
-sat = nd.create("ND0511")
+sat = nd.create("ND0312")
 ```
 
 ## `NeonDawn.satellite(name)`
@@ -29,7 +29,7 @@ Crée un objet `Satellite` pour un satellite existant, sans appel réseau.
 
 ```python
 # NeonDawn.satellite(name: str) -> Satellite
-sat = nd.satellite("ND0511")
+sat = nd.satellite("ND0312")
 ```
 
 ## `NeonDawn.satellites()`
@@ -61,8 +61,8 @@ Déplace ou oriente plusieurs satellites en une seule requête. L’opération e
 ```python
 # NeonDawn.bulk_set(updates: dict[str, TransformUpdate]) -> None
 nd.bulk_set({
-    "ND0512": {"position": (10, 0, 0), "rotation": (0, 0, 0)},
-    "ND1211": {"rotation": (0, 3.14159, 0)},
+    "ND0312": {"position": (10, 0, 0), "rotation": (0, 0, 0)},
+    "ND0412": {"rotation": (0, 3.14159, 0)},
 })
 ```
 

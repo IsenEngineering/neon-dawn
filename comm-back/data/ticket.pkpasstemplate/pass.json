@@ -1,0 +1,87 @@
+{
+  "authenticationToken" : "",
+  "backgroundColor" : "rgb(37,56,106)",
+  "barcodes" : [
+    {
+      "_id" : "A5B7F859-4478-46DA-8670-250FD1F12521",
+      "format" : "PKBarcodeFormatQR",
+      "message" : "https:\/\/neon-dawn.isenengineering.fr\/",
+      "messageEncoding" : "iso-8859-1"
+    }
+  ],
+  "description" : "Neon-Dawn Ticket",
+  "eventTicket" : {
+    "auxiliaryFields" : [
+      {
+        "_id" : "EE631A7C-BD54-4734-8277-2E375FCABAF6",
+        "key" : "campus",
+        "label" : "Campus",
+        "textAlignment" : "PKTextAlignmentNatural",
+        "value" : "Toulon"
+      }
+    ],
+    "backFields" : [
+
+    ],
+    "footerFields" : [
+
+    ],
+    "headerFields" : [
+      {
+        "_id" : "3047E430-5E30-466F-9694-4A776E97198D",
+        "key" : "ticket_id",
+        "label" : "N° Ticket",
+        "textAlignment" : "PKTextAlignmentRight",
+        "value" : "0x0001"
+      }
+    ],
+    "primaryFields" : [
+      {
+        "_id" : "49EB3443-188E-4315-B071-5A0AA13104BD",
+        "key" : "identite",
+        "label" : "Identité",
+        "textAlignment" : "PKTextAlignmentNatural",
+        "value" : "Livio Ardoin"
+      }
+    ],
+    "secondaryFields" : [
+      {
+        "_id" : "775CCC44-BD13-4FB3-B0F6-492C3BB272B3",
+        "key" : "lieu",
+        "label" : "Lieu",
+        "textAlignment" : "PKTextAlignmentNatural",
+        "value" : "Lounge"
+      },
+      {
+        "_id" : "C6F9F085-3C20-416E-9A96-5A1309C87910",
+        "key" : "date",
+        "label" : "Date",
+        "textAlignment" : "PKTextAlignmentNatural",
+        "value" : "03DEC26"
+      },
+      {
+        "_id" : "CD2F9727-E745-4243-9906-27C8F8C02D36",
+        "key" : "horaire",
+        "label" : "Horaire",
+        "textAlignment" : "PKTextAlignmentNatural",
+        "value" : "14H00"
+      }
+    ]
+  },
+  "featuredActions" : [
+
+  ],
+  "foregroundColor" : "rgb(255,255,255)",
+  "formatVersion" : 1,
+  "labelColor" : "rgb(255,255,255)",
+  "logoText" : "Neon-Dawn",
+  "organizationName" : "IsenEngineering",
+  "passTypeIdentifier" : "pass.isenengineering.neon-dawn",
+  "preferredStyleSchemes" : [
+
+  ],
+  "serialNumber" : "",
+  "stripColor" : "rgb(255,143,224)",
+  "suppressHeaderDarkening" : false,
+  "teamIdentifier" : "GH578HKJW8"
+}

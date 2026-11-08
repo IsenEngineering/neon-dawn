@@ -8,15 +8,15 @@ export default () => <>
 	<div class="flex flex-row flex-wrap gap-4 font-light select-none">
 		<div class="flex flex-row gap-1 items-center group">
 			<Location />
-			SUD
+			LOUNGE
 		</div>
 		<div class="flex flex-row gap-1 items-center group">
 			<Calendar />
-			5 Novembre 2026 à 14h
+			3 Décembre 2026 à 14h
 		</div>
 	</div>
 	<p class="font-light">
 		Vous recevrez un ticket à la suite de votre inscription.<br/>
-		Vous devrez présenter votre ticket pour participer.
+		Vous devrez présenter votre ticket pour participer .
 	</p>
 </>

@@ -38,7 +38,7 @@ nd = neondawn.NeonDawn("VOTRE_TOKEN_SECRET", "http://localhost/api")
 ### Créer un satellite
 
 ```py
-sat = nd.create("ND0511")
+sat = nd.create("ND0312")
 ```
 
 Le satellite est créé en position `[0, 0, 0]`, de couleur blanche. Vous pouvez avoir **10 satellites maximum** par équipe.
@@ -69,7 +69,7 @@ print(result["hit"])
 ### Créer un satellite
 
 ```py
-sat = nd.create("ND0511")
+sat = nd.create("ND0312")
 ```
 
 `create` renvoie une class `Satellite`, qui est votre « télécommande » pour ce satellite.
@@ -78,7 +78,7 @@ sat = nd.create("ND0511")
 
 ```py
 # Sans appel réseau : crée simplement un handle à partir du nom
-sat = nd.satellite("ND0511")
+sat = nd.satellite("ND0312")
 
 # Tous vos satellites sous forme de handles
 satellites = nd.satellites()
@@ -118,8 +118,8 @@ sat.set_color((255, 32, 64))
 </Tab>
 <Tab value="Nom">
 ```py
-sat.set_name("ND0511")
-print(sat.name) # "ND0511" (mis à jour automatiquement)
+sat.set_name("ND0312")
+print(sat.name) # "ND0312" (mis à jour automatiquement)
 ```
 </Tab>
 </Tabs>
@@ -325,7 +325,7 @@ Toutes les erreurs du serveur sont levées sous forme de `NeonDawnError`, avec l
 import { NeonDawnError } from "neon-dawn";
 
 try:
-	nd.create("ND0511")
+	nd.create("ND0312")
 except neondawn.NeonDawnError as err:
 	if err.is_name_taken:
 		print("Ce nom est déjà pris")
