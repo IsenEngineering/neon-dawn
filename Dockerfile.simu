@@ -1,6 +1,6 @@
 ######################
 # Simulation
-FROM oven/bun:latest AS simulation
+FROM --platform=$BUILDPLATFORM oven/bun:latest AS simulation
 WORKDIR /simulation
 
 COPY ./simulation/package.json ./simulation/bun.lock ./
@@ -14,7 +14,7 @@ RUN bun run build
 ########################
 # Simulation docs
 
-FROM oven/bun:latest AS docs
+FROM --platform=$BUILDPLATFORM oven/bun:latest AS docs
 WORKDIR /docs
 
 COPY ./simulation-docs/package.json ./simulation-docs/bun.lock ./
@@ -28,23 +28,23 @@ RUN bun run build
 
 ###########################
 # Simulation-back
-FROM clux/muslrust:stable AS chef
+FROM --platform=linux/amd64 clux/muslrust:stable AS chef
 RUN cargo install --locked cargo-chef
 WORKDIR /app
 
 # RUST PLANNER
-FROM chef AS planner
+FROM --platform=linux/amd64 chef AS planner
 COPY ./simulation-back .
 RUN cargo chef prepare --recipe-path recipe.json
 
 # RUST BUILDER
-FROM chef AS builder
+FROM --platform=linux/amd64 chef AS builder
 COPY --from=planner /app/recipe.json recipe.json
 RUN cargo chef cook --release --target x86_64-unknown-linux-musl --recipe-path recipe.json
 COPY ./simulation-back .
 RUN cargo build --release --target x86_64-unknown-linux-musl
 
-FROM alpine AS runtime
+FROM --platform=linux/amd64 alpine AS runtime
 WORKDIR /neon-dawn
 COPY --from=simulation /simulation/dist/client ./simulation
 COPY --from=docs /docs/dist ./docs
