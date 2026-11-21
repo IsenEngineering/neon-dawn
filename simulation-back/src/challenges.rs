@@ -100,6 +100,14 @@ impl ChallengeProgress {
     pub fn completed_count(&self, team_id: &str) -> u32 {
         self.team_bits(team_id).count_ones()
     }
+
+    /// Returns the numbers of the challenges completed by `team_id`, in ascending order.
+    pub fn checked_challenges(&self, team_id: &str) -> Vec<u8> {
+        let bits = self.team_bits(team_id);
+        (0..MAX_CHALLENGES)
+            .filter(|&challenge| bits & (1u64 << challenge) != 0)
+            .collect()
+    }
 }
 
 fn challenge_mask(challenge: u8) -> Result<u64, ChallengeError> {

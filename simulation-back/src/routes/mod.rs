@@ -11,6 +11,7 @@ mod customize;
 mod delete;
 mod events;
 mod laser;
+mod leaderboard;
 mod list;
 mod ping;
 mod register;
@@ -19,6 +20,8 @@ mod teams;
 pub fn api() -> Router<Etat> {
     Router::new()
         .route("/events", get(events::handle))
+        .route("/leaderboard", get(leaderboard::lire))
+        .route("/leaderboard/events", get(leaderboard::flux))
         .route("/teams", post(teams::ajouter))
         .route("/challenges/{token}", get(challenges::lire))
         .route(

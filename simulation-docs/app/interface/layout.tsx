@@ -6,10 +6,11 @@ export default function Layout({ children }: LayoutProps<'/interface'>) {
 		<HomeLayout
 			{...baseOptions()}
 			links={[
-				{ url: '/', text: 'Simulation' },
+				{ url: '/', text: 'Simulation', external: true },
 				{ url: '/interface', text: 'Interface' },
+				{ url: '/leaderboard', text: 'Classement' },
 				{ url: '/text', text: 'Documentation' },
-				{ url: '/refs', text: 'Références' },
+				{ url: '/refs/satellites/registerSatellite', text: 'Références' },
 			]}
 		>
 			{children}

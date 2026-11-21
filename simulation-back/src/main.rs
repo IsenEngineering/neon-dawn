@@ -3,6 +3,7 @@ use std::sync::{Arc, Mutex};
 use tracing::{Level, event};
 
 mod challenges;
+mod classement;
 mod cooldown;
 mod events;
 mod operations;
