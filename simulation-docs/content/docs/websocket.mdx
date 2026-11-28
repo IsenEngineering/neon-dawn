@@ -1,6 +1,6 @@
 ---
 title: WebSocket
-description: Référence du endpoint WebSocket `/api/ws` - requêtes entrantes et évènements sortants.
+description: Référence de l'endpoint `/api/ws` - requêtes entrantes et évènements sortants.
 icon: Network
 ---
 
@@ -10,7 +10,7 @@ import { TypeTable } from "fumadocs-ui/components/type-table";
 import { Mermaid } from "@/components/mermaid";
 
 
-Le endpoint `/api/ws` est une **connexion bidirectionnelle unique** entre votre programme et le serveur de simulation. Elle permet à la fois de recevoir les évènements en direct (comme le flux `/api/events`) et d'envoyer des commandes de pilotage sur vos satellites (`controller`, `controllers` et `ping`), sur le même canal.
+L'endpoint `/api/ws` est une **connexion bidirectionnelle unique** entre votre programme et le serveur de simulation. Elle permet à la fois de recevoir les évènements en direct (comme le flux `/api/events`) et d'envoyer des commandes de pilotage sur vos satellites (`controller`, `controllers` et `ping`), sur le même canal.
 
 - **Serveur vers client** : des **batches** d'évènements, au même format que le flux SSE.
 - **Client vers serveur** : des **requêtes** JSON. Le serveur **ne renvoie aucune réponse** : le résultat d'une action se lit dans les évènements.
@@ -31,12 +31,7 @@ Le endpoint `/api/ws` est une **connexion bidirectionnelle unique** entre votre 
 
 | Environnement | URL |
 |---------------|-----|
-| Local | `ws://localhost:5173/api/ws` |
-| Production | `wss://<votre-domaine>/api/ws` |
-
-- Dès la connexion, le serveur envoie **immédiatement** un batch `sync` contenant l'état complet de la simulation, avant toute requête.
-- Il n'y a **pas d'authentification à la connexion** : le flux d'évènements est public. Le `token` n'est vérifié qu'à chaque requête.
-- Seuls les messages **texte** sont traités. Les messages binaires sont ignorés.
+| Production | `wss://nd.isenengineering.fr/api/ws` |
 
 ## Ce qui sort : les évènements
 

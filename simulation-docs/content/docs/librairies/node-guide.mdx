@@ -13,18 +13,31 @@ La librairie **NeonDawn** permet de piloter les satellites de votre équipe : le
 ## Démarrage rapide
 
 <Steps>
+<Step>
+
+### Installer la librairie
+
+```bash
+bun i neon-dawn
+# ou
+pnpm i neon-dawn
+# ou
+npm i neon-dawn
+```
+</Step>
 
 <Step>
 
 ### Créer le client
 
-Instanciez `NeonDawn` avec le **token secret** de votre équipe.
+Instanciez `NeonDawn` avec le **token secret** de votre et l'url de l'api.
 
 ```ts
 import NeonDawn from "neon-dawn";
 
 const nd = new NeonDawn({
 	token: "VOTRE_TOKEN_SECRET",
+	baseUrl: "https://nd.isenengineering.fr/api"
 });
 ```
 
@@ -53,10 +66,13 @@ Le satellite est créé en position `[0, 0, 0]`, de couleur blanche. Vous pouvez
 
 ```ts
 await sat.setColor("#ff0000");
-await sat.set([10, 5, 0], [0, Math.PI / 2, 0]); // 1 appel
-// ou (en 2 appels)
-// await sat.setPosition([10, 5, 0]); // 1 appel
-// await sat.setRotation([0, Math.PI / 2, 0]); // 1 appel
+
+// 2 appels
+await sat.setPosition([10, 5, 0])
+await sat.setRotation([0, Math.PI / 2, 0])
+
+// ou en 1 appel
+await sat.set([10, 5, 0], [0, Math.PI / 2, 0])
 
 const result = await sat.fire();
 console.log(result.hit);
@@ -82,17 +98,7 @@ Le constructeur accepte les options suivantes :
 				"URL de base du serveur. Par défaut, même origine (routes sous /api).",
 			type: "string",
 			default: '""',
-		},
-		fetch: {
-			description:
-				"Compatibilité : Implémentation de fetch personnalisée (tests, vieux Node...).",
-			type: "typeof fetch",
-		},
-		EventSource: {
-			description:
-				"Compatibilité : Constructeur EventSource personnalisé (ex. package eventsource sur Node < 22).",
-			type: "typeof EventSource",
-		},
+		}
 	}}
 />
 

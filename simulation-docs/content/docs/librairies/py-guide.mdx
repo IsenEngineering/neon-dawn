@@ -16,6 +16,13 @@ La librairie **NeonDawn** permet de piloter les satellites de votre équipe : le
 
 <Step>
 
+### Installer la librairie
+
+Pour installer la lib neon-dawn vous devez installer le fichier py téléchargeable à `https://nd.isenengineering.fr/docs/neondawn.py`. Puis déposez le dans votre dossier.
+
+</Step>
+<Step>
+
 ### Créer le client
 
 Instanciez `NeonDawn` avec le **token secret** de votre équipe.
@@ -23,7 +30,7 @@ Instanciez `NeonDawn` avec le **token secret** de votre équipe.
 ```py
 import neondawn
 
-nd = neondawn.NeonDawn("VOTRE_TOKEN_SECRET", "http://localhost/api")
+nd = neondawn.NeonDawn("VOTRE_TOKEN_SECRET", "https://nd.isenengineering.fr/api")
 ```
 
 <Callout type="warn" title="Gardez votre token secret">
