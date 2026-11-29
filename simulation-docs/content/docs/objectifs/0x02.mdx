@@ -17,23 +17,21 @@ import { BadgeAuto, BadgeManual } from "@/components/badge";
 </Card>
 
 ## Description
-Modifier la position d'un de tes satellites et observer le déplacement en direct dans la simulation.
+Modifier la position d'un satellite et observer son déplacement en direct dans la simulation.
 
 ## Conditions de validation
 - [ ] La position d'un satellite de l'équipe est modifiée
 
 ### Vérification automatique
 - **Événement déclencheur :** mise à jour d'un satellite avec un champ `position` renseigné différent de la position antérieur.
-- **Délai de validation :** avant la réponse du serveur
+- **Délai de validation :** avant même la réponse du serveur
 
 ## Ressources utiles
 - [Librairie Node : satellites](/text/librairies/node/satellite)
 - [Librairie Python : satellites](/text/librairies/py/satellite)
 - [Websocket : évènement `u`](/text/websocket)
+- [Référence API : déplacer un satellite](/refs/controles/updateSatelliteTransform)
 
 ## Pièges courants
 - Envoyer une position identique à la précédente : aucun déplacement n'est détecté.
 - Déplacer un satellite sans le nom exact : il est introuvable.
-
-## Objectifs liés
-<Card href="/text/objectifs/0x03" title="Tourner dans le vide !"><BadgeAuto/> 1 XP</Card>

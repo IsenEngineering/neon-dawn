@@ -33,23 +33,14 @@ Tous les critères suivants doivent être remplis :
 
 ## Ressources utiles
 - [Librairie Node : `fire()`](/text/librairies/node/satellite)
+- [Librairie Python : `fire()`](/text/librairies/py/satellite)
+- [Référence API : Tirer un laser](/refs/satellites/fireLaser)
 
 - Rayon de la Terre : `1`, centre `[0, 0, 0]`
-- Portée du laser : `100` unités si rien n'est touché (valeur provisoire)
-
-## Astuces
-<Accordions>
-<Accordion title="Indice 1">Le laser ne va pas là où tu regardes, il part toujours de l'avant du satellite, dans la direction `[-1, 0, 0]` transformée par sa rotation.</Accordion>
-<Accordion title="Indice 2">Si ton satellite est sur l'axe X, la direction `-X` pointe directement vers le centre de la Terre.</Accordion>
-<Accordion title="Indice 3">Si `hit.kind` vaut `none`, ta direction ne coupe aucune sphère (Terre, ISS, satellite). Vérifie la position et la rotation juste avant le tir.</Accordion>
-</Accordions>
+- Portée du laser : `100` unités si rien n'est touché
 
 <Callout type="info">Un cooldown de `500 ms` s'applique entre deux tirs laser du même satellite.</Callout>
 
 ## Pièges courants
 - Confondre la direction du laser avec la direction de déplacement.
-- Tirer depuis l'intérieur de la Terre : le laser ne touche rien en sortant.
 - Tirer dans le cooldown : la requête est refusée.
-
-## Objectifs liés
-<Card href="/text/objectifs/0x07" title="400 km, pas un de plus"><BadgeAuto/> 2 XP</Card>

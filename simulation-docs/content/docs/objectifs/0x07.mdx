@@ -1,5 +1,5 @@
 ---
-title: "TODO: 400 km, pas un de plus"
+title: "400 km, pas un de plus"
 description: "Mettre en orbite un satellite à la même altitude que l'ISS."
 ---
 
@@ -19,19 +19,21 @@ import { BadgeAuto, BadgeManual } from "@/components/badge";
 ## Description
 L'ISS suit une orbite circulaire de rayon fixe autour de la Terre. Ton satellite doit atteindre cette même altitude, c'est-à-dire la même distance au centre de la Terre.
 
+<Callout type="info">Le titre indiquant 400km n'est pas la distance à la Terre dans cette simulation.</Callout>
+
 ## Conditions de validation
 Tous les critères suivants doivent être remplis :
 
+- [ ] Le satellite change de position à intervalle régulier
+- [ ] Le satellite tient une trajectoire circulaire autour de la Terre
+- [ ] Le satellite envoie un minimum de 100 positions toutes les 10 secondes
+- [ ] La distance entre deux positions consécutives est inférieure à `0.125` unité
 - [ ] Un satellite de l'équipe se trouve à la bonne distance du centre à `±0.1` près
-- [ ] La mesure est tenue sur au moins `10` secondes
 
 ### Vérification automatique
 - **Événement déclencheur :** mise à jour de position du satellite
-- **Paramètres vérifiés :** `|distance(position, [0, 0, 0]) - 5| <= 0.1`, tenu pendant la durée imposée
+- **Paramètres vérifiés :** `*redacted*`
 - **Délai de validation :** fin de la fenêtre de mesure
 
 ## Ressources utiles
-- [Simulation : paramètres de l'ISS](/text/simulation)
-
-## Objectifs liés
-<Card href="/text/objectifs/0x08" title="Ça tourne pas rond"><BadgeAuto/> 3 XP</Card>
+- [Simulation : paramètres de l'ISS](/text/simulation#liss)

@@ -22,6 +22,6 @@ export const POINTS_PAR_DEFI: Readonly<Record<number, number>> = {
 	0x11: 4, // Docking Station
 	0x12: 4, // Mode Arcade
 	0x13: 5, // Où est Charlie ?
-	0x14: 7, // Centre spatial ISENIEN
+	0x14: 5, // Centre spatial ISENIEN
 	0x15: 0, // Communication militaire #2 (trophée, pas de points XP)
 };
