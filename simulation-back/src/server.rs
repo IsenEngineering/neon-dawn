@@ -5,19 +5,23 @@ use axum::Router;
 use tokio::net::TcpListener;
 use tracing::{Level, event, subscriber};
 
-use crate::satellites::SatellitePool;
+use crate::{challenges::ChallengeProgress, satellites::SatellitePool};
+use std::sync::{Arc, Mutex};
 
 const SAVE_INTERVAL: Duration = Duration::from_secs(60 * 5);
 
-/// écoute sur le port 80 et sert le router donné.
-/// Sauvegarde les satellites toutes les 120s et à l'arrêt (Ctrl+C / SIGTERM).
-pub async fn serve(app: Router, satellites: SatellitePool) -> Result<()> {
+/// Écoute sur le port 5173 et sauvegarde l'état toutes les 5 minutes et à l'arrêt.
+pub async fn serve(
+    app: Router,
+    satellites: SatellitePool,
+    challenges: Arc<Mutex<ChallengeProgress>>,
+) -> Result<()> {
     let listener = TcpListener::bind("0.0.0.0:5173").await?;
     let app_with_connect_info = app.into_make_service_with_connect_info::<SocketAddr>();
 
     event!(Level::INFO, "Listening on localhost:5173");
 
-    let autosave = tokio::spawn(autosave(satellites.clone()));
+    let autosave = tokio::spawn(autosave(satellites.clone(), challenges.clone()));
 
     let result = axum::serve(listener, app_with_connect_info)
         .with_graceful_shutdown(shutdown_signal())
@@ -25,24 +29,34 @@ pub async fn serve(app: Router, satellites: SatellitePool) -> Result<()> {
 
     autosave.abort();
 
-    event!(Level::INFO, "Shutting down, saving satellites");
-    match satellites.save().await {
-        Ok(()) => event!(Level::INFO, "Satellites saved"),
-        Err(e) => event!(Level::ERROR, "Final save failed: {e}"),
-    }
+    event!(Level::INFO, "Shutting down, saving application state");
+    save_all(&satellites, &challenges).await;
 
     Ok(result?)
 }
 
-async fn autosave(satellites: SatellitePool) {
+async fn autosave(satellites: SatellitePool, challenges: Arc<Mutex<ChallengeProgress>>) {
     let mut interval = tokio::time::interval(SAVE_INTERVAL);
     interval.tick().await; // le premier tick est immédiat
     loop {
         interval.tick().await;
-        match satellites.save().await {
-            Ok(()) => event!(Level::DEBUG, "Satellites autosaved"),
-            Err(e) => event!(Level::ERROR, "Autosave failed: {e}"),
-        }
+        save_all(&satellites, &challenges).await;
+    }
+}
+
+async fn save_all(satellites: &SatellitePool, challenges: &Mutex<ChallengeProgress>) {
+    match satellites.save().await {
+        Ok(()) => event!(Level::DEBUG, "Satellites autosaved"),
+        Err(error) => event!(Level::ERROR, "Satellite save failed: {error}"),
+    }
+
+    let snapshot = challenges
+        .lock()
+        .unwrap_or_else(|error| error.into_inner())
+        .clone();
+    match snapshot.save().await {
+        Ok(()) => event!(Level::DEBUG, "Challenges autosaved"),
+        Err(error) => event!(Level::ERROR, "Challenge save failed: {error}"),
     }
 }
 

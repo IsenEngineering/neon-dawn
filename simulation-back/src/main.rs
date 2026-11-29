@@ -39,7 +39,7 @@ async fn main() -> Result<()> {
         "SIMULATION_SECRET ne doit pas être vide"
     );
 
-    let challenges = Arc::new(Mutex::new(challenges::ChallengeProgress::new()));
+    let challenges = Arc::new(Mutex::new(challenges::ChallengeProgress::load().await?));
     let stats = stats::spawn(stats::Config::default(), challenges.clone());
 
     let etat = Etat {
@@ -54,5 +54,5 @@ async fn main() -> Result<()> {
     let web = web::router()?;
     let app = web.nest("/api", routes::api().with_state(etat.clone()));
 
-    server::serve(app, etat.satellites_pool).await
+    server::serve(app, etat.satellites_pool, etat.challenges).await
 }

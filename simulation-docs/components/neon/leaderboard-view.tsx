@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { LucideTrophy } from 'lucide-react';
 import { cn } from '@/lib/cn';
-import { libelleDefi } from '@/lib/neon/challenges';
+import { POINTS_PAR_DEFI } from '@/lib/neon/challenge-points';
 import { ouvrirClassement, type ClassementStatus, type Entree } from '@/lib/neon/leaderboard';
 import { Panel } from './ui';
 
@@ -49,14 +49,35 @@ function Etoiles() {
 	);
 }
 
+
+function codeDefi(numero: number): string {
+	return `0x${numero.toString(16).toUpperCase().padStart(2, '0')}`;
+}
+
 export function LeaderboardView() {
 	const [classement, setClassement] = useState<Entree[] | null>(null);
 	const [status, setStatus] = useState<ClassementStatus>('connecting');
 
 	useEffect(() => ouvrirClassement(setClassement, setStatus), []);
 
-	const podium = classement?.filter((e) => e.rang <= 3) ?? [];
-	const autres = classement?.filter((e) => e.rang > 3) ?? [];
+	const classementPondere = classement?.map((e) => ({
+		...e,
+		points: e.challenges.reduce((total, numero) => total + (POINTS_PAR_DEFI[numero] ?? 1), 0),
+	})).sort((a, b) => b.points - a.points || a.team_id.localeCompare(b.team_id));
+	if (classementPondere) {
+		let rang = 0;
+		let pointsPrecedents: number | undefined;
+		classementPondere.forEach((e, index) => {
+			if (e.points !== pointsPrecedents) {
+				rang = index + 1;
+				pointsPrecedents = e.points;
+			}
+			e.rang = rang;
+		});
+	}
+
+	const podium = classementPondere?.filter((e) => e.rang <= 3) ?? [];
+	const autres = classementPondere?.filter((e) => e.rang > 3) ?? [];
 	const connexion = CONNECTION_LABEL[status];
 
 	return (
@@ -71,6 +92,7 @@ export function LeaderboardView() {
 					{connexion.text}
 				</span>
 			</div>
+
 
 			{classement === null ? (
 				<p className="text-sm text-fd-muted-foreground">
@@ -103,9 +125,8 @@ export function LeaderboardView() {
 												<span className="w-8 shrink-0 text-right font-mono text-sm text-fd-muted-foreground">{e.rang}</span>
 												<span className="truncate font-mono text-sm font-semibold" title={e.team_id}>{e.team_id}</span>
 											</span>
-											<span className="shrink-0 text-xs text-fd-muted-foreground">{e.completed} défi{e.completed > 1 ? 's' : ''}</span>
+											<Score e={e} />
 										</div>
-										<Defis challenges={e.challenges} />
 									</li>
 								))}
 							</ol>
@@ -117,7 +138,7 @@ export function LeaderboardView() {
 	);
 }
 
-function Marche({ rang, hauteur, style, equipes }: { rang: number; hauteur: string; style: string; equipes: Entree[] }) {
+function Marche({ rang, hauteur, style, equipes }: { rang: number; hauteur: string; style: string; equipes: (Entree & { points: number })[] }) {
 	const premiere = equipes[0];
 	return (
 		<div className="flex min-w-0 flex-1 flex-col items-center gap-3">
@@ -128,10 +149,7 @@ function Marche({ rang, hauteur, style, equipes }: { rang: number; hauteur: stri
 							{e.team_id}
 						</span>
 					))}
-					<span className="text-xs text-fd-muted-foreground">
-						{premiere.completed} défi{premiere.completed > 1 ? 's' : ''}
-					</span>
-					<Defis challenges={premiere.challenges} />
+					<Score e={premiere} />
 				</div>
 			)}
 			<div className={cn('flex w-full items-start justify-center rounded-t-lg border-x border-t-4 pt-2 text-3xl font-black', hauteur, style)}>
@@ -141,21 +159,16 @@ function Marche({ rang, hauteur, style, equipes }: { rang: number; hauteur: stri
 	);
 }
 
-function Defis({ challenges }: { challenges: number[] }) {
-	if (challenges.length === 0) {
-		return <span className="text-xs text-fd-muted-foreground">Aucun défi complété</span>;
-	}
+function Score({ e }: { e: Entree & { points: number } }) {
+	const defis = e.challenges.map(codeDefi).join(' | ') || 'Aucun défi complété';
 	return (
-		<ul className="flex flex-wrap gap-1.5">
-			{challenges.map((numero) => (
-				<li
-					key={numero}
-					title={libelleDefi(numero)}
-					className="rounded-md border border-fd-border bg-fd-background px-1.5 py-0.5 text-xs"
-				>
-					{libelleDefi(numero)}
-				</li>
-			))}
-		</ul>
+		<span
+			className="shrink-0 cursor-help text-sm font-semibold text-amber-300"
+			title={`Défis accomplis : ${defis}`}
+			aria-label={`${e.points} point${e.points === 1 ? '' : 's'}. Défis accomplis : ${defis}`}
+			tabIndex={0}
+		>
+			{e.points} point{e.points === 1 ? '' : 's'}
+		</span>
 	);
 }

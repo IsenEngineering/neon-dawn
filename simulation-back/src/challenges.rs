@@ -10,9 +10,12 @@
 //! assert_eq!(system.completed_count("team-42"), 2);
 //! ```
 
+use anyhow::{Context, Result};
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::error::Error;
 use std::fmt;
+use std::path::PathBuf;
 
 /// Number of challenges a single team bitmask can hold (one per bit of a `u64`).
 pub const MAX_CHALLENGES: u8 = 64;
@@ -37,7 +40,7 @@ impl fmt::Display for ChallengeError {
 impl Error for ChallengeError {}
 
 /// Maps each team id to a `u64` bitmask of completed challenges.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
 pub struct ChallengeProgress {
     teams: HashMap<String, u64>,
 }
@@ -45,6 +48,26 @@ pub struct ChallengeProgress {
 impl ChallengeProgress {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Loads persisted progress, starting empty if the file has not been created yet.
+    pub async fn load() -> Result<Self> {
+        let path = persistence_path();
+        let content = match tokio::fs::read_to_string(&path).await {
+            Ok(content) => content,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Self::new()),
+            Err(error) => return Err(error).with_context(|| format!("reading {}", path.display())),
+        };
+        serde_json::from_str(&content).with_context(|| format!("parsing {}", path.display()))
+    }
+
+    /// Persists a snapshot of challenge progress to disk.
+    pub async fn save(&self) -> Result<()> {
+        let path = persistence_path();
+        let content = serde_json::to_vec_pretty(self)?;
+        tokio::fs::write(&path, content)
+            .await
+            .with_context(|| format!("writing {}", path.display()))
     }
 
     /// Marks `challenge` as completed by `team_id` (sets its bit).
@@ -108,6 +131,12 @@ impl ChallengeProgress {
             .filter(|&challenge| bits & (1u64 << challenge) != 0)
             .collect()
     }
+}
+
+fn persistence_path() -> PathBuf {
+    std::env::var_os("CHALLENGES_PATH")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("./data/challenges.json"))
 }
 
 fn challenge_mask(challenge: u8) -> Result<u64, ChallengeError> {
