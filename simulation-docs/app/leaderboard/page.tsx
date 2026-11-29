@@ -2,7 +2,7 @@ import { LeaderboardView } from '@/components/neon/leaderboard-view';
 
 export const metadata = {
 	title: 'Classement — Neon Dawn',
-	description: 'Classement des équipes et de leurs défis complétés.',
+	description: 'Classement des équipes selon les points attribués à chaque défi.',
 };
 
 export default function Page() {
