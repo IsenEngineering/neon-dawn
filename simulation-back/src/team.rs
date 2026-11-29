@@ -38,6 +38,11 @@ impl TeamPool {
         self.teams.read().await.get(token).cloned()
     }
 
+    /// Identifiants de toutes les équipes enregistrées.
+    pub async fn ids(&self) -> Vec<String> {
+        self.teams.read().await.values().cloned().collect()
+    }
+
     /// Ajoute une équipe puis sauvegarde. Renvoie `false` si le token ou l'identifiant est déjà utilisé.
     pub async fn ajouter(&self, token: String, team_id: String) -> Result<bool> {
         let mut teams = self.teams.write().await;

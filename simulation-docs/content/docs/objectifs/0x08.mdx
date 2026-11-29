@@ -1,5 +1,5 @@
 ---
-title: "TODO: Ça tourne pas rond"
+title: "Ça tourne pas rond"
 description: "Donner une trajectoire elliptique au satellite en jouant sur une vitesse non constante."
 ---
 
@@ -20,27 +20,16 @@ import { BadgeAuto, BadgeManual } from "@/components/badge";
 Sur un cercle, la distance à la Terre ne change pas. Ici, ton satellite suit une ellipse : il se rapproche puis s'éloigne de la Terre, et sa vitesse n'est donc pas constante. C'est le comportement réel d'un satellite en orbite excentrique.
 
 ## Conditions de validation
-Tous les critères suivants doivent être remplis :
+L'évaluation porte sur une fenêtre glissante de 60 secondes. Au moins 90 % des secondes de cette fenêtre doivent être conformes.
 
-- [ ] La distance à la Terre varie au cours d'un tour : `r_max / r_min >= 1.5`
-- [ ] La trajectoire suit une forme elliptique (des sinusoïdes à amplitudes différentes)
+- [ ] Le satellite effectue au moins un tour complet pendant la fenêtre
+- [ ] La trajectoire reste en dehors de la Terre et dans un même plan, parcouru dans un seul sens
+- [ ] La distance maximale à la Terre est au moins 1,5 fois la distance minimale : `r_max / r_min >= 1.5`
+- [ ] La vitesse varie : le rapport entre les vitesses au carré maximale et minimale est au moins `1.3` (soit environ 14 % d'écart entre les vitesses)
+
+La validation ne demande pas une cadence fixe, 100 positions toutes les 10 secondes ni une distance maximale particulière entre deux positions consécutives.
 
 ### Vérification automatique
-- **Événement déclencheur :** suite de mises à jour de position sur un tour complet
-- **Paramètres vérifiés :** min et max de `distance(p, [0, 0, 0])`, min et max de `distance(p_i, p_i+1)`, fermeture de la boucle
-- **Délai de validation :** fin du tour
-
-## Étapes suggérées
-<Steps>
-  <Step title="Étape 1">Choisir un demi-grand axe `a` et une excentricité `e` (entre `0` et `1`).</Step>
-  <Step title="Étape 2">Calculer les positions le long de l'ellipse, en plaçant le centre de la Terre au foyer.</Step>
-  <Step title="Étape 3">Envoyer les positions à intervalle régulier et vérifier la trace.</Step>
-</Steps>
-
-## Ressources utiles
-- Ellipse : `r(θ) = a(1 - e²) / (1 + e·cos(θ))`, avec la Terre au foyer
-- Vitesse (vis-viva) : `v = sqrt(GM · (2/r - 1/a))`, plus élevée au plus près de la Terre
-- [En orbite !](/text/objectifs/0x04) : le même principe de boucle de position
-
-## Objectifs liés
-<Card href="/text/objectifs/0x09" title="#First constellation"><BadgeManual/> 3 XP</Card>
+- **Événement déclencheur :** évaluation des statistiques recueillies à partir des mises à jour de position.
+- **Paramètres vérifiés :** au moins un tour, trajectoire plane, variation du rayon et variation de vitesse.
+- **Fenêtre analysée :** 60 secondes, avec au moins 90 % de secondes conformes.

@@ -25,18 +25,15 @@ Tous les critères suivants doivent être remplis :
 - [ ] La rotation d'un satellite de l'équipe est modifiée
 
 ### Vérification automatique
-- **Événement déclencheur :** mise à jour d'un satellite (`u`) avec un champ `rotation` renseigné
+- **Événement déclencheur :** mise à jour d'un satellite avec un champ `rotation` renseigné différent de la rotation antérieur.
 - **Délai de validation :** avant la réponse du serveur
 
 ## Ressources utiles
 - [Librairie Node : `setRotation`](/text/librairies/node/satellite)
 - [Librairie Python : satellites](/text/librairies/py/satellite)
-- [Simulation : système de coordonnées](/text/simulation)
+- [Websocket : évènement `u`](/text/websocket)
+- [Référence API : orienter un satellite](/refs/controles/updateSatelliteTransform)
 
 ## Pièges courants
 - Donner des degrés (`90`) au lieu de radians (`1.57`).
 - Une rotation de `2π` revient à la position initiale : elle n'est pas vue comme un changement.
-- Confondre cet objectif avec le déplacement : la position ne doit pas forcément changer.
-
-## Objectifs liés
-<Card href="/text/objectifs/0x04" title="En orbite !"><BadgeAuto/> 2 XP</Card>

@@ -7,18 +7,13 @@ export default function Layout({ children }: LayoutProps<'/refs'>) {
 	return <DocsLayout tree={source_api.getPageTree()} {...baseOptions()}
 		tabs={[
 			{
-				icon: <LucideSatellite className="h-5 w-5 p-0.5"/>,
-				url: "/#todo",
-				title: "Simulation",
-			},
-			{
 				icon: <LucideBookOpen className="h-5 w-5 p-0.5"/>,
 				url: "/text",
 				title: "Documentation"
 			},
 			{
 				icon: <LucideBinary className="h-5 w-5 p-0.5"/>,
-				url: "/refs",
+				url: "/refs/satellites/registerSatellite",
 				title: "Références"
 			}
 		]}>

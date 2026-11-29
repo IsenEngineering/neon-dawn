@@ -12,24 +12,22 @@ import { BadgeAuto, BadgeManual } from "@/components/badge";
 <Card title="Informations">
   **Catégorie :** Difficile<br/>
   **Validation :** <BadgeManual/><br/>
-  **Récompense :** 7 XP<br/>
+  **Récompense :** 5 XP<br/>
   **Prérequis :** [Où est Charlie ?](/text/objectifs/0x13)
 </Card>
 
 ## Description
-Construire ton propre centre de contrôle : une interface (page web, application, outil) qui pilote tes satellites depuis un seul endroit. Il doit au minimum envoyer des commandes et afficher ce qui se passe dans la simulation.
+Construis ton propre centre de contrôle : une interface (page web, application, outil) qui pilote tes satellites depuis un seul endroit. Il doit au minimum envoyer des commandes de positions et rotations, ainsi qu'afficher l'état des satellites.
 
 ## Conditions de validation
 Tous les critères suivants doivent être remplis :
 
 - [ ] L'interface pilote au moins `3` satellites de l'équipe
 - [ ] Elle envoie des commandes (position, rotation, ping ou laser)
-- [ ] Elle affiche en direct les évènements de la simulation
-- [ ] Elle est utilisable par un membre de l'équipe qui ne l'a pas écrite *(critère de démonstration)*
 
 ### Vérification par le staff
-- **Preuve à fournir :** lien ou dépôt du code, vidéo de démonstration, liste des fonctionnalités
-- **Comment soumettre :** formulaire ou canal du staff
+- **Preuve à fournir :** capture d'écran ou vidéo, liste des fonctionnalités
+- **Comment soumettre :** trouver un staff ou contacter un staff.
 - **Critères d'évaluation du staff :** commandes réelles, affichage en direct, facilité d'utilisation
 
 ## Étapes suggérées
@@ -43,6 +41,7 @@ Tous les critères suivants doivent être remplis :
 - [Websocket : flux d'évènements et commandes](/text/websocket)
 - [Librairie Node](/text/librairies/node-guide) et [librairie Python](/text/librairies/py-guide)
 - [Interface No-code](/interface), pour voir ce qu'il est déjà possible de faire
+- [Références](/refs/satellites/registerSatellite), Tous les endpoints pour intéragir avec la simulation
 
 ## Astuces
 <Accordions>
@@ -53,8 +52,4 @@ Tous les critères suivants doivent être remplis :
 
 ## Pièges courants
 - Une interface qui ne fait que lire la simulation, sans rien commander.
-- Une démonstration qui ne marche que sur la machine du développeur.
 - Oublier de gérer les erreurs (nom de satellite inconnu, cooldown dépassé).
-
-## Objectifs liés
-<Card href="/text/objectifs/0x15" title="Déchiffrer la communication et renvoyer une réponse à Toulon"><BadgeAuto/> 1 trophée</Card>

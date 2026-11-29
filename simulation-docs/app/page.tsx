@@ -10,6 +10,7 @@ export default () => {
 		links={[
 			{
 				url: "/",
+				external: true,
 				text: "Simulation"
 			},
 			{
@@ -17,11 +18,15 @@ export default () => {
 				text: "Interface"
 			},
 			{
+				url: '/leaderboard',
+				text: 'Classement'
+			},
+			{
 				url: "/text",
 				text: "Documentation",
 			},
 			{
-				url: "/refs",
+				url: "/refs/satellites/registerSatellite",
 				text: "Références"
 			}
 		]}>
@@ -39,7 +44,7 @@ export default () => {
 					title="Documentation">
 					Documentation du Hackathon
 				</Card>
-				<Card href="/refs"
+				<Card href="/refs/satellites/registerSatellite"
 					icon={<LucideBinary />}
 					title="Références">
 					Références du système
