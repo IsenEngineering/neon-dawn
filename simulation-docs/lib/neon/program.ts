@@ -3,7 +3,7 @@ import { round } from './format';
 import { ControlSocket, wsUrl } from './socket';
 import type { Satellite, TransformUpdate, Vec3 } from './types';
 
-export const MIN_INTERVAL_MS = 50;
+export const MIN_INTERVAL_MS = 40;
 export const MAX_INTERVAL_MS = 5000;
 export const DEFAULT_INTERVAL_MS = 100;
 /** Temps maximum accordé à la fonction de l'utilisateur pour répondre à un tick. */

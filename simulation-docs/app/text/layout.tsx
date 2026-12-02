@@ -1,7 +1,7 @@
 import { source } from '@/lib/source';
 import { DocsLayout } from 'fumadocs-ui/layouts/spacious';
 import { baseOptions } from '@/lib/layout.shared';
-import { LucideBinary, LucideBookOpen, LucideSatellite } from 'lucide-react';
+import { LucideBinary, LucideBookOpen } from 'lucide-react';
 
 export default function Layout({ children }: LayoutProps<'/text'>) {
 	const tree = source.getPageTree()

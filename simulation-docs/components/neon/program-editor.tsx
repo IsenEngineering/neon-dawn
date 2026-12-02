@@ -5,7 +5,7 @@ import { LucidePlay, LucideSquare } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { fmtVec } from '@/lib/neon/format';
 import { MAX_INTERVAL_MS, MIN_INTERVAL_MS } from '@/lib/neon/program';
-import { DEFAULT_PROGRAM, PROGRAM_TEMPLATES } from '@/lib/neon/program-templates';
+import { DEFAULT_PROGRAM } from '@/lib/neon/program-templates';
 import type { Satellite } from '@/lib/neon/types';
 import { PromptHelper } from './prompt-helper';
 import { Button, Input } from './ui';
@@ -72,15 +72,6 @@ export function ProgramEditor({ satellite }: { satellite: Satellite }) {
 						Renvoie <code>{'{ position: [x, y, z], rotation: [x, y, z] }'}</code> (les deux champs sont facultatifs)
 					</li>
 				</ul>
-			</div>
-
-			<div className="flex flex-wrap items-center gap-2">
-				<span className="text-xs text-fd-muted-foreground">Exemples :</span>
-				{PROGRAM_TEMPLATES.map((tpl) => (
-					<Button key={tpl.id} size="sm" disabled={running} onClick={() => update(tpl.code)} title={tpl.description}>
-						{tpl.label}
-					</Button>
-				))}
 			</div>
 
 			<div className="overflow-hidden rounded-lg border border-fd-border bg-fd-background font-mono text-sm">

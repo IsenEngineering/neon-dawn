@@ -67,4 +67,13 @@ return { position: [x, 0, 0] };`,
 	},
 ];
 
-export const DEFAULT_PROGRAM = PROGRAM_TEMPLATES[0].code;
+export const DEFAULT_PROGRAM = `
+
+return {
+position: [
+  Math.cos(t) * 1.1,
+  0,
+  0,
+],
+rotation: [0, 0, 2 * t],
+};`;
