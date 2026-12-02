@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import { LucideTrophy } from 'lucide-react';
 import { cn } from '@/lib/cn';
-import { POINTS_PAR_DEFI } from '@/lib/neon/challenge-points';
 import { ouvrirClassement, type ClassementStatus, type Entree } from '@/lib/neon/leaderboard';
 import { Panel } from './ui';
 
@@ -60,24 +59,11 @@ export function LeaderboardView() {
 
 	useEffect(() => ouvrirClassement(setClassement, setStatus), []);
 
-	const classementPondere = classement?.map((e) => ({
-		...e,
-		points: e.challenges.reduce((total, numero) => total + (POINTS_PAR_DEFI[numero] ?? 1), 0),
-	})).sort((a, b) => b.points - a.points || a.team_id.localeCompare(b.team_id));
-	if (classementPondere) {
-		let rang = 0;
-		let pointsPrecedents: number | undefined;
-		classementPondere.forEach((e, index) => {
-			if (e.points !== pointsPrecedents) {
-				rang = index + 1;
-				pointsPrecedents = e.points;
-			}
-			e.rang = rang;
-		});
-	}
-
-	const podium = classementPondere?.filter((e) => e.rang <= 3) ?? [];
-	const autres = classementPondere?.filter((e) => e.rang > 3) ?? [];
+	// Le serveur envoie le classement déjà trié (points décroissants, puis heure
+	// d'atteinte du score croissante) et déjà rangé.
+	const entrees = classement ?? [];
+	const podium = entrees.filter((e) => e.rang <= 3);
+	const autres = entrees.filter((e) => e.rang > 3);
 	const connexion = CONNECTION_LABEL[status];
 
 	return (
@@ -138,7 +124,7 @@ export function LeaderboardView() {
 	);
 }
 
-function Marche({ rang, hauteur, style, equipes }: { rang: number; hauteur: string; style: string; equipes: (Entree & { points: number })[] }) {
+function Marche({ rang, hauteur, style, equipes }: { rang: number; hauteur: string; style: string; equipes: Entree[] }) {
 	const premiere = equipes[0];
 	return (
 		<div className="flex min-w-0 flex-1 flex-col items-center gap-3">
@@ -159,13 +145,16 @@ function Marche({ rang, hauteur, style, equipes }: { rang: number; hauteur: stri
 	);
 }
 
-function Score({ e }: { e: Entree & { points: number } }) {
+function Score({ e }: { e: Entree }) {
 	const defis = e.challenges.map(codeDefi).join(' | ') || 'Aucun défi complété';
+	const atteint = e.dernier_temps
+		? ` Score atteint à ${new Date(e.dernier_temps).toLocaleTimeString('fr-FR')}.`
+		: '';
 	return (
 		<span
 			className="shrink-0 cursor-help text-sm font-semibold text-amber-300"
-			title={`Défis accomplis : ${defis}`}
-			aria-label={`${e.points} point${e.points === 1 ? '' : 's'}. Défis accomplis : ${defis}`}
+			title={`Défis accomplis : ${defis}.${atteint}`}
+			aria-label={`${e.points} point${e.points === 1 ? '' : 's'}. Défis accomplis : ${defis}.${atteint}`}
 			tabIndex={0}
 		>
 			{e.points} point{e.points === 1 ? '' : 's'}

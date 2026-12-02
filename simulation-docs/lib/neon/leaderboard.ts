@@ -1,11 +1,15 @@
 import { DEFAULT_BASE_URL } from './api';
 
-/** Entrée du classement telle que renvoyée par `GET /leaderboard`. */
+/** Entrée du classement telle que renvoyée par `GET /leaderboard`. Déjà triée et rangée par le serveur. */
 export interface Entree {
 	/** Numérotation « en compétition » : 1, 1, 3… */
 	rang: number;
 	team_id: string;
 	completed: number;
+	/** Points totaux des défis complétés. */
+	points: number;
+	/** Horodatage (ms depuis l'epoch Unix) auquel l'équipe a atteint son score actuel. Absent si aucun défi. */
+	dernier_temps?: number | null;
 	/** Numéros des défis complétés, en ordre croissant. */
 	challenges: number[];
 }

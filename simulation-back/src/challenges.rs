@@ -43,6 +43,11 @@ impl Error for ChallengeError {}
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
 pub struct ChallengeProgress {
     teams: HashMap<String, u64>,
+    /// First completion time of each challenge (ms since Unix epoch), per team.
+    /// Used to break ties in the leaderboard: at equal points, the team that
+    /// reached the score first ranks higher.
+    #[serde(default)]
+    horodatages: HashMap<String, HashMap<u8, u64>>,
 }
 
 impl ChallengeProgress {
@@ -70,10 +75,28 @@ impl ChallengeProgress {
             .with_context(|| format!("writing {}", path.display()))
     }
 
-    /// Marks `challenge` as completed by `team_id` (sets its bit).
+    /// Marks `challenge` as completed by `team_id` (sets its bit) and records
+    /// the current time as its completion time.
     pub fn check_challenge(&mut self, challenge: u8, team_id: &str) -> Result<(), ChallengeError> {
+        self.check_challenge_at(challenge, team_id, now_ms())
+    }
+
+    /// Like [`check_challenge`](Self::check_challenge), but with an explicit
+    /// completion timestamp (ms since Unix epoch). An existing timestamp is
+    /// kept, so the first completion time always wins.
+    pub fn check_challenge_at(
+        &mut self,
+        challenge: u8,
+        team_id: &str,
+        at_ms: u64,
+    ) -> Result<(), ChallengeError> {
         let mask = challenge_mask(challenge)?;
         *self.teams.entry(team_id.to_owned()).or_insert(0) |= mask;
+        self.horodatages
+            .entry(team_id.to_owned())
+            .or_default()
+            .entry(challenge)
+            .or_insert(at_ms);
         Ok(())
     }
 
@@ -88,6 +111,9 @@ impl ChallengeProgress {
         if let Some(bits) = self.teams.get_mut(team_id) {
             *bits &= !mask;
         }
+        if let Some(times) = self.horodatages.get_mut(team_id) {
+            times.remove(&challenge);
+        }
         Ok(())
     }
 
@@ -101,7 +127,14 @@ impl ChallengeProgress {
         let mask = challenge_mask(challenge)?;
         let bits = self.teams.entry(team_id.to_owned()).or_insert(0);
         *bits ^= mask;
-        Ok(*bits & mask != 0)
+        let checked = *bits & mask != 0;
+        let times = self.horodatages.entry(team_id.to_owned()).or_default();
+        if checked {
+            times.entry(challenge).or_insert_with(now_ms);
+        } else {
+            times.remove(&challenge);
+        }
+        Ok(checked)
     }
 
     /// Returns whether `team_id` has completed `challenge`.
@@ -131,6 +164,24 @@ impl ChallengeProgress {
             .filter(|&challenge| bits & (1u64 << challenge) != 0)
             .collect()
     }
+
+    /// Returns when `team_id` completed `challenge` (ms since Unix epoch), if ever.
+    pub fn checked_at(&self, challenge: u8, team_id: &str) -> Option<u64> {
+        self.horodatages.get(team_id)?.get(&challenge).copied()
+    }
+
+    /// Returns the most recent completion time of `team_id` (ms since Unix epoch),
+    /// i.e. when it reached its current score. `None` if it has no completed challenge.
+    pub fn last_completion_ms(&self, team_id: &str) -> Option<u64> {
+        self.horodatages.get(team_id)?.values().max().copied()
+    }
+}
+
+fn now_ms() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0)
 }
 
 fn persistence_path() -> PathBuf {
