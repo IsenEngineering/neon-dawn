@@ -4,6 +4,13 @@ import { baseOptions } from '@/lib/layout.shared';
 import { LucideBinary, LucideBookOpen, LucideSatellite } from 'lucide-react';
 
 export default function Layout({ children }: LayoutProps<'/text'>) {
+	const tree = source.getPageTree()
+	const objs = tree.children.find(item => item.name === "Objectifs")
+	if (objs && objs.type === "folder") {
+		objs.children = objs.children.filter(item => !(typeof item.name == "string" &&
+			(item.name.startsWith('DRAFT') || item.name.startsWith('TODO'))))
+	}
+
 	return <DocsLayout tree={source.getPageTree()} {...baseOptions()}
 		tabs={[
 			{

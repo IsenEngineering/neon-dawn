@@ -14,6 +14,7 @@ export default async function Page(props: PageProps<'/text/[[...slug]]'>) {
 	const params = await props.params;
 	const page = source.getPage(params.slug);
 	if (!page) notFound();
+	if (page.data.hidden) notFound();
 
 	const MDX = page.data.body;
 	return <DocsPage toc={page.data.toc} full={page.data.full}>
