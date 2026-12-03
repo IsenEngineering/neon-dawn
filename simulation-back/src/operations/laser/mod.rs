@@ -166,6 +166,9 @@ pub async fn fire(
                         // validation du défi unique Toulon.
                         valider_objectif(etat, &team_id, 0x15);
                     }
+                } else {
+                    let (msg, _reussite) = reply::toulon("");
+                    *message = msg;
                 }
             } else {
                 // validation du défi triangulation

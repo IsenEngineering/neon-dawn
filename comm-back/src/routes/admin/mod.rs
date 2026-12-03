@@ -128,7 +128,7 @@ pub async fn lire_defis(
                 .collect(),
         )),
         Err(e) => {
-            event!(Level::ERROR, "Simulation::defis {}", e);
+            event!(Level::ERROR, "Simulation::defis {:#}", e);
             Err(StatusCode::BAD_GATEWAY)
         }
     }

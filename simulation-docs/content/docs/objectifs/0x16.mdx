@@ -1,0 +1,43 @@
+---
+title: "La grande salve orbitale"
+description: "Maintenir une flotte de dix satellites en formation pendant deux minutes, puis tirer en séquence sur la Terre."
+---
+
+import { Card } from "fumadocs-ui/components/card";
+import { Step, Steps } from "fumadocs-ui/components/steps";
+import { BadgeManual } from "@/components/badge";
+
+<Card title="Informations">
+  **Catégorie :** Départage<br/>
+  **Validation :** <BadgeManual/><br/>
+  **Récompense :** 0 XP<br/>
+  **Prérequis :** Aucun
+</Card>
+
+## Description
+Pour départager la dernière équipe, déployez une flotte de dix satellites sur une même orbite autour de la Terre. Répartissez-les régulièrement tout autour de l'orbite et maintenez la formation pendant deux minutes. Une fois ces deux minutes écoulées, les satellites tirent leurs lasers à la suite en visant la Terre.
+
+## Conditions de validation
+Tous les critères suivants doivent être remplis :
+
+- [ ] Dix satellites de l'équipe sont simultanément en orbite autour de la Terre
+- [ ] Les dix satellites suivent la même orbite et sont répartis régulièrement, à environ `36°` les uns des autres
+- [ ] La formation est maintenue pendant au moins `2 minutes`
+- [ ] Les dix satellites tirent chacun un laser sur la Terre, l'un après l'autre
+
+### Vérification par le staff
+- **Preuve à fournir :** démonstration en direct de la flotte, de la formation maintenue pendant deux minutes et des dix tirs successifs
+- **Comment soumettre :** prévenir un membre du staff et réaliser le défi en sa présence
+- **Critères d'évaluation du staff :** dix satellites appartenant à l'équipe, même orbite, espacement régulier, durée respectée et tirs successifs dirigés vers la Terre
+
+## Étapes suggérées
+<Steps>
+  <Step title="Étape 1">Créer dix satellites et choisir une orbite commune autour de la Terre.</Step>
+  <Step title="Étape 2">Répartir les satellites régulièrement sur cette orbite : un écart de `36°` entre deux satellites voisins.</Step>
+  <Step title="Étape 3">Maintenir la formation pendant deux minutes, puis faire tirer les dix satellites successivement vers la Terre.</Step>
+</Steps>
+
+## Ressources utiles
+- [En orbite !](/text/objectifs/0x04)
+- [Librairie Node : satellites](/text/librairies/node/satellite)
+- [Librairie Python : satellites](/text/librairies/py/satellite)

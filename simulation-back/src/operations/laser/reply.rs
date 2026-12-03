@@ -1,4 +1,4 @@
-const TARGET_TOULON: (f64, f64) = (3.11667, 5.93333);
+const TARGET_TOULON: (f64, f64) = (43.1244, 5.9284);
 pub(super) fn close_to_toulon(lat: f64, lng: f64) -> bool {
     let distance = haversine_distance(lat, lng, TARGET_TOULON.0, TARGET_TOULON.1);
 

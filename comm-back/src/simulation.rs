@@ -29,6 +29,16 @@ impl Simulation {
     /// Lit `SIMULATION_URL` (ex: `http://localhost:5173`) et `SIMULATION_SECRET`.
     pub fn from_env() -> Result<Self> {
         let url = std::env::var("SIMULATION_URL").context("SIMULATION_URL has not been setup")?;
+        let parsed_url =
+            reqwest::Url::parse(&url).context("SIMULATION_URL doit être une URL absolue valide")?;
+        ensure!(
+            matches!(parsed_url.scheme(), "http" | "https") && parsed_url.host().is_some(),
+            "SIMULATION_URL doit utiliser HTTP(S) et contenir un hôte"
+        );
+        ensure!(
+            parsed_url.query().is_none() && parsed_url.fragment().is_none(),
+            "SIMULATION_URL ne doit pas contenir de query ni de fragment"
+        );
         let secret =
             std::env::var("SIMULATION_SECRET").context("SIMULATION_SECRET has not been setup")?;
         ensure!(
